@@ -16,8 +16,11 @@ sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(ROOT, "tools", "kicad"
 import keyboard as K
 import kicad_route, dsn_order
 PCB = os.environ.get("ROUTE_PCB") or os.path.join(DEST, K.NEW + ".kicad_pcb")   # (ROUTE_PCB: a copy, for a seed search)
-ROUTE_SEED = 2      # seeds 0-5 on this placement each leave 1 to 7 of the 157 connections open, whatever the pass limit;
-#                     gen/route_leftovers.py joins them on every one. Seed 2 leaves the fewest (one)
+ROUTE_SEED = 5      # four layers (2026-11-28): seed 5 routes all but one connection in 33 s, which route_leftovers joins.
+#                     Two layers, 2026-11-27, with Rev B's supply tracks widened (gen/power.py), seeds 0-11 tried: Freerouting left
+#                     3 open on seeds 1, 4 and 5, 4 to 10 on the others (seed 2, the seed before, 10; seeds 6 and 10
+#                     one the maze router could not join either). Seed 5's longest maze join is the shortest of the three
+#                     (CPUDATA1 129 mm, 6 vias). Until then seed 2 (seeds 0-5 left 1 to 7 of 157 open; seed 2 one)
 
 
 def main():
@@ -27,9 +30,17 @@ def main():
         dsn = PCB[:-len(".kicad_pcb")] + ".dsn"; t = open(dsn).read()
         seed = os.environ.get("ROUTE_SEED")
         seed = int(seed) if seed not in (None, "") else ROUTE_SEED
+        # four layers since 2026-11-28 (gen/four.py): In1.Cu and In2.Cu are power layers and GND / VCC leave the network,
+        # so Freerouting routes the signals on F.Cu / B.Cu only and every GND / VCC pin lands in its plane (memory Rev E's
+        # and VIDEO-G's method)
+        for lname, net in (("In1.Cu", "GND"), ("In2.Cu", "VCC")):
+            t = re.sub(r'(\(layer %s\s*\(type )signal' % re.escape(lname), r'\1power', t)
+            t = re.sub(r'\n\s*\(net "?%s"?\s*\(pins[^)]*\)\s*\)' % re.escape(net), '', t)
+            t = re.sub(r'(\(class [^\n]*?) "?%s"?(?=[ )\n])' % re.escape(net), r'\1', t)
         t = dsn_order.fixed(t, seed)
         open(dsn, "w").write(t)
-        print("dsn: layers", re.findall(r'\(layer (\S+)\s*\(type (\w+)', t), "| fixed order, route seed", seed)
+        print("dsn: layers", re.findall(r'\(layer (\S+)\s*\(type (\w+)', t), "| GND/VCC still routed:",
+              bool(re.search(r'\(net "?(GND|VCC)"?\s*\(pins', t)), "| fixed order, route seed", seed)
     elif cmd == "import":
         kicad_route.import_ses(PCB, PCB[:-len(".kicad_pcb")] + ".ses")
         import json, subprocess, tempfile

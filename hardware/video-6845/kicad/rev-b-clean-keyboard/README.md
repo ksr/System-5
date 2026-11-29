@@ -15,12 +15,12 @@ place of the 2005 IO card's keyboard path (PAK-VI, PIC, CDP1852).
 
 | | Rev B-Clean | Rev B-Clean-Keyboard |
 |---|---|---|
-| Board | 141.0 x 96.2 mm, 2 layers | **190.5 x 106.565 mm** (7.50 in, the IO panel's length; VIDEO-G TEXT's height), 2 layers: 49.5 mm longer at the front edge for the keyboard section, 10.3 mm more at the +5V end of the bus edge for the six more bus pins |
+| Board | 141.0 x 96.2 mm, 2 layers | **190.5 x 106.565 mm** (7.50 in, the IO panel's length; VIDEO-G TEXT's height), **4 layers since 2026-11-28** (2 until then): 49.5 mm longer at the front edge for the keyboard section, 10.3 mm more at the +5V end of the bus edge for the six more bus pins |
 | Bus connector | 30 pins | **36 pins** (J1): the 30 where they were, then -EF1, -EF2, -EF3, -DMAIN, SC0, -PAUSE |
 | The 6845 | answers all of 7800-7FFF (the pair 7800 / 7801, repeated) | **7800 / 7801**, repeated every 8 addresses through 7BFF only; **write-only** (below) |
 | Keyboard | none | **PS/2**: an ATmega328P, the key at **7802**, the status at **7804**, KEY-READY also on a bus flag line picked by **JP1** |
 | Video jack | RCA on a side edge, where 2005 put it | **RCA at the front edge, under the PS/2 jack** |
-| Copper | Rev B's, track for track | Rev B's kept and locked, but for three places (below); the keyboard section's tracks added round it |
+| Copper | Rev B's, track for track | **routed afresh on four layers** (2026-11-28, below), the parts where they stood; until then Rev B's kept and locked with the keyboard section's tracks added round it |
 
 ## The map (block 7, SV1 as on Rev B)
 
@@ -46,7 +46,8 @@ Elf/OS 5.1.1 boots (below). The machine's own HBIOS (v1.0.x) would show the vide
 
 - **SV1 ADDRESS BLOCK**, as on Rev B: one shunt on A15 (pins 1-2) puts the card at 7000.
 - **JP1 KBD FLAG** (2 x 4, at the top edge as drawn, by the bus connector's new pins): one shunt picks the bus line
-  that KEY-READY pulls low, **-EF1, -EF2, -EF3 or -EF**, or none. The VIDEO-G HBIOS does not need it (it reads the
+  that KEY-READY pulls low, **-EF1, -EF2, -EF3 or -EF**, or none; set to **-EF3** (Ken, 2026-11-28: "EF3, as on the
+  2005"). The VIDEO-G HBIOS does not need it (it reads the
   status register); a program that tests a flag does. On CPU Rev D the line then goes to whichever of EF1-EF4 that
   card's own jumpers give it.
 - **J3**, PS/2 keyboard (Mini-DIN-6), and **J2**, composite video (RCA), side by side at the front edge, mouths at the
@@ -107,7 +108,30 @@ Ken, 2026-11-24: "Fix both boards", and, asked whether to keep the register read
 
 The register reads that are lost (R14-R17) were never used; on the 1 MHz part they were late by 77 ns in the worst case.
 
-## Where Rev B's copper was touched
+## Four layers, routed afresh (2026-11-28)
+
+The independent review of 2026-11-28 (V45-S1) found 37 pieces of copper in the card-support strips (the 3.00 x 0.15 in
+along the top and bottom edges where the card guides grip). With Rev B's 2005 copper locked, keeping the new tracks out
+of them left 3 to 7 connections with no way on every one of seeds 0-11 (the keyboard section's bus lines have to cross
+Rev B's copper, and they had crossed along the bottom strip). Ken: "reroute on 4 layers", then "Full re-route":
+
+- **The stack-up** of VIDEO-G and memory Rev E: F.Cu and B.Cu signals, **In1.Cu a GND plane, In2.Cu a VCC plane**,
+  every GND and VCC pad on its plane through a thermal relief: no supply track at all (gen/power.py's widened 2005
+  supply tracks, and the file, are gone). Both strips are keep-outs on all four layers, planes too.
+- **Every track routed afresh from the netlist** (`gen/four.py` takes Rev B's copper off after `gen/make_board.py` has
+  put every pad on its schematic net), every part where it stood, the board the same size, the circuit the same (134
+  nets). What the built 2005 card proves is the circuit, and that is unchanged.
+- Freerouting on F.Cu / B.Cu with GND / VCC out of its network (`gen/route.py`), seed 5, `-mt 0` (the autorouter's route
+  alone, reproducible): 33 seconds; it left one connection, which `gen/route_leftovers.py` joined (ADDR0, 33.8 mm, 3
+  vias). 1694 track segments, **64 vias** (245 on two layers), 10.1 m of track. Against the two-layer board: TPB 155 mm,
+  1 via (230 / 4); -MRD 160 / 0 (240 / 4); -MRW 184 / 3 (217 / 5); E 80 / 0 (94 / 2); -RESET 189 / 3 (260 / 7); the data
+  lines CPUDATA0-7 266-295 mm (290-399): each runs from J1 to the video RAM, the 6845 and the keyboard section at the
+  front edge. Nothing in the strips; DRC 0 errors, 0 unconnected; preorder_check --layers 4 PASS with PLANES; no
+  silkscreen text moved (`silkdiff.py`).
+
+The sections below, down to "The routing", describe the two-layer board of 2026-11-20 to 11-27, kept for the record.
+
+## Where Rev B's copper was touched (the two-layer board)
 
 Of Rev B-Clean's 1,415 tracks and vias, 1,390 are where 2005 put them, locked, and `gen/make_board.py` stops if any
 pad of Rev B's would change its net. The other 25:
@@ -152,7 +176,9 @@ Freerouting adds the keyboard section with Rev B's copper locked (`gen/route.py`
 On this board it leaves a few long connections open whatever the order or the number of passes: each has to cross 70
 to 130 mm of Rev B's tracks. `gen/route_leftovers.py`, a plain maze router on Rev B's own 5 mil grid, joins those, E
 and TPB before the rest (`keyboard.SOON`); DRC is the judge. (2026-11-24, seed 2: nine left open by Freerouting, no
-clearance errors; eight joined, the ninth an old track end taken off. Seed 1 left two that no way joined.)
+clearance errors; eight joined, the ninth an old track end taken off. Seed 1 left two that no way joined.
+2026-11-27, with Rev B's supply tracks widened, seeds 0-11 tried: seed 5 leaves three, all joined (the longest
+CPUDATA1, 129 mm and 6 vias); 2355 segments and 245 vias, 829 holes. Seed 2 left ten, its longest join 186 mm.)
 
 ## Building the card
 
@@ -165,9 +191,18 @@ As Rev B-Clean (`../rev-b-clean/README.md`: IC8 a 74LS163, the character EPROM, 
 
 ## Decided, and what is left to look at
 
-- **Power on 0.254 mm tracks** in Rev B's part of the board, as Rev B-Clean; the new section's supply tracks are 0.5 mm.
-  `pcb-check` warns (POWER TRACKS). **Accepted** (Ken, 2026-11-20, asked whether to accept them as they are or widen
-  them: "yes"): Rev B's supply copper stays as 2005 drew it.
+- **Power widened (2026-11-27; Ken, through the Product Manager: "Widen them", in place of his acceptance of
+  2026-11-20 of Rev B's 0.254 mm supply tracks).** `gen/power.py`, after `make_board.py` and before any routing, takes
+  every GND and VCC track of Rev B's to the widest of 1.0, 0.8, 0.635 and 0.5 mm that keeps 0.2 mm from every other
+  net and 0.381 mm from the edge, the longest first: 261 at 1.0 mm, 30 at 0.8, 2 short pieces at 0.5. Where a slanted
+  supply piece on Rev B's 5 mil grid had no room for 0.5 mm: five made an L through free board, one slid 0.02 mm
+  sideways, and three of Rev B's vias moved by up to 0.1 mm with the ends of their own tracks (Net-(IC4-A1) at
+  (103.36, 18.23), a GND via at (41.13, 39.82), ADDR14 at (42.41, 41.09)); every move is checked against the 0.2 mm,
+  or the build stops. No part moved. The 6845's R/W to GND (`route_leftovers.py --first`) is 0.5 mm too, as every
+  supply track it lays. The keyboard section was routed again round the wider tracks, on seed 5 (of seeds 0-11 the
+  fewest left open by Freerouting, three, and of those the shortest longest join; seed 2 left ten, joined as long as
+  186 mm with 17 vias); `route_leftovers.py` now also takes off a new track piece under 0.01 mm, which DRC had called
+  dangling. No silkscreen text moved (`silkdiff.py`).
 - **The composite video now runs to the front edge**: 92 mm of new track past the keyboard section (routed before the
   rest, 2026-11-24), the whole net 158 mm (133 on the board of 2026-11-20), where Rev B's ran about 35 mm to the side edge. At this card's 9 MHz dot rate that should not show; it is the first thing to
   look at on a built card.
@@ -182,6 +217,7 @@ As Rev B-Clean (`../rev-b-clean/README.md`: IC8 a 74LS163, the character EPROM, 
 | `gen/make_schematic.py` | Rev B-Clean's schematic with the 36-pin connector and the keyboard section |
 | `gen/footprints.py` | Rev B-Clean's footprint library with the 36-pin header and the PS/2 jack |
 | `gen/make_board.py` | Rev B-Clean's board made larger, the new parts placed, the changes to Rev B's copper |
+| `gen/four.py` | four layers: Rev B's copper off, the GND and VCC planes, the card-support strips clear (2026-11-28) |
 | `gen/route.py`, `gen/route_leftovers.py` | Freerouting in and out; the maze router for what it leaves |
 | `gen/silk.py` | the silkscreen (on `tools/kicad/silk270.py`) |
 | `gen/buspins.py` | J1's pads against the backplane's pin list, for `pcb-check` |
@@ -211,7 +247,7 @@ As Rev B-Clean (`../rev-b-clean/README.md`: IC8 a 74LS163, the character EPROM, 
   nets, no shorts or opens), DESIGN (no inputs floating, no output fights, 24 capacitors for 22 chips), LABELS (every
   reference and value on the silk, every text clear of the parts), BODIES, BUS PINS (all 36), LAYOUT (the panel
   parts at the front edge), FOOTPRINTS, FAB LIMITS, ONE REV, COMMITTED and TESTS (the emulator tests below).
-  - `WARN POWER TRACKS`: Rev B's 0.25 mm supply tracks, accepted by Ken (above).
+  - `WARN POWER TRACKS`: Rev B's 0.25 mm supply tracks, accepted by Ken then; widened on 2026-11-27 (above).
   - `NOTE DESIGN`: EFOC, the 7416's open-collector flag output, has its pull-up on another board. So it has: the bus
     Rev D pulls up -EF and -EF1 to -EF3, and R11 here pulls up -EF; with no shunt on JP1 the output drives nothing.
 
@@ -223,5 +259,5 @@ As Rev B-Clean (`../rev-b-clean/README.md`: IC8 a 74LS163, the character EPROM, 
   emulators with the VIDEO-G HBIOS: the monitor's commands typed on this card's keyboard, the IO panel, Elf/OS 5.1.1
   with `cls` on 25 rows and the panel's clock. On the hardware machine (CPU Rev D, memory, IDE, the IO panel and this
   card, each from its netlist) the bus log stays empty.
-- **Before an order:** Ken's look at that result, at `check-*.png` and at the fab's gerber viewer; then 2 layers on
+- **Before an order:** Ken's look at that result, at `check-*.png` and at the fab's gerber viewer; then 4 layers on
   the order form, 1.6 mm. (A change to the board means `pcb-check --tests` again.)

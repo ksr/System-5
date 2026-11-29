@@ -5,8 +5,11 @@ the front edge x = 10.025 + LENGTH; the card is 96.19 mm along the backplane, y 
 Every IC stands with pin 1 at the top-left (rotation 0) in columns; the band above each socket holds its bypass cap
 (right) and its label "ICn / type" (left), so references stay readable with the chips in (Ken's rule, 2026-10-31).
 The ribbon header J4 lies along the bottom edge at x 88-147.5, the same place as TEXT's J6, so the 40-way cable goes
-straight across between the two slots. The mouse jack J2 faces out of the front edge.
+round that side edge between the two slots, on a cable whose IDC sockets are on opposite faces
+of the ribbon (DESIGN.md section 1). The mouse jack J2 faces out of the front edge.
 """
+ROUTE_THREADS = 0                                 # Freerouting's -mt (common/build.sh): 0 = no optimizer (2026-11-28: with
+#                                                   it on one thread GFX took 5 h 20 min; the comparison is in kicad/README.md)
 LENGTH = 140.95                                   # the standard System-5 card
 X0, Y0, Y1 = 10.025, 10.025, 106.215
 BAND, GAP = 4.8, 0.4                              # cap + label band above each socket; gap below it
@@ -48,6 +51,9 @@ PLACE["C20"] = (132.4, PLACE["IC11"][1] + 20.32, 90)                         # A
 PLACE["Y1"] = (119.0, y + 3.2, 0)                                            # 16 MHz under the ATmega
 PLACE["C23"] = (121.0, y + 9.4, 0); PLACE["C24"] = (127.0, y + 9.4, 0)
 column(120.6, y + 12.0, [("IC15", 14)])                                      # reset inverters
+# the ribbon's rest-state resistors (2026-11-28): standing, in the free strip between IC4 / IC13 and the header J4
+for k, ref in enumerate(("R8", "R9", "R10", "R11")):
+    PLACE[ref] = (101.5 + 4.8 * k, 89.6, 270)           # pad 2 below pad 1: clear of IC13's courtyard above
 
 # ---- the ribbon header along the bottom edge (same place on TEXT) -------------------------------------------------------
 PLACE["J4"] = (93.6, 101.3, 90)
@@ -90,6 +96,11 @@ NOTES = []
 # the power LED's "PWR": level with the LED's middle, just off its body on the board side (the LED is turned round:
 # its body runs from 6.77 to 1.77 mm in from the front edge)
 SPOTS = {"LED1": [(X1 - 3.0 - 1.27 - 2.5 - 1.3 - 0.2 * k, 85.5) for k in range(12)]}
+# R8-R11 (2026-11-28): each label upright in the 1.7 mm gap on the left of its resistor (R8's left of it, under IC4),
+# then the one on its right
+for _k, _r in enumerate(("R8", "R9", "R10", "R11")):
+    _x = 101.5 + 4.8 * _k
+    SPOTS[_r] = [(_x + dx, 90.85 + 0.25 * j) for dx in (-2.4, 2.4) for j in range(8)]
 
 
 def _bus_names():

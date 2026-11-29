@@ -334,7 +334,7 @@ bus Rev D's; `docs/manual/bus.md`, "The 36-pin extension"). The circuit is uncha
   **no failures, the same 2 warnings** (U13's RCLR left open on purpose; the DS12885+ not in its footprint table), the
   36 bus pins on J1 as defined, the emulator's IO panel tests passing. (Its note that -DMAIN is pulled up on another
   board: the bus Rev D's RN2 and CPU Rev D's RN1, 10k each.)
-- **Two layers, decided** (Ken, 2026-11-18: first "maybe make io 4 layers", then "no need for io to be 4 layers if it
+- **Two layers, decided** (until 2026-11-28, when Ken said "Move io panel to 4 layers if helpful and reroute": below) (Ken, 2026-11-18: first "maybe make io 4 layers", then "no need for io to be 4 layers if it
   routes on 2"): this is the densest of the 36-pin cards, about 2,000 track segments, and most routing seeds leave a
   link or two open on two layers, so each change to it means a seed search. It routes completely, and stays two layers
   for as long as it does (his rule of 2026-10-30: two layers if at all possible, ask before four).
@@ -581,7 +581,8 @@ No chip was added. U9 changed type (below), and its fourth gate is the ROM LED's
 fitted and a front panel is plugged in too, the card's win and nothing is harmed (the front panel's reach the line
 through 1k). A card built for a front panel leaves SW1-SW8 out. RUN, LOAD and INPUT work together on the two boards:
 either one pulls its line low, so both RUN toggles must be at RUN for the machine to run. With the displays fitted
-on both boards the twelve TIL311s take about 2.2 A of the backplane's 3 A: fit them on one.
+on both boards the twelve TIL311s take about 2.2 A of the backplane's 3 A, the rest of the machine about 1.7 A more
+(typical; `docs/manual/system.md`, "The 2026 machine"): fit them on one.
 
 J3's +5V pins are joined to the displays' supply rail by tracks drawn in `gen/make_board.py`, locked, as that rail is.
 
@@ -883,3 +884,34 @@ faults planted in copies of the zip noticed; the card's tests (IOPanel, the fron
   INPUT on -EF1, RUN/LOAD, one DMA IN per INPUT press. A 9-byte program toggled in ELF-style (RUN off, LOAD on, toggles +
   INPUT per byte; LOAD off; RUN on) runs from 0000 and copies the toggles to the LEDs and TIL311s, with no bus events; the
   CPU card's RESET/RUN then boots HBIOS again (tests/test_hw.py `IOPanel`, 4 tests; all 30 pass).
+
+## Four layers (2026-11-28)
+
+The independent review of 2026-11-28 (IO-S1) found every +5V connection 0.5 mm track: at full brightness the six TIL311s
+were about 0.3 V below the bus's 5 V (0.63-0.70 V with the front panel's six fed through J3), under their 4.5 V minimum
+with any loss on the backplane. A 2 mm trunk was drawn first (Ken: "2 mm trunk"); then Ken: "Move io panel to 4 layers if
+helpful and reroute". It was:
+
+- **The stack-up** of VIDEO-G and memory Rev E: F.Cu and B.Cu signals, **In1.Cu a solid GND plane, In2.Cu a solid +5V
+  plane**, every GND and +5V pad on its plane through a thermal relief (0.3 mm gap, four 0.4 mm spokes). The +5V rails
+  drawn by `gen/make_board.py` (the displays' column, J3's feeds, J1 to C7, the serial block) and the GND pours on both
+  outer layers are gone: `path()` draws nothing for +5V now. Kept: the RTC crystal's two short locked tracks and the
+  B.Cu keep-out under them, the six JP6 links. The card-support strips are keep-outs on all four layers, planes included.
+- **Every part where it was**, the same netlist (142 nets), the same 203.2 x 101.6 mm; routed afresh by Freerouting on
+  F.Cu / B.Cu with GND and +5V out of its network (`gen/route.py`, VIDEO-G's method), seed 1, **`-mt 0`** (the autorouter's
+  route alone, as VIDEO-G GFX: about 2 minutes, reproducible): 2609 track segments, 140 vias, 15.2 m of track; the
+  longest nets -RESET 317 mm (a slow line), OUT3 270 and OUT7 268 mm (the OUT latch's outputs to the LEDs, the displays
+  and J3: static levels). DRC 0 errors, 0 warnings, 0 unconnected, parity 0; preorder_check --layers 4 PASS with PLANES.
+  No silkscreen text moved (`silkdiff.py`).
+- **J1's pins by their place** (`j1_by_place`, 2026-11-18) holds on four layers too. The first 4-layer run seemed to break
+  it (every J1 net one pin out of place) but it never ran: `route.py`'s main function had a second `import re` (in its
+  import branch) that made `re` local to the whole function, so the new plane lines failed and the session file met a
+  J1 turned only on import. Without the trick Freerouting took 4 h 26 min (its first 20 passes) and left Y3_L open at
+  JP1 pin 5; with it, 2 minutes and every connection.
+- **The supply at the displays:** the +5V plane is about 190 x 100 mm of copper (JLCPCB's inner layers: 0.5 oz, about
+  1 milliohm a square), about two squares from J1 to the display column: some 2 milliohms, so the six displays at full
+  current (1.08 A) lose about 2 mV on it and as much on the GND plane, and each pad's thermal spokes a few tenths of a
+  millivolt more: under 10 mV, against 0.34 V on the 0.5 mm tracks. **J3's +5V and GND pins** sit on the planes like any
+  pad, so the front panel's feed starts at full voltage; its own loss is the ribbon's (four 28 AWG wires each way). The
+  one-display-set rule stays (`docs/manual/system.md`, "The 2026 machine": the regulator's 3 A).
+- The order: **4 layers** (`pcb-check --layers 4`), at JLCPCB's 4-layer price.

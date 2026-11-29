@@ -22,6 +22,10 @@ modified) without direct mode, with the plane register replaced by the Y registe
   * J4: the 40-pin ribbon from TEXT (common/ribbon.py). Every decode is on TEXT; GFX uses only D0-D7, A0-A5, -MRD,
     -MRW, TPB, -RESET from the bus.
   * LED1: power, from +5V through R7 (330), as on TEXT (Ken, 2026-11-17)
+  * R8-R11 (2026-11-28, the independent review's VG-S2): with the ribbon off, loose, or TEXT out, WSEL is held low (R8)
+    and -RDMOUSE, -WRCTL, -WRY high (R9-R11), so GFX never drives D0-D7 on the machine's reads (WSEL had floated high
+    on LS inputs: IC6 on the bus at every memory read). IC14, IC16, IC17 are 74HCT (VG-S2, VG-S3): CMOS inputs that
+    10k holds low, and no LS load on the 1802's unbuffered TPB, -MRD and -MRW
 """
 import os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "common"))
@@ -31,7 +35,7 @@ import ribbon
 CARD = "VIDEO-G 1.0 GFX"
 PROJ = "video-g-gfx"
 REV = "1.0"
-DATE = "2026-11-17"
+DATE = "2026-11-28"
 SUBTITLE = "512 x 200 / 512 x 256 graphics in two pages, Y register (7806), PS/2 mouse (7806); needs the TEXT board"
 FLAG_NETS = ("PS2VCC",)
 SCH_NOTES = [
@@ -64,10 +68,10 @@ PARTS = {
     "IC11": ("ATmega328P-PU", "MCU_Microchip_ATmega:ATmega328P-P", DIP[28], "PS/2 mouse controller"),
     "IC12": ("74HCT374", "74xx:74LS374", DIP[20], "mouse latch, read at 7806"),
     "IC13": ("74HCT74", "74xx:74LS74", DIP[14], "WRQ, MOUSE-READY"),
-    "IC14": ("74LS04", "74xx:74LS04", DIP[14], "NMUX, MEMRD, MEMWR, TPB inverted"),
+    "IC14": ("74HCT04", "74xx:74LS04", DIP[14], "NMUX, MEMRD, MEMWR, TPB inverted"),
     "IC15": ("74LS05", "74xx:74LS05", DIP[14], "open collector: ATmega reset"),
-    "IC16": ("74LS08", "74xx:74LS08", DIP[14], "GWR, RAM -OE, MOUSE-READY clear"),
-    "IC17": ("74LS20", "74xx:74LS20", DIP[14], "RAM -WE, read latch enable"),
+    "IC16": ("74HCT08", "74xx:74LS08", DIP[14], "GWR, RAM -OE, MOUSE-READY clear"),
+    "IC17": ("74HCT20", "74xx:74LS20", DIP[14], "RAM -WE, read latch enable"),
     "IC18": ("74LS32", "74xx:74LS32", DIP[14], "mouse read at TPB"),
     "IC19": ("74HCT273", "74xx:74LS273", DIP[20], "control register, written at 7804 (-WRCTL decoded on TEXT)"),
     "Y1":   ("16MHz", "Device:Crystal", "Crystal:Crystal_HC49-U_Vertical", "ATmega clock"),
@@ -85,6 +89,12 @@ PARTS = {
     "R5":   ("4.7k", "Device:R", FP_R, "mouse data pull-up"),
     "R6":   ("4.7k", "Device:R", FP_R, "PD7 strap: low = mouse mode (4.7k: a solid low against the AVR's 20-50k pull-up)"),
     "R7":   ("330", "Device:R", FP_R, "PWR LED"),
+    # the ribbon's inputs held at rest when the cable is off, loose or TEXT is out (review VG-S2, 2026-11-28): WSEL low,
+    # so the read latch IC6 stays off the bus; the three strobes from TEXT high (off)
+    "R8":   ("10k", "Device:R", FP_R, "WSEL pull-down: the window off with no ribbon"),
+    "R9":   ("10k", "Device:R", FP_R, "-RDMOUSE pull-up"),
+    "R10":  ("10k", "Device:R", FP_R, "-WRCTL pull-up"),
+    "R11":  ("10k", "Device:R", FP_R, "-WRY pull-up"),
     "C21":  ("100n", "Device:C", FP_C, "FTDI DTR auto-reset"),
     "C22":  ("47u 16V", "Device:C_Polarized", FP_CP, "bulk"),
     "C23":  ("22p", "Device:C", FP_C, "Y1 load"),
@@ -178,6 +188,10 @@ c("WSEL", "IC16.1"); c("MEMWR", "IC16.2"); c("GWR", "IC16.3")              # IC1
 c("WRQ", "IC16.4"); c("NMUX", "IC16.5"); c("RAMOE", "IC16.6")              # IC16B: RAM -OE off in a write slot
 c("WRQ", "IC17.1"); c("NMUX", "IC17.2"); c("WEPH", "IC17.4"); c("GWR", "IC17.5"); c("GWE", "IC17.6")   # IC17A: -WE
 c("WSEL", "IC17.9"); c("MEMRD", "IC17.10"); c("+5V", "IC17.12", "IC17.13"); c("SRDOE", "IC17.8")       # IC17B
+# the ribbon's inputs at rest (2026-11-28): WSEL pulled low, the strobes high, so GFX with no live ribbon never drives
+# D0-D7 nor loads its registers. IC14, IC16 and IC17 are HCT: an LS input could not be held low through 10k
+c("WSEL", "R8.1"); c("GND", "R8.2")
+c("-RDMOUSE", "R9.1"); c("-WRCTL", "R10.1"); c("-WRY", "R11.1"); c("+5V", "R9.2", "R10.2", "R11.2")
 
 # ---- mouse: IC11 ATmega328P, Y1, reset, FTDI, IC12 latch, MOUSE-READY (IC13B) ---------------------------------------
 c("-RESET", "IC15.1"); c("RESETH", "IC15.2", "R2.1", "IC15.3"); c("+5V", "R2.2")   # IC15A, B: open collector
@@ -208,6 +222,9 @@ NO_CONNECT = {
 NO_CONNECT = {r: [str(p) for p in ps] for r, ps in NO_CONNECT.items()}
 
 BUY = {
+    "IC14": "74HCT04, not LS: it loads the 1802's unbuffered TPB, -MRD and -MRW (review VG-S3)",
+    "IC16": "74HCT08, not LS: R8's 10k must hold WSEL low with the ribbon off (review VG-S2)",
+    "IC17": "74HCT20, not LS: R8's 10k must hold WSEL low with the ribbon off (review VG-S2)",
     "IC1": "AS6C62256-55PCN (Alliance, 55 ns, 600-mil DIP-28); not a 300-mil 'skinny' 62256",
     "IC2": "74HCT157 (CMOS inputs: no load on the 1802's address lines)",
     "IC11": "ATmega328P-PU with the Arduino Uno bootloader burned (ISP) before fitting",
@@ -215,7 +232,7 @@ BUY = {
     "J1": "1 x 30 right-angle pin header, 2.54 mm, single row (cut from a 1 x 40): its plastic body lies between the pads and the card edge, the pins out past the edge",
     "J2": "Same Sky (CUI Devices) MD-60SM, date code after 2022-03-03",
     "J3": "1 x 6 pin header, 2.54 mm (an FTDI cable programs the ATmega)",
-    "J4": "2 x 20 shrouded box header, 2.54 mm (the ribbon comes with the TEXT board's)",
+    "J4": "2 x 20 shrouded box header, 2.54 mm (the ribbon comes with the TEXT board's: its sockets on opposite faces of the cable, pin 1 to pin 1)",
     "F1": "Bourns MF-RHT050 (0.5 A hold, radial)", "Y1": "16 MHz, HC-49/U, 18-20 pF load",
     "C22": "47 uF electrolytic, 16 V or more, radial 6.3 mm, 2.5 mm pitch",
 }

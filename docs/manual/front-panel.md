@@ -45,7 +45,7 @@ A straight 50-way ribbon joins J1 to the IO panel card's J3, pin n to pin n.
 | 42 | INPUT_L | the INPUT button, to ground |
 | 44, 46, 48 | -RESET, -PAUSE, -DMAIN | the bus lines themselves, open collector |
 
--RESET (44) and -PAUSE (46) each have a ground wire on both sides; -DMAIN (48) lies between GND (47) and +5V (49). The six TIL311s take about 1.1 A, 0.28 A on each supply wire. With the IO card's own six displays fitted too, the twelve take about 2.2 A of the backplane regulator's 3 A, so fit the displays on one board.
+-RESET (44) and -PAUSE (46) each have a ground wire on both sides; -DMAIN (48) lies between GND (47) and +5V (49). The six TIL311s take about 1.1 A, 0.28 A on each supply wire. With the IO card's own six displays fitted too, the twelve take about 2.2 A of the backplane regulator's 3 A. With the rest of the machine (about 1.7 A typical, 3.4 A worst case, with one set of displays: [system.md](system.md), "The 2026 machine") that is more than the regulator gives, so fit the displays on one board: an IO panel used with a front panel leaves its own displays and SW1-SW8 out.
 
 J1 is the only part on the back, so the ribbon leaves behind the panel. With the IO card's parts side facing the panel's back the ribbon lies without a twist (`DESIGN.md`, "The cable"); it has not been tried with a cable. Allow about 20 mm behind the board.
 

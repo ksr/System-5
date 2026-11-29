@@ -22,6 +22,62 @@ The bus itself is in [bus.md](bus.md); each card has its own chapter; programmin
 
 Which revisions were ordered, built or only drawn is recorded in `hardware/FABRICATED.md`.
 
+## The 2026 machine: settings for the next order
+
+The tables above and below describe the machine as it runs today (2005 cards on the 2009 backplane). The next order builds a different machine on the bus Rev D. This section is the one place that gives its settings. Each card's own chapter explains its jumpers; where a chapter gives a different "as set" position, this table is the one to build to. (Written 2026-11-28 after the independent design review, which found no single list and five files that disagreed on CPU Rev D's flags.)
+
+**The cards:** backplane Rev D; CPU Rev D; memory Rev E (MEM3-E, the built card); IDE/CF Rev A (the built card); the IO panel Rev A, with or without the front panel Rev A on its ribbon; and **one** video card: either VIDEO-G (TEXT and GFX) or the 6845 card Rev B-Clean-Keyboard, **never both** (both sit in block 7 and both have the key at 7802).
+
+**The EPROM: the VIDEO-G HBIOS** (`firmware/hbios/video-g`, 4096 bytes, a 2732 in the CPU card at F000). Both video cards read the keyboard at 7802 and its ready flag at 7804, bit 0. The machine's own HBIOS (v1.0.6 today, v1.0.8 with the IO panel's clock driver) reads the keyboard on port 1 and waits on EF3, where nothing in the 2026 machine answers: it would show the screen but take no key. The VIDEO-G HBIOS has v1.0.8's clock driver and disk fix; it has run only in the emulator and is not burned yet.
+
+| Card | Jumper | Setting | Why |
+|---|---|---|---|
+| Backplane Rev D | JP1 5V SOURCE | REG (1-2) with an adapter on J9; EXT (2-3) with a 5 V supply on J10 | one shunt, so the two can never be joined |
+| CPU Rev D | JP1 CLK | INT | 2 MHz from the card's oscillator; EXT only with the bus driver's clock on J2 |
+| CPU Rev D | JP2-JP5 (EF1-EF4) | **straight across**: EF1 = -EF1, EF2 = -EF2, EF3 = -EF3, EF4 = -EF | Ken, 2026-10-30. The 2005 IO card, whose keyboard flag reaches only -EF, would need EF3 = -EF instead; it is not in this machine |
+| Memory Rev E | block jumpers | `RRRRRRR-EEEEEEE-`, as built | RAM 0000-6FFF, EPROM 8000-EFFF; block 7 left to the video card, block F to the CPU card's EPROM |
+| IDE/CF Rev A | SV1, SV2 | port 2 (register select), port 3 (data), as built | what every HBIOS and Elf/OS expects |
+| IO panel | JP1 IN PORT, JP2 OUT PORT | port 4 | the toggles and the data displays |
+| IO panel | JP3 INPUT EF | -EF1 | INPUT on EF1 (`B1` while pressed) |
+| IO panel | JP4 RTC + UART | ports 6 / 7; the IRQ row open | not 2/3, which are the IDE card's; the HBIOS clock driver uses 6 / 7 |
+| IO panel | JP5 RTC RAM CLR | open | a shunt clears the clock's 114 bytes while the power is off |
+| IO panel | JP6 TX/RX | 1-3 and 2-4 (the card sends on pin 2) | a straight cable to a PC |
+| IO panel | JP7 UART INT | open | no interrupt-driven serial code yet |
+| VIDEO-G TEXT | SV1 ADDRESS BLOCK | one shunt on the A15 pair: 7000 | where HBIOS expects the screen |
+| VIDEO-G TEXT | JP1 MONITOR | 1-2 (or open): NTSC 64 × 25; 2-3 for the IBM 5151, 64 × 32 | |
+| VIDEO-G TEXT | JP2 VSYNC | + for a TV-rate monitor; - for the 5151 | the DE-9's pin 9 |
+| VIDEO-G TEXT | JP3 KBD FLAG | **-EF3** | with the CPU straight across, KEY-READY is then EF3, as on the 2005 machine, for a program that tests a flag. The HBIOS polls 7804 and needs no flag line. Ken, 2026-11-28: "EF3, as on the 2005" |
+| 6845 Rev B-Clean-Keyboard | SV1 ADDRESS BLOCK | one shunt on A15 (pins 1-2): 7000 | as Rev B |
+| 6845 Rev B-Clean-Keyboard | JP1 KBD FLAG | **-EF3** | as VIDEO-G's JP3 |
+
+**The flags, then:** EF1 the IO panel's INPUT, EF2 free, EF3 the keyboard's KEY-READY, EF4 (-EF) free. **Ports:** 2 and 3 the IDE card, 4 the IO panel, 6 and 7 the clock and the serial port; 1 and 5 free. **Memory:** 0000-6FFF RAM, 7000-7FFF the video card, 8000-EFFF EPROM on the memory card, F000-FFFF the HBIOS.
+
+**Slots.** The order of cards along the bus is free but for these:
+
+- **VIDEO-G's TEXT and GFX in neighbouring slots**, joined by the 40-way ribbon round their side edge.
+- **The tallest card in slot 8**, the only slot with 27.6 mm above the board where the others have 21.3 mm. The IO panel's toggles, socketed TIL311s and front-panel header are the likely tallest; their heights are not yet measured against the slot spacing.
+- The IDE card's cable and the video card's front-edge jacks need their own room in a case.
+
+**Power.** The bus Rev D's regulator (TRACO TSR 3-2450N) gives 3 A. Estimated from the chips on each board (the independent review, 2026-11-28; TIL311 from TI's sheet, the HD6845 from Hitachi's, the rest from typical figures):
+
+| Card | Typical | Worst case |
+|---|---|---|
+| CPU Rev D | 0.08 A | 0.24 A |
+| Memory Rev E | 0.09 A | 0.24 A |
+| IDE/CF Rev A, with its CF card | 0.11 A | 0.23 A |
+| IO panel, with its six TIL311s | 0.70 A | 1.19 A |
+| Front panel, without displays | 0.05 A | 0.06 A |
+| VIDEO-G TEXT | 0.52 A | 1.14 A |
+| VIDEO-G GFX | 0.12 A | 0.27 A |
+| **The machine, with VIDEO-G** | **about 1.7 A** | **about 3.4 A** |
+| *or, in place of VIDEO-G:* 6845 Rev B-Clean-Keyboard | 0.6 A | 0.95 A |
+| **The machine, with the 6845 keyboard card** | **about 1.7 A** | **about 2.9 A** |
+
+The two video cards are the two choices for the one video slot; each machine total is for the card it names. Each adds a PS/2 keyboard on its own +5 V (through a 0.5 A fuse): a typical keyboard takes 0.05-0.1 A more, which the totals leave out. The worst case is every chip at its data-sheet maximum at once, which a real machine does not reach; the typical figure is about half the regulator. Two rules follow:
+
+- **Fit one set of displays, never both.** The front panel's six TIL311s take about 1.1 A more, through the IO panel's +5V tracks and its ribbon header: about 2.3 A typical and 4.4 A worst case in all, and the IO panel's own displays would see less than their 4.5 V minimum. An IO panel used with a front panel leaves its own displays (and SW1-SW8) out.
+- **Measure the current at bring-up**, card by card as each goes in, before the machine is left running. Above about 2.5 A, power the bus from a 5 V supply rather than the regulator, and see [bus-board-rev-d.md](bus-board-rev-d.md) for what then carries the current (the JP1 shunt and the power switch).
+
 ## Block diagram
 
 ```

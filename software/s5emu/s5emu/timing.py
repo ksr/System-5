@@ -60,6 +60,8 @@ PARTS = {
     # CPU Rev D's HCT logic: max at 4.5 V, -40..85 C, CL = 50 pF (TI SN74HCTxx data sheets; typed in, to verify)
     "74HCT00": dict(tpd=25, src="TI SN74HCT00 (4.5 V, 85 C)"),
     "74HCT14": dict(tpd=40, src="TI SN74HCT14 (4.5 V, 85 C; Schmitt)"),
+    "74HCT04": dict(tpd=24, src="TI SN74HCT04 (4.5 V, 85 C; VIDEO-G TEXT IC17 / GFX IC14 since 2026-11-28; typed in from memory, to verify)"),
+    "74HCT10": dict(tpd=30, src="TI SN74HCT10 (4.5 V, 85 C; VIDEO-G TEXT IC21 since 2026-11-28; typed in from memory, to verify)"),
     "74HCT20": dict(tpd=30, src="TI SN74HCT20 (4.5 V, 85 C)"),
     "74HCT138": dict(sel=45, en=45, src="TI SN74HCT138 (4.5 V, 85 C)"),
     "74HCT32": dict(tpd=30, src="TI SN74HCT32 (4.5 V, 85 C)"),

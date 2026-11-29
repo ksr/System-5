@@ -302,7 +302,7 @@ class NetlistVideoKbdCard(NetlistVideoCard):
     BUF_244 = (("2", "18", "1"), ("4", "16", "1"), ("6", "14", "1"), ("8", "12", "1"),                # A, Y, its enable
                ("11", "9", "19"), ("13", "7", "19"), ("15", "5", "19"), ("17", "3", "19"))
 
-    def __init__(self, video, kbd, rev="B-Clean-Keyboard", kbd_flag="-EF", root=ROOT):
+    def __init__(self, video, kbd, rev="B-Clean-Keyboard", kbd_flag="-EF3", root=ROOT):
         spec = dict(VIDEO_REVS[rev]); k = spec["keyboard"]
         if kbd_flag is not None and kbd_flag not in self.FLAG_PAIRS:
             raise ValueError("KBD FLAG %r: one of %s, or None for no shunt" % (kbd_flag, ", ".join(self.FLAG_PAIRS)))
@@ -415,6 +415,9 @@ CPU_REVS["D"] = dict(
               "X1": "the 4 MHz oscillator: the emulator's clock"},
     jumpers=[("JP2", "1", "JP2", "2"), ("JP3", "3", "JP3", "4"),     # EF1's block on -EF1, EF2's on -EF2
              ("JP4", "7", "JP4", "8")],                              # EF3's on -EF: the 2005 IO card's keyboard
+    # straight across (Ken, 2026-10-30), the 2026 machine's setting (docs/manual/system.md): fitted whenever the 2005 IO
+    # card is not, so a 36-pin video card's KEY-READY on -EF3 (Ken, 2026-11-28: "EF3, as on the 2005") is EF3
+    jumpers_straight=[("JP2", "1", "JP2", "2"), ("JP3", "3", "JP3", "4"), ("JP4", "5", "JP4", "6"), ("JP5", "7", "JP5", "8")],
     note="CPU Rev D (2026-10-30, not built; hardware/cpu/kicad/rev-d/DESIGN.md): a 74HCT373 latches A8-A15 while TPA is "
          "high; the boot map (the 2732 at every address, -VMA high) ends on the first A15 rising edge (U4B, cleared by "
          "CLEAR = -RESET through two 74HCT14s) unless LOADED (U8A: set by LOAD mode, cleared by a boot reset); a "
@@ -423,7 +426,8 @@ CPU_REVS["D"] = dict(
          "the card's own open-drain gates (U11, a 74HC03, from SW_RST), the front panel's RESET button and the bus "
          "driver from outside; U6B decodes it and clears LOADED. The 1802's DMA IN is -DMAIN only once DMA_ARMED "
          "(U8B): -PAUSE low, and -DMAIN seen high since. Jumpers for the machine "
-         "as it is today: EF1 -EF1, EF2 -EF2 and EF3 -EF on the EF blocks JP2-JP4 (the 2005 IO card's keyboard flag). A machine reset is the "
+         "as it is today: EF1 -EF1, EF2 -EF2 and EF3 -EF on the EF blocks JP2-JP4 (the 2005 IO card's keyboard flag); without the 2005 "
+         "IO card, straight across: EF1-EF3 on -EF1 to -EF3, EF4 on -EF. A machine reset is the "
          "RESET/RUN switch: a boot reset, so it boots HBIOS.")
 
 
@@ -450,11 +454,13 @@ class NetlistCPUCard:
     (Boot/REMAP 3-4, Boot only 1-2, No ROM 5-6); JP1 5-6 = the bus -EF line on EF3 (as built)."""
     MODES = {"remap": ("SV5", "3", "SV5", "4"), "boot": ("SV5", "1", "SV5", "2"), "norom": ("SV5", "5", "SV5", "6")}
 
-    def __init__(self, rom, rev="A-built", vma_mode="remap", root=ROOT):
+    def __init__(self, rom, rev="A-built", vma_mode="remap", root=ROOT, straight=False):
+        """straight: CPU Rev D's EF blocks straight across (the 2026 machine) in place of EF3 on -EF (the 2005 IO card)"""
         if rev not in CPU_REVS: raise ValueError("CPU card revision %r: one of %s" % (rev, ", ".join(CPU_REVS)))
         spec = CPU_REVS[rev]; self.name, self.rev, self.note, self.rom = "cpu", rev, spec["note"], rom
         self.nl = Netlist(os.path.join(root, spec["net"])); self.cpu_ref = spec.get("cpu", "U$1")
-        if "jumpers" in spec: jumpers = spec["jumpers"]                 # Rev D: the EPROM is fixed at F000, no mode jumper
+        if "jumpers" in spec:                                           # Rev D: the EPROM is fixed at F000, no mode jumper
+            jumpers = spec["jumpers_straight"] if straight and "jumpers_straight" in spec else spec["jumpers"]
         else:
             b = rom.base >> 12
             jumpers = ([("SV2", "1", "SV2", "3"), ("SV2", "2", "SV2", "4")] if b & 8 else [("SV2", "3", "SV2", "5"), ("SV2", "4", "SV2", "6")])
@@ -1154,7 +1160,7 @@ class HWMachine(Machine):
 
     def __init__(self, mem_rev="D", vma_mode="remap", cpu_rev="A-built", video_rev="B", ide_rev="A", io_rev="A", jumpers=None,
                  rom_lo=None, rom_hi=None, panel_rev=None, videog=None, monitor="ntsc", gfx=True, videog_block=7,
-                 kbd_flag="-EF", mhz=1.76, front_rev=None, panel_toggles=None, power_up=None, **kw):
+                 kbd_flag="-EF3", mhz=1.76, front_rev=None, panel_toggles=None, power_up=None, **kw):
         """power_up: the state every card's flip-flops and latches come up in (0, 1, "seed N"; logic.Circuit). front_rev: fit the front panel (a FRONTPANEL_REVS key) on the IO panel card's ribbon; it needs panel_rev.
         panel_toggles: the IO panel card's own data toggles are fitted (None: yes, unless a front panel is)"""
         with powering_up(Circuit.POWER_UP if power_up is None else power_up):
@@ -1169,7 +1175,7 @@ class HWMachine(Machine):
             kw["pixie_port"] = 0; io_rev = None                          # the keyboard is on the video card: no IO card
         super().__init__(**kw)
         self.memory = NetlistMemoryCard(mem_rev, jumpers); self.vma_mode = vma_mode
-        self.ccard = NetlistCPUCard(self.cpurom, cpu_rev, vma_mode) if cpu_rev else None
+        self.ccard = NetlistCPUCard(self.cpurom, cpu_rev, vma_mode, straight=not io_rev) if cpu_rev else None   # (no 2005 IO card: EF straight across)
         if self.ccard:
             loaded = self.cpurom.loaded; self.cpurom.__class__ = _NetlistROM; self.cpurom.__dict__.pop("remap", None)
             self.cpurom.card = self.ccard; self.ccard.reset()

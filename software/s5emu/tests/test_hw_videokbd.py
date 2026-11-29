@@ -42,7 +42,7 @@ REV = "B-Clean-Keyboard"
 PROMPT = "test>"                                    # HBIOS's monitor prompt
 
 
-def card(flag="-EF"):
+def card(flag="-EF3"):
     v = Video6845(); k = Keyboard(); k.port = None
     return NetlistVideoKbdCard(v, k, REV, kbd_flag=flag), v, k
 
@@ -96,16 +96,16 @@ class Card(unittest.TestCase):
     def test_a_key(self):
         c, v, k = card()
         self.assertEqual(read(c, 0x7804), 0x80)                         # nothing waiting: bit 7 alone
-        self.assertFalse(c.ef("-EF"))
+        self.assertFalse(c.ef("-EF3"))
         k.press("A")
-        self.assertTrue(c.ef("-EF"))                                    # the ATmega loads the latch and sets KEY-READY
+        self.assertTrue(c.ef("-EF3"))                                    # the ATmega loads the latch and sets KEY-READY
         self.assertEqual(read(c, 0x7804), 0x81)
         self.assertEqual(read(c, 0x7804), 0x81)                         # reading the status clears nothing
         self.assertEqual(read(c, 0x7802, log=False), 0x41)              # a look (the debugger's) clears nothing
         self.assertEqual(read(c, 0x7804), 0x81)
         self.assertEqual(read(c, 0x7802), 0x41)                         # the read takes the key and clears KEY-READY
         self.assertEqual(read(c, 0x7804), 0x80)
-        self.assertFalse(c.ef("-EF"))
+        self.assertFalse(c.ef("-EF3"))
         self.assertEqual(read(c, 0x7802), 0x41)                         # the latch keeps its byte (no new key)
 
     def test_keys_one_at_a_time(self):
@@ -126,7 +126,7 @@ class Card(unittest.TestCase):
 
     def test_writes_to_the_keyboard_addresses_do_nothing(self):
         c, v, k = card()
-        k.press("Z"); c.ef("-EF")
+        k.press("Z"); c.ef("-EF3")
         before = (list(v.reg), v.sel, bytes(v.vram))
         for a in (0x7802, 0x7803, 0x7804, 0x7805, 0x7806, 0x7807, 0x7C00, 0x7FFF):
             self.assertEqual(write(c, a, 0x5A), [], "%04X" % a)         # (VIDEO-G's HBIOS writes 00 to 7804 at start)
@@ -136,7 +136,7 @@ class Card(unittest.TestCase):
 
     def test_reset_clears_key_ready(self):
         c, v, k = card()
-        k.press("Q"); self.assertTrue(c.ef("-EF"))
+        k.press("Q"); self.assertTrue(c.ef("-EF3"))
         c.reset()
         self.assertEqual(read(c, 0x7804), 0x80)
 
@@ -186,7 +186,7 @@ class Fast:
 
 class HW:
     """the hardware machine: CPU Rev D, the memory card, the IDE card, the IO panel and this card, each from its netlist"""
-    def machine(self, rom=VG_ROM, disk=None, flag="-EF"):
+    def machine(self, rom=VG_ROM, disk=None, flag="-EF3"):
         return HWMachine(cpu_rom=rom, disk=disk, mem_rev="D", cpu_rev="D", ide_rev="A", panel_rev="A", video_rev=REV,
                          kbd_flag=flag, mhz=2.0)
 
@@ -209,7 +209,7 @@ class KbdTests(Common):
 
     def test_the_status_the_key_and_the_flag(self):
         m, sh = self.boot()
-        self.assertEqual((m.peek(0x7804), m.ef(3)), (0x80, False))      # nothing waiting; EF3 is the bus -EF on CPU Rev D
+        self.assertEqual((m.peek(0x7804), m.ef(3)), (0x80, False))      # nothing waiting; EF3 is the bus -EF3 on CPU Rev D
         m.kbd.queue.append(0x51)
         self.assertEqual((m.peek(0x7804), m.ef(3)), (0x81, True))       # KEY-READY: in the status and on the flag line
         self.assertEqual(m.peek(0x7804), 0x81)                          # a look takes nothing
@@ -296,13 +296,14 @@ class SystemTests(Common):
 
 class HWFlag(HW, Common, unittest.TestCase):
     def test_the_flag_follows_jp1(self):
-        """CPU Rev D's EF3 block is on the bus -EF (its jumpers as the emulator fits them): a waiting key shows there with
-        JP1 on -EF, and not with JP1 on -EF1 or with no shunt, while the status register has it either way"""
-        for flag, want in (("-EF", True), ("-EF1", False), (None, False)):
+        """CPU Rev D's EF blocks are straight across in this machine (no 2005 IO card), EF3 on the bus -EF3: a waiting key
+        shows there with JP1 on -EF3 (as set: Ken, 2026-11-28, "EF3, as on the 2005"), on EF4 with JP1 on -EF, and not
+        on EF3 with JP1 on -EF1 or with no shunt, while the status register has it either way"""
+        for flag, ef3, ef4 in (("-EF3", True, False), ("-EF", False, True), ("-EF1", False, False), (None, False, False)):
             m = self.machine(flag=flag); sh = Shell(m); self.until(m, sh, PROMPT, 4_000_000)
-            self.assertFalse(m.ef(3))
+            self.assertEqual((m.ef(3), m.ef(4)), (False, False), flag)
             m.kbd.queue.append(0x41)
-            self.assertEqual((m.ef(3), m.peek(0x7804)), (want, 0x81), flag)
+            self.assertEqual((m.ef(3), m.ef(4), m.peek(0x7804)), (ef3, ef4, 0x81), flag)
 
     def test_what_the_machine_says_it_is(self):
         m = self.machine(); text = m.describe()

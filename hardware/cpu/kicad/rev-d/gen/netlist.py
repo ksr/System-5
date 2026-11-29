@@ -35,8 +35,9 @@ Blocks:
             WIN_L = A12.A13.A14.A15 (U6A); -VMA = ROM_SEL_H = BOOTMAP + WIN (U5B); the EPROM's !CE = ROM_SEL_L.
   flags     JP2-JP5, one 2x4 block per 1802 flag input (EF1-EF4), each row a bus flag line (-EF1, -EF2, -EF3, -EF): a
             jumper across a row puts that line on the block's input, so any input takes any line (Ken, 2026-11-17; was
-            JP2 straight across and JP3 -EF to EF3). RN2 holds an unjumpered input high (off). As set: EF1 -EF1, EF2
-            -EF2, EF3 -EF (the 2005 IO card's keyboard, which HBIOS reads on EF3); for the 36-pin cards, EF3 -EF3.
+            JP2 straight across and JP3 -EF to EF3). RN2 holds an unjumpered input high (off). For the 2026 machine:
+            straight across, EF1 -EF1 ... EF4 -EF (docs/manual/system.md, "The 2026 machine"); with the 2005 IO card,
+            whose keyboard flag reaches only -EF (HBIOS v1.0.x reads it on EF3), EF3 -EF.
   debug     J2, a keyed 2x3 header (Ken, 2026-11-18) for a 6-way ribbon to the bus driver BUSDRV-C's matching one:
             1 EXT_CLK, 2 GND, 3 CLOCK, 4 SC0, 5 SC1, 6 GND (wire n = pin n). SC0 is also driven onto the bus (position 35),
             through U9D/U9E.

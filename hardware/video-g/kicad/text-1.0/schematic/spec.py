@@ -39,8 +39,8 @@ SHEETS = [
      ["IC10", "Y2", "C28", "C29", "R7", "R8", "R9", "R10", "F1", "J4", "J5", "C27", "IC9", ("IC24", 2), ("IC20", 3),
       ("IC19", 2), ("IC23", 4), "JP3", ("IC18", 2), ("IC23", 5), ("IC23", 6), "IC8", "JP1"], None,
      "The ATmega loads IC9 with LDDATA, which also sets KEY-READY (IC24B); a read of 7802 clears it at TPB (IC20C, IC19B).\n"
-     "KEY-READY also pulls a bus flag line low through IC23D: JP3 KBD FLAG picks -EF1, -EF2, -EF3 or -EF (set to -EF: EF3\n"
-     "through CPU Rev A's JP1). The VIDEO-G HBIOS polls KEY-READY at 7804, so either CPU card will do. The bus -RESET resets the ATmega through IC18B and IC23E/F. Status (IC8, read\n"
+     "KEY-READY also pulls a bus flag line low through IC23D: JP3 KBD FLAG picks -EF1, -EF2, -EF3 or -EF (set to -EF3: EF3\n"
+     "through CPU Rev D's EF blocks, straight across). The VIDEO-G HBIOS polls KEY-READY at 7804, so either CPU card will do. The bus -RESET resets the ATmega through IC18B and IC23E/F. Status (IC8, read\n"
      "at 7804): KEY-READY, MOUSE-READY, VSYNC, DE, MONITOR (JP1), GFX-PRESENT, ID 10."),
     ("ribbon", "Ribbon to GFX", "J6: THE 40-PIN RIBBON TO THE GFX BOARD",
      ["J6", "R11", "R12", "R13", "RN3"], None,

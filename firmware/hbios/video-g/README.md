@@ -38,7 +38,8 @@ emulator's own disassembler for every opcode, the panel demo, `B`; Elf/OS 5.1.1'
 
 **2026-11-17: VIDEO-G is memory-mapped** (Ken; DESIGN.md section 3): no I/O ports. The 6845 is back at 7800/7801, as
 on the 6845 card; the key is read at 7802 and KEY-READY polled in the status register (7804 bit 0) instead of EF3, so
-the ROM works with either CPU card (CPU Rev D takes the bus -EF on EF4); the control register is written at 7804.
+the ROM works with either CPU card whatever flag line KEY-READY is set on (set to -EF3, which CPU Rev D's EF blocks,
+straight across, take to EF3); the control register is written at 7804.
 `inchar` and `brk` keep every register but D. `build.py` also gives it v1.0.6's disk fix (LBA mode at FBC1, FBDF and
 FC31-FC44, byte for byte), without which Elf/OS v5 hangs on the real card.
 

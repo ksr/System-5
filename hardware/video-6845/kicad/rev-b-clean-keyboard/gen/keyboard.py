@@ -187,3 +187,15 @@ PLACE = {
     "JP1": (33.0, 5.6, 270),                            # KBD FLAG at the top edge by J1's new pins: four pairs along the edge
     "R11": (39.0, 7.8, 0),
 }
+
+
+# ---- the card-support strips (hardware/BUILD-RULES.md: 3.00 x 0.15 in along the top and bottom edges as drawn, from the bus
+#      edge; the independent review of 2026-11-28, V45-S1): no copper there on any layer since the card went to four
+#      layers (gen/four.py; Ken, 2026-11-28: "reroute on 4 layers")
+STRIP_LEN, STRIP_DEPTH = 76.2, 3.81
+
+
+def strips(edge):
+    """the two strips as boxes (x0, y0, x1, y1), from the board's edge box (left, top, right, bottom), the bus on the left"""
+    return [(edge[0], edge[1], edge[0] + STRIP_LEN, edge[1] + STRIP_DEPTH),
+            (edge[0], edge[3] - STRIP_DEPTH, edge[0] + STRIP_LEN, edge[3])]

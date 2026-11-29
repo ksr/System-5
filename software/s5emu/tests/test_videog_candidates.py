@@ -18,7 +18,9 @@ KEYS = {"write-only (the card)": "write-only", "as first drawn": "as drawn"}
 C = {KEYS.get(n, n.split()[0]): n for n in V.CANDIDATES}
 WRITES_PASS = ("write-only", "L", "Lv", "T", "K", "A", "AT", "KO", "AO")
 WRITES_FAIL = ("as drawn", "G", "F")
-READS_PASS = {"AT": (0x7B01,), "KO": (0x7801, 0x7901), "AO": (0x7A01, 0x7B01)}       # the only ones that pass strictly
+# the only ones that pass strictly. AT passed at 7B01 too with IC17 a 74LS04 (as weighed on 2026-11-24); with the
+# 74HCT04 fitted since 2026-11-28 (the review's VG-S3) its RS is held -12 ns short at 2 MHz
+READS_PASS = {"KO": (0x7801, 0x7901), "AO": (0x7A01, 0x7B01)}
 MHZ = (1.76, 1.79, 2.0)
 
 

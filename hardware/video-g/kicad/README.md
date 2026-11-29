@@ -13,7 +13,8 @@ Both: 4 layers (F.Cu / B.Cu signals, In1.Cu a solid GND plane, In2.Cu a solid +5
 System-5 bus connector (GFX the 30-pin one; TEXT the 36-pin one since 2026-11-18, for its keyboard flag's choice of four
 EF lines: its positions 1-30 where the 30-pin connector's pins were, the board grown at the +5V end) and card-guide
 keep-outs where every card has them, the 2 x 20 ribbon header along the same
-side edge 78-138 mm from the bus edge (pins 83.6-131.9 mm) (TEXT J6, GFX J4: a straight 40-way cable between neighbouring slots; pin map
+side edge 78-138 mm from the bus edge (pins 83.6-131.9 mm) (TEXT J6, GFX J4: a 40-way IDC cable round that edge between neighbouring slots, its sockets on opposite faces of the
+ribbon, pin 1 to pin 1 (DESIGN.md); pin map
 `common/ribbon.py`). Silkscreen per Ken's rules: every reference outside its part with the IC type beside it, jacks,
 jumpers and the LED labelled by function, the board name and cottageworker.com. **Since 2026-11-18 every text reads
 upright with the card standing in the bus, connector down** (Ken's rule for every board; he asked for it on TEXT and
@@ -86,6 +87,17 @@ one that stalled), so one build of TEXT left VMA open where the build before had
 net open: TEXT used 7 to 2026-11-24 (seeds 0-10 tried in 2026-11-17's form: nine routed every net, 7 soonest), 0 since. GFX uses 0, the sorted order: rebuilt
 the evening of 2026-11-17 with its power LED, it routed every net at once (1697 track segments, 97 vias). The ordering
 code is `tools/kicad/dsn_order.py` since then, shared with CPU Rev D (`route.py` gives the same input as before).
+
+**GFX routed again on 2026-11-28 without the optimizer** (the independent review's VG-S2 and VG-S3: R8-R11 and three
+HCT gates). `ROUTE_THREADS` in a board's `gen/place.py` is Freerouting's `-mt` (`common/build.sh`; 1 if not set, as
+TEXT). With the optimizer on one thread the new GFX took 5 h 20 min (1 min of routing): Freerouting 1.9 can cap
+neither the optimizer's passes nor its time, saves only at the end, and on more threads does not repeat itself. So GFX
+has `ROUTE_THREADS = 0`: the autorouter's route alone, seed 0, about 3 minutes, reproducible. Against the 5-hour
+route of the same board (R9-R11 then turned the other way): 1885 track segments against 1760, **136 vias against
+90**, 9751 mm of track against 9728, the longest net 171 mm against 192; the board before the change had 1697
+segments, 97 vias and 9548 mm. DRC 0 errors and 0 warnings, 124 of 124 nets, preorder PASS. With both planes inside,
+the extra vias cost nothing but holes. R8-R11 stand at a 4.8 mm pitch so each label fits upright in the gap on
+its left (`place.SPOTS`).
 
 **TEXT was routed again on 2026-11-18**, for the 36-pin connector and the 2 x 4 KBD FLAG block: seed 7 still routes
 every net (2616 track segments, 133 vias; 3 minutes of routing, then 72 minutes of Freerouting's optimization, so a

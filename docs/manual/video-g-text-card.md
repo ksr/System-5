@@ -20,7 +20,7 @@ VIDEO-G is to replace the 6845 card ([video-6845-card.md](video-6845-card.md)) a
 | IC3 | IDT7134 | 4K × 8 dual-port text RAM: the bus on the right port, the 6845 on the left |
 | IC4 | HD68B45SP | CRTC at 7800/7801, write-only |
 | IC5–IC7 | 74HCT138 ×3 | the 6845's -CS; the read enables; the write strobes |
-| IC8 | 74LS244 | status register (7804) |
+| IC8 | 74HCT244 | status register (7804) |
 | IC9 | 74HCT374 | key latch (7802) |
 | IC10 | ATmega328P | PS/2 keyboard controller (Y2, 16 MHz) |
 | IC11 | 74LS374 | character code latch, 7 bits |
@@ -28,7 +28,7 @@ VIDEO-G is to replace the 6845 card ([video-6845-card.md](video-6845-card.md)) a
 | IC13 | 74LS166 | text dot shifter |
 | IC14 | 74LS175 | reverse/cursor and DE delayed two characters |
 | IC15 | 74F163A | character counter, 8–15 |
-| IC16–IC22 | 74LS04 ×2, 74HCT08, 74LS08, 74LS32, 74LS10, 74LS86 | oscillator (Y1, 12 MHz), decode gates, dot combine, the 6845's E |
+| IC16–IC22 | 74LS04, 74HCT04, 74HCT08, 74LS08, 74HCT32, 74HCT10, 74LS86 | oscillator (Y1, 12 MHz), decode gates, dot combine, the 6845's E |
 | IC23 | 7416 | open collector: video, syncs, keyboard flag, ATmega reset |
 | IC24 | 74HCT74 | KEY-READY (one half spare) |
 | J1–J6 | | bus (1 × 36); RCA; DE-9 F; PS/2 (F1, 0.5 A PTC); FTDI; 2 × 20 ribbon to GFX |
@@ -74,7 +74,7 @@ IC5 gives the 6845's -CS (7800/7801). IC6, qualified by -MRD, gives -RDKEY (7802
 3. **Character ROM.** IC12: address = code × 8 + RA0–RA2, A10–A12 low, so the font fills the first 1K. All eight data bits are dots, bit 7 leftmost.
 4. **Shifter.** IC13 loads the dots at CHARCLOCK and shifts them out at the dot clock.
 5. **Reverse and cursor.** IC22A XORs character bit 7 with the 6845's CURSOR. IC14 delays that, and DE, by two characters to line up with the dots, and IC22B XORs it into them.
-6. **Combine.** The text dots pass while TEXT-ON is high (IC19A). With GDOT, the graphics dots from GFX: dot = text OR graphics, or text XOR graphics when XORM is 1 (IC20A, IC21A/B), blanked outside the delayed DE. Alone, TEXT's RN2 holds TEXT-ON high and RN3 holds GDOT and XORM low: plain text.
+6. **Combine.** The text dots pass while TEXT-ON is high (IC19A). With GDOT, the graphics dots from GFX: dot = text OR graphics, or text XOR graphics when XORM is 1 (IC20A, IC21A/B), blanked outside the delayed DE. Alone, TEXT's RN2 holds TEXT-ON high and RN3 holds GDOT and XORM low: plain text. RN3's 10k can do that only because every input on those nets is HCT (IC8, IC20, IC21): an LS input held low through 10k reads 1, and the whole screen would light. Do not fit LS parts there.
 7. **Outputs.** IC23 (open collector) drives the video and both syncs. R5 pulls the sync node up and R4 joins the video to it: composite on J2. The DE-9, J3, carries TTL signals: pins 1 and 2 GND, 7 video, 8 HSYNC, 9 VSYNC through JP2.
 
 ## Display formats
@@ -103,14 +103,14 @@ The codes are those the old PAK-VI keyboard sent: ASCII with Enter 0D, Backspace
 | SV1 | `ADDRESS BLOCK`, `SHUNT = 0`, `A15 ONLY = 7000`, A15–A12 over the pairs | one shunt on A15: 7000 |
 | JP1 | `MONITOR`, `NTSC` / `5151` at its ends | 1-2 (or open) NTSC; 2-3 IBM 5151 |
 | JP2 | `VSYNC`, `+` / `-` | DE-9 pin 9: + for TV-rate monitors, - for the 5151 |
-| JP3 | `KBD FLAG`, `-EF1 -EF2 -EF3 -EF` | one shunt, set to -EF; none leaves all four alone |
+| JP3 | `KBD FLAG`, `-EF1 -EF2 -EF3 -EF` | one shunt, set to **-EF3** (Ken, 2026-11-28: "EF3, as on the 2005"; with CPU Rev D straight across that is EF3); none leaves all four alone |
 | LED1 | `PWR` | +5 V through R6 |
 
 J2, J3 (the DE-9) and J4 (KEYBOARD) are on the front edge. J6 is on the side edge, 78–138 mm from the bus edge (its pins 83.6–131.9 mm), level with GFX's J4.
 
 ## The ribbon
 
-J6 joins GFX's J4 pin for pin by a straight 40-way cable; `hardware/video-g/kicad/common/ribbon.py` is the map both netlists import. Each fast clock has a ground on each side.
+J6 joins GFX's J4 pin for pin by a 40-way IDC ribbon with its two sockets on **opposite faces** of the cable (or a common same-face cable given one half-twist, which is the same thing), pin 1 to pin 1. Both headers face the same way on boards that stand the same way, so the cable runs round the side edge between the two slots, and that bend turns the far socket over: a common cable with both sockets on the same face cannot be plugged in at both ends (the shrouds' keys refuse it, so nothing is harmed). Before relying on it, plug it in with both boards in the bus and check that pin 1 meets pin 1; `hardware/video-g/kicad/common/ribbon.py` is the map both netlists import. Each fast clock has a ground on each side.
 
 | Pins | Signal | Direction |
 |---|---|---|

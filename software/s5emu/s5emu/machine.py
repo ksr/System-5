@@ -476,7 +476,7 @@ class Machine:
 class Video6845KbdMachine(Machine):
     """System-5 with the 6845 card Rev B-Clean-Keyboard in place of the 6845 card and the IO card: Rev B's video with
     the PS/2 keyboard on the same card, the key at 7802 and the status at 7804 (Video6845Kbd). No 1861 and nothing on
-    INP 1; EF3 is KEY-READY (the card's JP1 on the bus -EF). Use it with the VIDEO-G HBIOS (roms/hbios-video-g.rom),
+    INP 1; EF3 is KEY-READY (the card's JP1 on the bus -EF3 as set, straight across on CPU Rev D). Use it with the VIDEO-G HBIOS (roms/hbios-video-g.rom),
     which polls 7804 and reads 7802; the IO panel may be fitted (panel=True)."""
     def __init__(self, **kw):
         kw["pixie_port"] = 0                               # no IO card: port 0 is never an INP / OUT

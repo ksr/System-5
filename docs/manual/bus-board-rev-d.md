@@ -76,5 +76,5 @@ Each bus line is one straight track on the bottom layer across all eight slots (
 
 - **SW1's contact rating** against up to 3 A. The standard 9040-series toggles are listed at about 4 A DC, but the gold low-level versions are rated 0.4 VA only. Check the part number on the switch that is fitted. Also check its ON direction (drawn as lever up, towards J9).
 - The card supports: where they go, now that a 30-pin card sits 7.6 mm towards the GND end of a 36-pin card's centre line.
-- The cards' total current against U1's 3 A.
+- The cards' total current against U1's 3 A: estimated at about 1.7 A typical and 3.4 A worst case for the 2026 machine with one set of displays ([system.md](system.md), "The 2026 machine", has the budget card by card and the rule to fit one set of displays). Measure it at bring-up, card by card. U1 limits at about 7 A (240 % of 3 A), so an overload makes it run hot rather than cut out.
 - The socket height against the card guides.

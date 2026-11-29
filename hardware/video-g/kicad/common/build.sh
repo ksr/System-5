@@ -9,13 +9,17 @@
 #   hardware/video-g/kicad/common/build.sh hardware/video-g/kicad/gfx-1.0
 # Needs KiCad 10 and Freerouting 1.9 (~/freerouting/freerouting.jar, or FRJAR). MP = the most Freerouting passes (default
 # 100: it stops sooner once every net is routed). route.py writes Freerouting's input in a fixed order, shuffled by
-# ROUTE_SEED in gen/place.py, so a board routes the same way every time (2026-11-17).
+# ROUTE_SEED in gen/place.py, so a board routes the same way every time (2026-11-17). ROUTE_THREADS in gen/place.py
+# (default 1) is Freerouting's -mt: 1 runs its optimizer on one thread until a round improves nothing (reproducible, but
+# hours on some boards: GFX took 5 h 20 min on 2026-11-28); 0 skips the optimizer and keeps the autorouter's result.
+# Freerouting 1.9 can cap neither the optimizer's passes nor its time; more threads would not reproduce.
 set -e
 B=$(cd "$1" && pwd); C=$(cd "$(dirname "$0")" && pwd); ROOT=$(cd "$C/../../../.." && pwd)
 PYK=/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/Current/bin/python3
 CLI=/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli
 FRJAR="${FRJAR:-$HOME/freerouting/freerouting.jar}"; MP=${MP:-100}
 P=$(cd "$B/gen" && python3 -c "import netlist; print(netlist.PROJ)")
+MT=$(cd "$B/gen" && python3 -c "import place; print(getattr(place, 'ROUTE_THREADS', 1))")
 q() { grep -v -E 'Fontconfig|traits|Debug|GetWidth called|^$' || true; }
 mkdir -p "$B/reports" "$B/logs"; cd "$B"
 
@@ -30,7 +34,7 @@ echo "== $P: board, Freerouting"
 $PYK "$C/make_board.py" "$B" 2>&1 | q
 $PYK "$C/route.py" dsn "$B" 2>&1 | q
 rm -f "$P.ses"
-java -jar "$FRJAR" -de "$P.dsn" -do "$P.ses" -mt 1 -mp "$MP" > logs/freerouting.log 2>&1
+java -jar "$FRJAR" -de "$P.dsn" -do "$P.ses" -mt "$MT" -mp "$MP" > logs/freerouting.log 2>&1
 grep -E "Auto-routing was completed|optimization was completed" logs/freerouting.log | tail -2
 $PYK "$C/route.py" import "$B" 2>&1 | q | tail -4
 $PYK "$C/route_leftovers.py" "$B/$P.kicad_pcb" 2>&1 | q | tail -6

@@ -23,7 +23,9 @@
     push-button below them; a column of vertical M9040P toggles inside it (BIT 7 at the top ... BIT 0, then RUN/RESET
     and LOAD), each bit's LED between its toggle and the displays (with the card standing in the bus each LED is above
     its toggle); every switch position and LED labelled on the silkscreen (the board layout rules)
-  * 2 copper layers, GND pours on both sides; routed afterwards by Freerouting
+  * 4 copper layers since 2026-11-28 (Ken: "Move io panel to 4 layers if helpful and reroute"; the independent review's
+    IO-S1: the TIL311s fell to about 4.6 V on 0.5 mm +5V track): F.Cu / B.Cu signals, In1.Cu a GND plane, In2.Cu a +5V
+    plane; routed afterwards by Freerouting (until then 2 layers, GND pours on both sides, +5V drawn and routed at 0.5 mm)
 Writes ../io-panel-rev-a.kicad_pcb."""
 import os, sys, re, json
 import pcbnew
@@ -48,7 +50,8 @@ keep = lambda f: not f.startswith(("(segment", "(via", "(arc", "(zone", "(gr_", 
 raw = os.path.join(DEST, "_base.kicad_pcb")
 open(raw, "w").write("(kicad_pcb\n\t" + "\n\t".join(f for f in forms if keep(f)) + "\n)\n")
 b = pcbnew.LoadBoard(raw); os.remove(raw)
-b.SetCopperLayerCount(2)
+b.SetCopperLayerCount(4)
+for _l in ("In1.Cu", "In2.Cu"): b.SetLayerType(b.GetLayerID(_l), pcbnew.LT_POWER)
 r = pcbnew.PCB_SHAPE(b); r.SetShape(pcbnew.SHAPE_T_RECT); r.SetStart(V(X0, Y0)); r.SetEnd(V(XR, YB))
 r.SetLayer(pcbnew.Edge_Cuts); r.SetWidth(MM(0.1)); b.Add(r)
 
@@ -192,6 +195,7 @@ for yp, up in (("1", "2"), ("2", "3")):                 # Y1 pin 1 to U13 X1 (pi
 def pad_at(ref, n):
     c = b.FindFootprintByReference(ref).FindPadByNumber(n).GetPosition(); return pcbnew.ToMM(c.x), pcbnew.ToMM(c.y)
 def path(pts, net, layer=pcbnew.B_Cu, w=0.5):
+    if net == "+5V": return              # four layers (2026-11-28): every +5V pad is on the In2.Cu plane; nothing drawn
     for a, c in zip(pts, pts[1:]): track(a, c, net, layer, w)
 (c10x, c10y) = pad_at("C10", "1")
 rail = sorted([pad_at(u, n) for u in ("U14", "U15", "U16", "U17", "U7", "U8") for n in ("1", "14")], key=lambda p: p[1])
@@ -240,9 +244,13 @@ XA, XB, YA, YB_ = 70.0 + SHIFT, 76.6 + SHIFT, 16.6, 22.2
 def one(layer): ls = pcbnew.LSET(); ls.AddLayer(layer); return ls
 keepout([(XA, YA), (XB, YA), (XB, YB_), (XA, YB_)], one(pcbnew.B_Cu), fill=True)
 keepout([(70.2 + SHIFT, YA), (71.45 + SHIFT, YA), (71.45 + SHIFT, YB_), (70.2 + SHIFT, YB_)], one(pcbnew.F_Cu), fill=True)
-for layer in (pcbnew.F_Cu, pcbnew.B_Cu):
-    z = pcbnew.ZONE(b); z.SetLayer(layer); z.SetNet(netitem("GND")); z.SetLocalClearance(MM(0.3))
-    z.SetMinThickness(MM(0.25)); z.SetPadConnection(pcbnew.ZONE_CONNECTION_THERMAL)
+# the planes (2026-11-28), as on VIDEO-G and memory Rev E: In1.Cu GND, In2.Cu +5V, each pad on them through a thermal
+# relief; they keep out of the card-support strips (the keep-outs above allow no fill)
+for lname, n_ in (("In1.Cu", "GND"), ("In2.Cu", "+5V")):
+    z = pcbnew.ZONE(b); z.SetLayer(b.GetLayerID(lname)); z.SetNet(netitem(n_)); z.SetLocalClearance(MM(0.25))
+    z.SetMinThickness(MM(0.2)); z.SetThermalReliefGap(MM(0.3)); z.SetThermalReliefSpokeWidth(MM(0.4))
+    z.SetPadConnection(pcbnew.ZONE_CONNECTION_THERMAL); z.SetZoneName(n_ + " plane")
+    z.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_ALWAYS)
     o = z.Outline(); o.NewOutline()
     for x, y in ((X0 + 0.5, Y0 + 0.5), (XR - 0.5, Y0 + 0.5), (XR - 0.5, YB - 0.5), (X0 + 0.5, YB - 0.5)): o.Append(MM(x), MM(y))
     b.Add(z)

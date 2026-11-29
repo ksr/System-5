@@ -197,6 +197,18 @@ writing it (for Ken to review):
   0 warnings; `tools/preorder_check.py --layers 2` PASS. `pcb-check --tests` at elf `59d911e` (2026-11-19, by the
   pcb-check session): **no failures, 0 warnings**; its earlier passes had the label under the header, which it could not
   see.
+- **Two dead-end pieces of the GND pour taken off (2026-11-27; Ken, through the Product Manager: "fix them", in place of
+  his "leave them as is" of 2026-11-25).** pcb-check's INDEPENDENT warned of two pieces held only by a neck under
+  0.127 mm: F.Cu near (128.85, 21.14), where the CLOCK track passes JP1 pin 3, and B.Cu near (81.81, 104.80), where the
+  -EF track passes JP2 pin 5. In both the track's centre line is 1.8 mm from the pad's centre, so the pour between the
+  pad's 0.3 mm clearance and the track's was 0.25 mm at its narrowest (KiCad's minimum width) and ran on past that into
+  a piece about 0.8 x 0.5 mm (0.43 mm²). Two pour-only keep-outs (GND fill not allowed; tracks, vias and pads are),
+  2.0 x 1.0 mm along each track, take the piece and its neck; the pour that stays ends 0.36 mm wide. They are added
+  after routing, by `gen/route.py import` (`POUR_KEEPOUTS`), not by `make_board.py`: KiCad gives a rule area to
+  Freerouting as a routing keep-out, so the route would change with them. No part, track or via moved. The pour
+  differs from before only there (the order zip's copper drawn at 20 µm a pixel: nothing else wider than one pixel).
+  DRC 0 errors and 0 warnings, 0 unconnected, parity 0; `tools/preorder_check.py --layers 2` PASS; the copper pictures
+  drawn again. They belong to these two tracks: after a new route, see that INDEPENDENT still passes with no warning.
 - **Still to do before an order:** check the 36-pin card in the card guides (4.00 in); Ken's look at the pictures
   (`check-*.png`, the render) and the fab's gerber viewer; order it with the bus Rev D, whose 36-pin slots it needs.
 

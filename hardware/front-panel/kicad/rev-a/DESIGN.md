@@ -72,7 +72,8 @@ pin n.
 The three bus lines have a ground wire on each side: they are the ones a spike could matter on.
 
 Six TIL311s take about 1.1 A. Four supply wires carry 0.28 A each. If the IO panel card has its own six displays
-fitted as well, the two sets take 2.2 A of the backplane regulator's 3 A: fit the displays on one board.
+fitted as well, the two sets take 2.2 A of the backplane regulator's 3 A, and the rest of the machine about 1.7 A
+more (typical; `docs/manual/system.md`, "The 2026 machine", has the budget): fit the displays on one board.
 
 ### The cable, and which way round the boards stand
 
@@ -176,6 +177,16 @@ there); no circuit change. Routed again, seed 0 as before: 1079 track segments, 
 72 of 72 nets. The silkscreen is the same but for the label (`silkdiff.py`: one text moved, 40.7 mm).
 **`pcb-check --tests` at `803c3a8` (pcb-check `62d2548`): no failures, 0 warnings**; the copper rebuilt from the
 gerbers by two methods, which agree; 13 of 13 faults planted in copies of the zip noticed.
+
+**Every part's reference on the silkscreen (2026-11-28; the independent review's FP-S1, Ken through the Product Manager:
+"fix", so no exemption).** The displays, LEDs and switches had their function labels only. Now each display has
+`U1 TIL311` ... `U6 TIL311` over it, each LED its reference under it (LED1-LED8, the bit LEDs) or over it (LED9-LED14, the
+status row, whose labels are under), and each switch its reference under its lower label (SW1-SW8) or beside it (SW9-SW12);
+every function label stays where it was. `ADDRESS`, `DATA` and `STATUS` moved 1.6 mm up to make room above the
+displays. `pcb-check.ini`'s `exempt_labels` keeps only the four mounting holes. A full build (about 32 minutes, 29 of
+them Freerouting's optimization): the copper is the board's of before item for item (1413 tracks, vias and pads, the
+same; the gerbers' text differs only in order), DRC 0 errors and 0 warnings, 72 of 72 nets, preorder PASS;
+`silkdiff.py`: 32 texts new, the three headings moved, nothing else.
 
 ## Building it
 

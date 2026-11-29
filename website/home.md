@@ -115,7 +115,13 @@ New cards for it, all drawn in KiCad, none ordered yet, so the pictures are KiCa
 
     **[VIDEO-G](hardware/video-g/DESIGN.md)** — the next video card, two boards joined by a ribbon cable: TEXT, a 6845
     text display of 64 × 25 or 64 × 32 with a PS/2 keyboard, and GFX, graphics of 512 × 200 or 512 × 256 with a PS/2
-    mouse. Everything is memory-mapped; it is to take the place of the 6845 card and the IO card.
+    mouse. Everything is memory-mapped; it takes the place of the 6845 card and of the IO card's keyboard.
+
+-   ![6845 video Rev B-Clean-Keyboard, KiCad render](hardware/video-6845/kicad/rev-b-clean-keyboard/video-6845-rev-b-clean-keyboard-populated-render-top.png)
+
+    **[6845 video Rev B-Clean-Keyboard](docs/manual/video-6845-kbd-card.md)** — the 2005 6845 card's text display,
+    cleaned up, with a PS/2 keyboard read the way VIDEO-G's is, on the 36-pin bus: the console on one card. The other
+    choice of video card for the new machine; never fitted together with VIDEO-G.
 
 -   ![Bus driver Rev C, KiCad render](hardware/bus-driver/kicad/rev-c/busdrv-c-populated-render-top.png)
 

@@ -111,7 +111,7 @@ A low -DMAIN reaches the 1802 only in pause, and only once the line has been hig
 
 ## Flags
 
-Each 1802 flag input has its own 2×4 block: JP2 for EF1 through JP5 for EF4. The rows are the bus lines -EF1, -EF2, -EF3 and -EF; a shunt across a row puts that line on the block's input. RN2 holds an input with no shunt high, which reads as no flag. The emulator sets EF1 = -EF1, EF2 = -EF2, EF3 = -EF and EF4 empty. That suits the 2005 IO card, whose keyboard flag reaches only -EF and which HBIOS reads on EF3. With a 36-pin keyboard card, put the flag on -EF3 and set JP4 to the -EF3 row.
+Each 1802 flag input has its own 2×4 block: JP2 for EF1 through JP5 for EF4. The rows are the bus lines -EF1, -EF2, -EF3 and -EF; a shunt across a row puts that line on the block's input. RN2 holds an input with no shunt high, which reads as no flag. **For the 2026 machine set them straight across** (Ken, 2026-10-30): EF1 = -EF1 (the IO panel's INPUT), EF2 = -EF2, EF3 = -EF3 (the video card's KEY-READY, its own KBD FLAG jumper on -EF3), EF4 = -EF; [system.md](system.md), "The 2026 machine". Only with the 2005 IO card, whose keyboard flag reaches only -EF and which HBIOS v1.0.x reads on EF3, is EF3 = -EF wanted instead. The emulator's default is that 2005 setting (EF1 = -EF1, EF2 = -EF2, EF3 = -EF, EF4 empty), because its default machine has the 2005 IO card.
 
 ## Bus lines driven
 
@@ -131,7 +131,9 @@ The LEDs are on the front edge, labelled by function: **PWR**; **Q** (Q high); *
 
 ## Firmware
 
-The EPROM holds HBIOS. The card is drawn so the chips already burned move across: the machine runs HBIOS v1.0.6 (`firmware/hbios/v1.0.6/`) in a 2732 at F000. Nothing in HBIOS needs changing for Rev D.
+The EPROM holds HBIOS, in a 2732 at F000. The card is drawn so the chips already burned move across: HBIOS v1.0.6 (`firmware/hbios/v1.0.6/`), the machine's today, boots on Rev D with no change, and so does v1.0.8.
+
+**But with either video card of the 2026 machine the keyboard needs the VIDEO-G HBIOS** (`firmware/hbios/video-g`, 4096 bytes). VIDEO-G TEXT and the 6845 card Rev B-Clean-Keyboard both put the key at 7802 and its ready flag in the status byte at 7804; v1.0.x reads the 2005 IO card's port 1 and waits on EF3, so with v1.0.x the screen works and no key is taken. The VIDEO-G HBIOS is v1.0.8 (the IO panel's clock, the disk fix) with that keyboard code; it has run only in the emulator and is not burned yet. Burn it before the 2026 machine is brought up from its own keyboard. [system.md](system.md), "The 2026 machine", has the rest of the settings.
 
 ## Testing
 

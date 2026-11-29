@@ -67,7 +67,7 @@ def main(argv=None):
     ap.add_argument("--monitor", default="ntsc", choices=["ntsc", "mda"], help="--video g: the MONITOR jumper, ntsc (512 x 200, default) or mda (IBM 5151, 512 x 256)")
     ap.add_argument("--no-gfx", action="store_true", help="--video g: the TEXT board alone (no GFX board; with --hw, the ribbon unplugged)")
     ap.add_argument("--videog-rev", default="1.0", help="--hw --video g: 1.0 (TEXT and GFX from their netlists, the default) or none (the behavioural model on the modelled bus)")
-    ap.add_argument("--kbd-flag", default="ef", choices=["ef", "ef1", "ef2", "ef3", "none"], help="--hw --video g (TEXT's JP3) or --video-rev B-Clean-Keyboard (its JP1): KBD FLAG, the bus line KEY-READY pulls low: ef (-EF, as set), ef1, ef2, ef3 or none (no shunt)")
+    ap.add_argument("--kbd-flag", default="ef3", choices=["ef", "ef1", "ef2", "ef3", "none"], help="--hw --video g (TEXT's JP3) or --video-rev B-Clean-Keyboard (its JP1): KBD FLAG, the bus line KEY-READY pulls low: ef3 (-EF3, as set: Ken, 2026-11-28, \"EF3, as on the 2005\"), ef, ef1, ef2 or none (no shunt)")
     ap.add_argument("--ui", choices=["tui", "web", "none"], default="tui")
     ap.add_argument("--web-port", type=int, default=8802)
     ap.add_argument("--web-host", default="127.0.0.1", help="--ui web: address to listen on (0.0.0.0 = every interface)")

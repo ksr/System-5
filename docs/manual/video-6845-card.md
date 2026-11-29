@@ -7,7 +7,7 @@ Its bus side is my own: one dual-port RAM in place of BYTE's multiplexed 21L02s,
 - **In the machine: Rev B**, built 2005 (its chips came from the Rev A card). KiCad master with order files: `hardware/video-6845/kicad/rev-b/` (order on hold since 2026-10-09).
 - Rev A (the first working card, early 2005) is in `hardware/video-6845/eagle/rev-a/`.
 - Comparison with the BYTE article, part by part: `hardware/video-6845/BYTE-COMPARISON.md`.
-- The next revision is to add a PS/2 keyboard connector (`BACKLOG.md`).
+- The next revision, **Rev B-Clean-Keyboard** (2026, drawn, not built), adds a PS/2 keyboard and the 36-pin bus: [video-6845-kbd-card.md](video-6845-kbd-card.md).
 
 ## Parts (Rev B)
 

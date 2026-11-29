@@ -143,7 +143,7 @@ def over(ref, d0=1.2, n=10, dx=(0.0, 0.5, -0.5, 1.0, -1.0)):
 sk.put("System-5 front panel  Rev A  2026", 21.0, Y(82.0), 1.4, 0, "left")
 sk.put("cottageworker.com", 21.0, Y(85.2), 1.1, 0, "left")
 # 2. the displays: what each group shows over it, each display's digits under it (by function alone: pcb-check.ini)
-sk.put("ADDRESS", (DISPX[0] + DISPX[3]) / 2, Y(5.0), 1.5, 0); sk.put("DATA", (DISPX[4] + DISPX[5]) / 2, Y(5.0), 1.5, 0)
+sk.put("ADDRESS", (DISPX[0] + DISPX[3]) / 2, Y(3.4), 1.5, 0); sk.put("DATA", (DISPX[4] + DISPX[5]) / 2, Y(3.4), 1.5, 0)
 for (ref, bus, n), x in zip(N.DISPLAYS, DISPX):
     what = "%s%d-%s%d" % ("A" if bus == "ADR" else "D", n + 3, "A" if bus == "ADR" else "D", n)
     lab([(what, 1.0), (what, 0.8)], [(x, YDISP + 14.6 + 0.2 * k) for k in range(8)])
@@ -151,7 +151,7 @@ for (ref, bus, n), x in zip(N.DISPLAYS, DISPX):
 for k, (ref, label, sink) in enumerate(N.STATUS):
     txt = "START\nFROM\nRAM" if label == "RAM" else label
     lab([(txt, 1.0), (txt, 0.8)], [(STATX[k], YSTAT + (5.6 if label == "RAM" else 3.8) + 0.2 * j) for j in range(6)])
-sk.put("STATUS", (STATX[0] + STATX[5]) / 2, Y(5.0), 1.5, 0)
+sk.put("STATUS", (STATX[0] + STATX[5]) / 2, Y(3.4), 1.5, 0)
 # 4. the bit LEDs by their bit number, over each; the data toggles' two positions; RUN / RESET and LOAD / OFF; the buttons
 for k in range(8):
     lab([("%d" % k, 1.2), ("%d" % k, 1.0)], [(BITX[k], YLED - 3.6 - 0.2 * j) for j in range(6)])
@@ -172,6 +172,14 @@ def around(ref):
     l, t, r_, bt = box(ref); cx, cy = (l + r_) / 2, (t + bt) / 2
     return over(ref) + under(ref) + [(l - d, cy + dy) for d in (2.5, 3.5, 4.5) for dy in (0.0, 1.0, -1.0)] + \
         [(r_ + d, cy + dy) for d in (2.5, 3.5, 4.5) for dy in (0.0, 1.0, -1.0)]
+# 7. the references of the displays, LEDs and switches (2026-11-28; the independent review's FP-S1, Ken: "fix" -- no
+#    exemption): each beside its part, with the function labels above kept; the displays with their type as well
+for ref, bus, n in N.DISPLAYS:
+    lab([("%s TIL311" % ref, 1.0), ("%s TIL311" % ref, 0.8), ("%s\nTIL311" % ref, 0.8)], under(ref, d0=3.2, n=12) + around(ref))
+for ref in sorted([r_ for r_ in N.PARTS if re.match(r"(LED|SW)\d+$", r_)], key=lambda r_: (r_[0], int(re.sub(r"\D", "", r_)))):
+    l_, t_, r_, b_ = box(ref); cx_ = (l_ + r_) / 2
+    first = [(cx_ + dx, b_ + 1.0 + 0.2 * k) for k in range(12) for dx in (0.0, 0.5, -0.5)]   # under the part, in a row
+    lab([(ref, 1.0), (ref, 0.8)], first + around(ref) + [(x + dx, y) for (x, y) in around(ref) for dx in (1.0, -1.0)])
 for ref in ("U7", "U8", "U9", "U10", "RN1", "RN2"):
     v = N.PARTS[ref][1]; lab([("%s %s" % (ref, v), 1.0), ("%s %s" % (ref, v), 0.8)], over(ref) + under(ref))
 for ref in sorted([r_ for r_ in N.PARTS if re.match(r"[RC]\d+$", r_)], key=lambda r_: (r_[0], int(r_[1:]))):

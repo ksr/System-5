@@ -1,6 +1,6 @@
 # VIDEO-G 1.0 TEXT - bill of materials
 
-Written by `hardware/video-g/kicad/common/bom.py` from `gen/netlist.py` (2026-11-24). Every IC goes in a socket.
+Written by `hardware/video-g/kicad/common/bom.py` from `gen/netlist.py` (2026-11-28). Every IC goes in a socket.
 
 | Qty | Value | Footprint | References | What to buy |
 |---|---|---|---|---|
@@ -9,7 +9,7 @@ Written by `hardware/video-g/kicad/common/bom.py` from `gen/netlist.py` (2026-11
 | 1 | IDT7134 | DIP-48_W15.24mm_Socket | IC3 | IDT7134SA or LA, 55-90 ns, DIP-48 (600 mil); the 6845 card's chip also fits |
 | 1 | HD68B45SP | DIP-40_W15.24mm_Socket | IC4 | HD68B45SP (Hitachi) or MC68B45P (Motorola), the 2 MHz grade; since the 6845 is write-only (E = the whole -MRW) the bus timing of a 1 MHz part, such as the 6845 card's HD6845, is enough as well (DESIGN.md section 4) |
 | 3 | 74HCT138 | DIP-16_W7.62mm_Socket | IC5, IC6, IC7 | 74HCT138 (CMOS inputs on the bus address) |
-| 1 | 74LS244 | DIP-20_W7.62mm_Socket | IC8 |  |
+| 1 | 74HCT244 | DIP-20_W7.62mm_Socket | IC8 | 74HCT244, not LS: RN3's 10k must hold its inputs low with GFX out (review VG-S1) |
 | 1 | 74HCT374 | DIP-20_W7.62mm_Socket | IC9 |  |
 | 1 | ATmega328P-PU | DIP-28_W7.62mm_Socket | IC10 | ATmega328P-PU with the Arduino Uno bootloader burned (ISP) before fitting |
 | 1 | 74LS374 | DIP-20_W7.62mm_Socket | IC11 |  |
@@ -17,11 +17,12 @@ Written by `hardware/video-g/kicad/common/bom.py` from `gen/netlist.py` (2026-11
 | 1 | 74LS166 | DIP-16_W7.62mm_Socket | IC13 |  |
 | 1 | 74LS175 | DIP-16_W7.62mm_Socket | IC14 |  |
 | 1 | 74F163A | DIP-16_W7.62mm_Socket | IC15 | 74F163A or 74ALS163B (V2.0 review R3-1: CHARCLOCK set-up to the 166's SH/-LD); keep a spare |
-| 2 | 74LS04 | DIP-14_W7.62mm_Socket | IC16, IC17 |  |
+| 1 | 74LS04 | DIP-14_W7.62mm_Socket | IC16 |  |
+| 1 | 74HCT04 | DIP-14_W7.62mm_Socket | IC17 | 74HCT04, not LS: it loads the 1802's unbuffered TPB (review VG-S3) |
 | 1 | 74HCT08 | DIP-14_W7.62mm_Socket | IC18 |  |
 | 1 | 74LS08 | DIP-14_W7.62mm_Socket | IC19 |  |
-| 1 | 74LS32 | DIP-14_W7.62mm_Socket | IC20 |  |
-| 1 | 74LS10 | DIP-14_W7.62mm_Socket | IC21 |  |
+| 1 | 74HCT32 | DIP-14_W7.62mm_Socket | IC20 | 74HCT32, not LS: RN3's 10k must hold GDOT low with GFX out (review VG-S1) |
+| 1 | 74HCT10 | DIP-14_W7.62mm_Socket | IC21 | 74HCT10, not LS: RN3's 10k must hold GDOT and XORM low with GFX out (review VG-S1) |
 | 1 | 74LS86 | DIP-14_W7.62mm_Socket | IC22 |  |
 | 1 | 7416 | DIP-14_W7.62mm_Socket | IC23 |  |
 | 1 | 74HCT74 | DIP-14_W7.62mm_Socket | IC24 |  |
@@ -32,11 +33,11 @@ Written by `hardware/video-g/kicad/common/bom.py` from `gen/netlist.py` (2026-11
 | 1 | DE-9 F | F09HP | J3 | DE-9 female, right-angle PCB mount (F09HP footprint: 2.74 mm pitch, 2.54 mm between rows) |
 | 1 | KEYBOARD | MiniDIN6_MD-60SM | J4 | Same Sky (CUI Devices) MD-60SM, date code after 2022-03-03 |
 | 1 | FTDI | PinHeader_1x06_P2.54mm_Vertical | J5 | 1 x 6 pin header, 2.54 mm (an FTDI cable programs the ATmega) |
-| 1 | TO GFX | IDC-Header_2x20_P2.54mm_Vertical | J6 | 2 x 20 shrouded box header, 2.54 mm; 40-way IDC ribbon (two 2 x 20 IDC sockets, about 10 cm) |
+| 1 | TO GFX | IDC-Header_2x20_P2.54mm_Vertical | J6 | 2 x 20 shrouded box header, 2.54 mm; 40-way IDC ribbon, two 2 x 20 IDC sockets ON OPPOSITE FACES of the cable (or a same-face cable with one half-twist), pin 1 to pin 1, about 10 cm |
 | 1 | BLOCK | PinHeader_2x04_P2.54mm_Vertical | SV1 | 2 x 4 pin header + 1 shunt on 1-2 (block 7, 7000); each fitted shunt is a 0 bit |
 | 1 | MONITOR | PinHeader_1x03_P2.54mm_Vertical | JP1 | 1 x 3 pin header + shunt: 1-2 NTSC, 2-3 IBM 5151 |
 | 1 | VSYNC | PinHeader_1x03_P2.54mm_Vertical | JP2 | 1 x 3 pin header + shunt: 1-2 +VSYNC, 2-3 -VSYNC (5151) |
-| 1 | KBD FLAG | PinHeader_2x04_P2.54mm_Vertical | JP3 | 2 x 4 pin header + 1 shunt: the keyboard flag on -EF1, -EF2, -EF3 or -EF (set to -EF, the fourth pair) |
+| 1 | KBD FLAG | PinHeader_2x04_P2.54mm_Vertical | JP3 | 2 x 4 pin header + 1 shunt: the keyboard flag on -EF1, -EF2, -EF3 or -EF (set to -EF3, the third pair: Ken, 2026-11-28, "EF3, as on the 2005") |
 | 1 | 0.5A PTC | Fuse_Bourns_MF-RHT050 | F1 | Bourns MF-RHT050 (0.5 A hold, radial) |
 | 1 | PWR | LED_D5.0mm | LED1 |  |
 | 1 | 10k x4 | R_Array_SIP5 | RN1 | 10k x4 BUSSED, pin 1 common, 5-pin SIP (e.g. Bourns 4605X-101-103LF) |

@@ -26,7 +26,9 @@ echo "== $P: board, Freerouting"
 $PYK "$G/make_board.py" 2>&1 | q
 $PYK "$G/route.py" dsn 2>&1 | q
 rm -f "$P.ses"
-java -jar "$FRJAR" -de "$P.dsn" -do "$P.ses" -mt 1 -mp "$MP" > logs/freerouting.log 2>&1
+# -mt 0 (2026-11-28, four layers): the autorouter's route alone, about 2 minutes, reproducible; it routes every
+# connection. Freerouting 1.9 can cap neither its optimizer's passes nor its time (VIDEO-G GFX: 5 h 20 min on one thread)
+java -jar "$FRJAR" -de "$P.dsn" -do "$P.ses" -mt "${MT:-0}" -mp "$MP" > logs/freerouting.log 2>&1
 grep -E "Auto-routing was completed|optimization was completed" logs/freerouting.log | tail -2
 $PYK "$G/route.py" import 2>&1 | q | tail -4
 
@@ -45,4 +47,4 @@ echo "== $P: order files, pre-order check"
 $PYK "$ROOT/tools/kicad/kicad_route.py" finish "$B/$P.kicad_pcb" 2>&1 | q | tail -4
 $PYK "$ROOT/tools/kicad/print_1to1.py" "$B/$P.kicad_pcb" 2>&1 | q | tail -1     # the board at full size, to lay parts on
 rm -rf _dsn_tmp.* 2>/dev/null || true
-python3 "$ROOT/tools/preorder_check.py" "$B/$P.kicad_pcb" "$B/$P-gerbers.zip" --layers 2
+python3 "$ROOT/tools/preorder_check.py" "$B/$P.kicad_pcb" "$B/$P-gerbers.zip" --layers 4

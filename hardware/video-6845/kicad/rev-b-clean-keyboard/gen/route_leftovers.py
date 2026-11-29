@@ -319,6 +319,9 @@ def trim(net, pads, segs, vias):
         changed = False
         for s in mine():
             L = math.hypot(s.bx - s.ax, s.by - s.ay)
+            if L < 0.01 and not s.t.IsLocked():                         # a new piece under 0.01 mm: its copper lies inside
+                s.gone = True; gone.append(s.t.m_Uuid.AsString()); changed = True; continue   # the round ends of what it
+            #   touches, and DRC calls its end unconnected (a 0.0001 mm LED1-C stub on seed 5, 2026-11-27)
             ends = [held(s, s.ax, s.ay), held(s, s.bx, s.by)]
             if all(ends) or L == 0: continue
             # where along the track something joins it: other tracks' ends, vias, pads (0 = its start, 1 = its end)
@@ -350,9 +353,13 @@ except TypeError:
 
 def first():
     """keyboard.FIRST's connections, in its order: (reference, pin, a pad of the piece to join, or None for any)"""
-    b = pcbnew.LoadBoard(PCB); pads, segs, vias = load(b); w = W_DEFAULT
+    b = pcbnew.LoadBoard(PCB); pads, segs, vias = load(b)
+    # each connection at its net's width (a supply 0.5 mm: until 2026-11-27 the 6845's R/W to GND went at 0.254 mm,
+    # and pcb-check's POWER TRACKS named it once Rev B's own supply tracks were widened, gen/power.py)
+    nets = [next(p.net for p in pads if (p.ref, p.num) == (ref, num)) for ref, num, to in K.FIRST]
+    widths = sorted({WIDTH.get(n.split("/")[-1], W_DEFAULT) for n in nets})
     g = Grid(b, pads, segs, vias, next(p for p in pads if p.ref == "J1" and p.num == "1"))
-    for it in pads + segs + vias: g.add(it, [w])
+    for it in pads + segs + vias: g.add(it, widths)
     for z in [z for f in b.GetFootprints() for z in f.Zones() if z.GetIsRuleArea()]:
         bb = z.GetBoundingBox(); grow = VIA_D / 2 + SLACK
         g.keep_out((mm(bb.GetLeft()) - grow, mm(bb.GetTop()) - grow, mm(bb.GetRight()) + grow, mm(bb.GetBottom()) + grow),
@@ -360,12 +367,13 @@ def first():
     bad = 0
     for ref, num, to in K.FIRST:
         net = next(p.net for p in pads if (p.ref, p.num) == (ref, num)); pc = pieces(net, pads, segs, vias)
+        w = WIDTH.get(net.split("/")[-1], W_DEFAULT)
         has = lambda p, r: any(isinstance(i, Pad) and (i.ref, i.num) == r for i in p)
         src = next(p for p in pc if has(p, (ref, num))); dst = [p for p in pc if p is not src and (to is None or has(p, to))]
         cells = g.cells_of(src); path, pops = search(g, net, w, cells, set().union(*[g.cells_of(p) for p in dst]) - cells)
         if not path: print("  first: %s.%s (%s) NO WAY" % (ref, num, net)); bad += 1; continue
         new = lay(b, g, net, w, path)
-        for it in new: (segs if isinstance(it, Seg) else vias).append(it); g.add(it, [w])
+        for it in new: (segs if isinstance(it, Seg) else vias).append(it); g.add(it, widths)
         print("  first: %s.%s (%s): %.1f mm, %d vias" % (ref, num, net.split("/")[-1], sum(math.hypot(s.bx - s.ax, s.by - s.ay) for s in new if isinstance(s, Seg)), sum(isinstance(s, Via) for s in new)))
     for t in b.GetTracks(): t.SetLocked(True)
     pcbnew.SaveBoard(PCB, b); sys.stdout.flush(); os._exit(1 if bad else 0)
@@ -375,7 +383,8 @@ def main():
     if FIRST: first()
     t0 = time.time()
     b = pcbnew.LoadBoard(PCB); pads, segs, vias = load(b)
-    nets = sorted({p.net for p in pads if p.net and not p.net.startswith("unconnected-")})
+    planes = {"GND", "VCC"} if b.GetCopperLayerCount() >= 4 else set()     # (four layers: these are the planes)
+    nets = sorted({p.net for p in pads if p.net and not p.net.startswith("unconnected-") and p.net.split("/")[-1] not in planes})
     todo = {}
     for net in nets:
         pc = pieces(net, pads, segs, vias)

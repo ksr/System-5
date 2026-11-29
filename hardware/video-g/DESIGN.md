@@ -35,7 +35,10 @@ end, 47 mm taller, and 10.4 mm more along the backplane at the +5V end for the s
 (21 mm deep at the front edge) need about 11,000 mm2 of socket cells, against the standard card's ~9,000 usable; even
 with the keyboard moved off it would need ~167 mm. **Approved by Ken, 2026-11-17: 188 mm fits.** A **40-pin ribbon
 (2 x 20 IDC, about 10 cm)** joins them: both headers lie along the same side edge, 78-138 mm from the bus edge (pins 83.6-131.9 mm), so
-the cable goes straight across between the slots. Board-layout rules
+the cable goes round that side edge between the slots. Because both headers face the same way on boards that stand the
+same way, the bend round the edge turns the far socket over: the cable is a 40-way IDC ribbon with its two sockets on opposite faces of the cable (or a common same-face cable given one half-twist, which is the same thing), pin 1 to pin 1 (the
+independent review of 2026-11-28, VG-S4; Ken: "Document the cable"; a common same-face cable is refused by the
+shrouds' keys, so a wrong one cannot be plugged in). Board-layout rules
 of 2026-10-24 apply (jacks, LEDs and jumpers labelled; references outside parts; IC types beside them), and
 `cottageworker.com` beside the board name.
 
@@ -198,6 +201,8 @@ allows 25 us, Hitachi's (the HD68B45SP's) has no limit; a pause in a register wr
 | AT: A, a read's E ends at TPB's fall | passes | at 7B01 +10, fails if a strobe can be as fast as 150 ns | about 20 pins |
 | AO: A, RS = A0 OR A9 | passes | **7A00/7A01/7B01 pass, every order of cycles**, but the read moves off 7801 | 16 pins |
 
+The numbers are with IC17 a 74LS04, as they were weighed. Since 2026-11-28 IC17 is a 74HCT04 (the independent review's VG-S3: no LS load on the 1802's TPB), up to 9 ns slower: the chosen write-only card still passes (least data hold +215 ns at 2 MHz, +283 at 1.76), the failing rows fail by 15-24 ns more, and AT no longer passes at 7B01 at 2 MHz (RS held -12), so AO is the one readable candidate left that passes strictly.
+
 **Text RAM: the IDT7134** (4K x 8 dual port, as on the 6845 card and V2.0; kept by Ken on 2026-11-01 after weighing
 an ordinary 62256 shared in slots, which needed six more chips and a bigger card). The bus on the right port (A0-A10,
 A11 low; CE from -TXTCE, -OE = -MRD, R/-W = -MRW), the 6845 on the left (MA0-MA11, always reading). No snow, no waiting.
@@ -216,15 +221,18 @@ of 7802 clears it at TPB. Codes as the old PAK-VI keyboard sent them: ASCII with
 $7F; F1-F12 $80-$8B, the editing and arrow keys $90-$9A, Shift + those +$40 (single bytes: HBIOS echoes and stores
 every byte, so VT100 sequences would show; `#define KEYS_VT100 1` gives V2.0's). Caps Lock and its LED in the firmware.
 Ready about 1.5 s after a bus reset (bootloader, then the keyboard's self-test). KEY-READY drives a bus flag line low through a 7416 gate (IC23D, open collector): the jumper block **JP3 KBD FLAG** (2 x 4, one shunt)
-picks -EF1, -EF2, -EF3 or -EF, and with no shunt the card leaves all four alone (e.g. with the IO card still in). It is set to -EF. The ATmega's reset comes from the bus -RESET (open collector, as on
+picks -EF1, -EF2, -EF3 or -EF, and with no shunt the card leaves all four alone (e.g. with the IO card still in). It is set to -EF3 (Ken, 2026-11-28: "EF3, as on the 2005": with CPU Rev D's EF blocks
+straight across, KEY-READY is EF3). The ATmega's reset comes from the bus -RESET (open collector, as on
 V2.0); FTDI header for its bootloader. PS/2 jack (Mini-DIN-6, MD-60SM) on the front edge, +5 V through a 0.5 A PTC.
 
 **Jumpers:** BLOCK (2 x 4, 7 = 7000), MONITOR (NTSC / MDA), VSYNC +/-, KBD FLAG (2 x 4 since 2026-11-18: -EF1, -EF2, -EF3 or -EF; it was KBD-EF, on or off). **Bus pull-ups:** 10k on -EF,
 -VMA and -RESET (section 1, "The bus").
 
 **Chips (24, `kicad/text-1.0/BOM.md`):** IDT7134, HD68B45, AT28C64B, ATmega328P, 74HCT373, 74LS85, 3 x 74HCT138,
-74LS244 (status), 74HCT374 (key), 74LS374 (code), 74LS166, 74LS175, 74F163A, 2 x 74LS04, 74HCT08, 74LS08, 74LS32,
-74LS10, 74LS86, 7416, 74HCT74 (half of it spare). CMOS-input (HCT) parts wherever a chip listens to the 1802's address lines.
+74HCT244 (status), 74HCT374 (key), 74LS374 (code), 74LS166, 74LS175, 74F163A, 74LS04, 74HCT04, 74HCT08, 74LS08, 74HCT32,
+74HCT10, 74LS86, 7416, 74HCT74 (half of it spare). CMOS-input (HCT) parts wherever a chip listens to the 1802's address lines
+or strobes, and wherever RN3's 10k pull-downs must hold an input low (since 2026-11-28, the independent review's VG-S1 and
+VG-S3: IC8, IC17, IC20, IC21 were LS, and an LS input held low through 10k reads 1).
 **Board: 188 x 96 mm** (section 1); 188 x 106.6 mm since 2026-11-18, with the 36-pin connector (section 9).
 
 ## 5. GFX board
@@ -268,11 +276,14 @@ XOR go to TEXT, GFX-ON gates the dots here, DPAGE / CPAGE drive the multiplexers
 
 **Chips (19, `kicad/gfx-1.0/BOM.md`):** AS6C62256-55, 4 x 74HCT157 (CMOS inputs on the bus address), 74HCT374 x 3
 (read latch, Y, mouse), 74LS374 (display latch), 74HCT244 (write buffer), 74HCT273 (control), 74LS166, ATmega328P,
-74HCT74, 74LS04, 74LS05, 74LS08, 74LS20, 74LS32. **Board: the standard 141 x 96 mm.**
+74HCT74, 74HCT04, 74LS05, 74HCT08, 74HCT20, 74LS32 (IC14, IC16, IC17 HCT since 2026-11-28: the review's VG-S2 and VG-S3),
+R8 10k pulling WSEL low and R9-R11 10k pulling -RDMOUSE, -WRCTL and -WRY high, so GFX with no live ribbon stays off the
+bus. **Board: the standard 141 x 96 mm.**
 
 ## 6. The ribbon (40-pin, TEXT J6 to GFX J4, pin for pin)
 
-The pin map is `kicad/common/ribbon.py`, which both netlists import. A straight 40-way flat cable: conductor n is pin
+The pin map is `kicad/common/ribbon.py`, which both netlists import. A 40-way flat cable with its IDC sockets on
+opposite faces (section 1: the bend round the side edge turns the far socket over): conductor n is pin
 n at both ends; odd pins on one row of each header, even on the other; every fast clock has a ground on both sides.
 
 | Pins | Signals | Direction |
@@ -326,6 +337,9 @@ With GFX absent, TEXT's RN2/RN3 hold TEXT-ON high and GDOT, XOR, MOUSE-READY, GF
   since 2026-11-17 (the key at 7802 when VIDEO-G is there, the IO card's INP 1 on the 6845 card's machine).
 - **ATmega firmware** `embedded/video-g-ps2` (2026-11-01): written, compiles (6.3K flash), 42 checks pass in its
   host simulation (`sim/run.sh`); not yet run on a chip.
+- **The ribbon, before anything depends on it:** with TEXT and GFX in neighbouring slots of the bus, plug the cable in
+  at both ends and check by eye that pin 1 meets pin 1 (the shrouds' keys and the cable's red wire) and that it clears
+  the card-support strips; then ring pins 1, 20 and 40 end to end. A same-face cable will not go in.
 - **Bring-up from the bus driver:** register and window tests with its memory reads and writes, as for the memory
   card. The ATmega firmware loads the next byte 1 ms after the CPU's read (the bus driver holds TPB high for ~0.3 ms).
 - **Found in the emulator: the ELF/OS boot loader writes port 4** (sector 0's loader shows each kernel sector number
@@ -354,7 +368,7 @@ its own power LED** (LED1 PWR through R7, 330 ohm, as TEXT's LED1), level with T
 Settled 2026-11-18 (Ken):
 - **The keyboard flag on any of the four bus flag lines** ("on video change keyboard to ef to be a select of 1 of 4
   efs"): JP3 is a 2 x 4 block now, KBD FLAG; one shunt puts KEY-READY (open collector, IC23D) on -EF1, -EF2, -EF3 or
-  -EF. It is set to -EF, as before, which both CPU cards reach (CPU Rev D's EF blocks then take any line to any 1802
+  -EF. It was set to -EF, as before, which both CPU cards reach (since 2026-11-28 -EF3, Ken: "EF3, as on the 2005") (CPU Rev D's EF blocks then take any line to any 1802
   flag input). -EF1 to -EF3 are on the slot's positions beyond +5V, which a 30-pin card does not reach, so **TEXT has
   the 36-pin bus connector** (Ken's choice of four ways: the full connector, the board grown at that end only): its
   positions 1-30 are where the 30-pin connector's pins were, 31-36 run on past +5V, and the board is 10.4 mm taller

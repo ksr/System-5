@@ -1,8 +1,9 @@
 # Author: Claude (Anthropic) for Ken Rother's System-5 project, 2026-11-01
 """ribbon.py - the 40-pin ribbon between VIDEO-G TEXT (J6) and GFX (J4), pin for pin. Both netlists import it.
 
-A 2 x 20 IDC header on each board, at the same edge and height, joined by a straight 40-way flat cable: conductor n
-is pin n on both ends. The fast clocks each have a ground conductor on both sides. TEXT drives the display timing,
+A 2 x 20 IDC header on each board, at the same edge and height, joined by a 40-way flat cable round that edge, with
+its sockets on opposite faces of the ribbon (2026-11-28: the bend round the edge turns the far socket over); conductor
+n is pin n on both ends. The fast clocks each have a ground conductor on both sides. TEXT drives the display timing,
 the window select and the decoded GFX strobes (memory-mapped since 2026-11-17: control 7804, Y 7806, mouse 7806); GFX
 returns its dot stream (already gated by GFX-ON), TEXT-ON and XOR from the control register it holds, MOUSE-READY and
 its presence.

@@ -149,15 +149,15 @@ class Card(unittest.TestCase):
         gives the key and clears KEY-READY at TPB; the next key follows. A look (no commit) clears nothing, and nor does
         the key latch's enable in the high-byte time of a read at 7Axx"""
         ref, v, card = pair()
-        self.assertFalse(card.ef("-EF")); self.assertEqual(read(card, 0x7804)[0] & 1, 0)
+        self.assertFalse(card.ef("-EF3")); self.assertEqual(read(card, 0x7804)[0] & 1, 0)
         v.m.kbd.press("AB")
-        self.assertTrue(card.ef("-EF")); self.assertFalse(card.ef("-EF1")); self.assertTrue(card.kready)
+        self.assertTrue(card.ef("-EF3")); self.assertFalse(card.ef("-EF1")); self.assertTrue(card.kready)
         self.assertEqual(read(card, 0x7802, commit=False)[0], 0x41); self.assertEqual(v.m.kbd.queue, [0x41, 0x42])
         self.assertEqual(card.early(0x7A00), [("mrd", "IC9"), ("hold", "IC9")])
         self.assertEqual(read(card, 0x7A00), (FLOAT, [], [])); self.assertEqual(v.m.kbd.queue, [0x41, 0x42])     # (nothing
         #                                                              answers 7A00, the write-only 6845's; the key stays)
-        self.assertEqual(read(card, 0x7802)[0], 0x41); self.assertEqual(v.m.kbd.queue, [0x42]); self.assertTrue(card.ef("-EF"))
-        self.assertEqual(read(card, 0x7803)[0], 0x42); self.assertEqual(v.m.kbd.queue, []); self.assertFalse(card.ef("-EF"))
+        self.assertEqual(read(card, 0x7802)[0], 0x41); self.assertEqual(v.m.kbd.queue, [0x42]); self.assertTrue(card.ef("-EF3"))
+        self.assertEqual(read(card, 0x7803)[0], 0x42); self.assertEqual(v.m.kbd.queue, []); self.assertFalse(card.ef("-EF3"))
         self.assertEqual(read(card, 0x7802)[0], 0x42)                # no key waiting: the latch still holds the last one
         clears = [(ph, cl) for ph, rd, wr, cl, ck in card.trace(0x7802) if cl]
         self.assertEqual(clears, [("tpb", ["KEY-READY"])])           # the clear is TPB's, as DESIGN.md says
@@ -184,16 +184,16 @@ class Card(unittest.TestCase):
         """-RESET through the gates: the control register's -MR, KCLR and MCLR all follow it"""
         ref, v, card = pair()
         card.bus_write(0x7804, 0, 0x3F); card.bus_write(0x7806, 0, 0x77); v.m.kbd.press("k"); v.mouse.append(1)
-        self.assertTrue(card.ef("-EF")); self.assertTrue(card.mready)
+        self.assertTrue(card.ef("-EF3")); self.assertTrue(card.mready)
         v.m.kbd.queue.clear(); v.mouse.clear()                       # (nothing for the ATmegas to load again)
         card.bus_reset()
         self.assertEqual(v.ctrl, 0); self.assertEqual(v.yreg, 0x77)  # the Y register has no reset
-        self.assertFalse(card.kready); self.assertFalse(card.mready); self.assertFalse(card.ef("-EF"))
+        self.assertFalse(card.kready); self.assertFalse(card.mready); self.assertFalse(card.ef("-EF3"))
         card.reset_line(0); v.m.kbd.press("k")                       # held low (the IO panel's RUN off): nothing is set,
         self.assertEqual(card.held, {"KEY-READY", "MOUSE-READY", "control"})
         card.bus_write(0x7804, 0, 0x3F); card.bus_write(0x7806, 0, 0x11)     # and the control register stays clear
-        self.assertEqual((v.ctrl, v.yreg), (0, 0x11)); self.assertFalse(card.ef("-EF")); self.assertEqual(read(card, 0x7804)[0] & 1, 0)
-        card.reset_line(1); self.assertTrue(card.ef("-EF")); self.assertEqual(card.held, set())    # let go: the key is loaded
+        self.assertEqual((v.ctrl, v.yreg), (0, 0x11)); self.assertFalse(card.ef("-EF3")); self.assertEqual(read(card, 0x7804)[0] & 1, 0)
+        card.reset_line(1); self.assertTrue(card.ef("-EF3")); self.assertEqual(card.held, set())    # let go: the key is loaded
 
     def test_strobes_sub_phase_by_sub_phase(self):
         """the cycle as the gates time it: read enables from -MRD's fall to the end of the cycle; the 6845's E the whole -MRW
@@ -307,7 +307,8 @@ class System(unittest.TestCase):
         self.assertNotIn("6845", bm)
 
     def test_key_ready_reaches_the_1802(self):
-        """KEY-READY on the bus -EF (JP3 as set), which CPU Rev D's jumpers here put on EF3; with JP3 on -EF2, on EF2"""
+        """KEY-READY on the bus -EF3 (JP3 as set: Ken, 2026-11-28, "EF3, as on the 2005"), which CPU Rev D's jumpers,
+        straight across, put on EF3; with JP3 on -EF2, on EF2"""
         m = self.machine(booted=True)
         self.assertFalse(m.ef(3)); m.kbd.press("k"); self.assertTrue(m.ef(3)); self.assertFalse(m.ef(2))
         self.assertEqual(m.read(0x7802), ord("k")); self.assertFalse(m.ef(3))

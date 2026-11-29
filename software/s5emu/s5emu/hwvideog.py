@@ -145,7 +145,7 @@ class NetlistVideoG:
     kbd_flag: the bus line JP3 puts KEY-READY on (-EF1, -EF2, -EF3, -EF, or None for no shunt)."""
     name = "video-g"
 
-    def __init__(self, video, rev="1.0", gfx=None, block=7, kbd_flag="-EF", root=ROOT):
+    def __init__(self, video, rev="1.0", gfx=None, block=7, kbd_flag="-EF3", root=ROOT):
         if rev not in VIDEOG_REVS: raise ValueError("VIDEO-G revision %r: one of %s" % (rev, ", ".join(VIDEOG_REVS)))
         if kbd_flag is not None and kbd_flag not in FLAG_SHUNTS: raise ValueError("kbd_flag: one of %s, or None" % ", ".join(FLAG_SHUNTS))
         spec = VIDEOG_REVS[rev]; self.rev, self.note, self.v = rev, spec["note"], video

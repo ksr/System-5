@@ -9,7 +9,7 @@
           reproducibly: another seed is another try when one order leaves a net unrouted. 0 = the sorted order.
   import  ../io-panel-rev-a.ses back into the board (kicad_route.import_ses: stitch, edge heal, zone fill)
 """
-import os, sys
+import os, sys, re
 import pcbnew
 HERE = os.path.dirname(os.path.abspath(__file__)); DEST = os.path.dirname(HERE)
 ROOT = os.path.abspath(os.path.join(DEST, "..", "..", "..", ".."))
@@ -58,13 +58,18 @@ def main():
         seed = os.environ.get("ROUTE_SEED")
         seed = int(seed) if seed not in (None, "") else ROUTE_SEED
         t = open(dsn).read()                            # read first: opening it to write empties it
+        # four layers (2026-11-28): In1.Cu / In2.Cu are power layers and GND / +5V leave the network, so every GND / +5V pin
+        # lands in its plane and Freerouting routes the signals on F.Cu / B.Cu (VIDEO-G's and memory Rev E's method)
+        for lname, n_ in (("In1.Cu", "GND"), ("In2.Cu", "+5V")):
+            t = re.sub(r'(\(layer %s\s*\(type )signal' % re.escape(lname), r'\1power', t)
+            t = re.sub(r'\n\s*\(net "?%s"?\s*\(pins[^)]*\)\s*\)' % re.escape(n_), '', t)
+            t = re.sub(r'(\(class [^\n]*?) "?%s"?(?=[ )\n])' % re.escape(n_), r'\1', t)
         open(dsn, "w").write(dsn_order.fixed(j1_by_place(t), seed))
         print("dsn: fixed order, J1's pins by their place, route seed", seed)
     elif cmd == "import":
         ses = os.path.join(DEST, PROJ + ".ses")
         # the session file carries each part's placement, and importing it puts the parts there: turn J1 back to where
         # the board has it, or the import would turn the connector round under its tracks (j1_by_place above)
-        import re
         t, n = re.subn(r"(\(place J1 \S+ \S+ front )(\d+)", lambda m: m.group(1) + str((int(m.group(2)) + 180) % 360), open(ses).read())
         assert n == 1, "route.py: J1's place line not found in the session file"
         open(ses, "w").write(t)

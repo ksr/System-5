@@ -24,7 +24,7 @@ The circuit is the graphics layer of YACC1's Video V2.0, without its direct mode
 | IC11 | ATmega328P | PS/2 mouse controller (16 MHz, Y1) |
 | IC12 | 74HCT374 | mouse latch, read at 7806 |
 | IC13 | 74HCT74 | WRQ (write request); MOUSE-READY |
-| IC14–IC18 | 74LS04, 74LS05, 74LS08, 74LS20, 74LS32 | slot gates, RAM -WE and -OE, the GFX-ON gate, MOUSE-READY clear, the ATmega's reset (IC15, open collector) |
+| IC14–IC18 | 74HCT04, 74LS05, 74HCT08, 74HCT20, 74LS32 | slot gates, RAM -WE and -OE, the GFX-ON gate, MOUSE-READY clear, the ATmega's reset (IC15, open collector) |
 | IC19 | 74HCT273 | control register, written at 7804, cleared by -RESET |
 | J1 | 1 × 30 right-angle header | the bus |
 | J2, J3 | Mini-DIN-6, 1 × 6 | PS/2 mouse (+5 V through F1, 0.5 A PTC); FTDI header for the ATmega |
@@ -34,7 +34,7 @@ The circuit is the graphics layer of YACC1's Video V2.0, without its direct mode
 | LED1 | LED | PWR |
 | C1–C20 | 100n | one bypass per IC (C20 the ATmega's AVCC); C22 47 µF bulk |
 
-From the bus GFX takes only D0–D7, A0–A5, -MRD, -MRW, TPB and -RESET. The rest comes on the ribbon: WSEL (7C00–7FFF), -WRY, -WRCTL and -RDMOUSE are decoded on TEXT.
+From the bus GFX takes only D0–D7, A0–A5, -MRD, -MRW, TPB and -RESET. The rest comes on the ribbon: WSEL (7C00–7FFF), -WRY, -WRCTL and -RDMOUSE are decoded on TEXT. With the ribbon off, loose, or TEXT out, R8 (10k) holds WSEL low and R9–R11 hold the three strobes high, so GFX never drives D0–D7 and its registers keep still. IC14, IC16 and IC17 must be HCT: an LS input cannot be held low through 10k, and IC14 is the only load on the 1802's unbuffered TPB, -MRD and -MRW here.
 
 ## Registers
 
@@ -93,7 +93,7 @@ The bus -RESET resets the ATmega through IC15A/B (open collector); J3 takes an F
 
 ## Connectors and LED
 
-J2 `MOUSE` and LED1 `PWR` are on the front edge, the LED level with TEXT's. J3 `FTDI` has its pins named `GND`, `TX`, `RX`, `DTR`. J4 `FROM TEXT (J6)` is on the side edge, 78–138 mm from the bus edge (its pins 83.6–131.9 mm), level with TEXT's J6: a straight cable of about 10 cm.
+J2 `MOUSE` and LED1 `PWR` are on the front edge, the LED level with TEXT's. J3 `FTDI` has its pins named `GND`, `TX`, `RX`, `DTR`. J4 `FROM TEXT (J6)` is on the side edge, 78–138 mm from the bus edge (its pins 83.6–131.9 mm), level with TEXT's J6: a cable of about 10 cm round that edge, its IDC sockets on opposite faces of the ribbon, pin 1 to pin 1 ([video-g-text-card.md](video-g-text-card.md), "The ribbon").
 
 ## Software
 

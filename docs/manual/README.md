@@ -9,6 +9,7 @@ Written 2026-10-26 from the cards' netlists (the KiCad conversions of the 2005 E
 | [cpu-card.md](cpu-card.md) | CPU card: clock, reset and run control, address latch, boot EPROM and remap, -VMA | `pdf/system5-cpu-card.pdf` |
 | [memory-card.md](memory-card.md) | memory card: 32K RAM + 32K EPROM, 4K block jumpers, LEDs, Rev B as built | `pdf/system5-memory-card.pdf` |
 | [video-6845-card.md](video-6845-card.md) | 6845 card: decode, dual-port video RAM, the BYTE video pipeline, display format | `pdf/system5-video-6845-card.pdf` |
+| [video-6845-kbd-card.md](video-6845-kbd-card.md) | 6845 card Rev B-Clean-Keyboard (2026, not built): Rev B's video with a PS/2 keyboard, memory-mapped, write-only 6845, 36-pin bus | `pdf/system5-video-6845-kbd-card.pdf` |
 | [io-card.md](io-card.md) | IO card: PS/2 keyboard through PAK-VI, PIC and CDP1852; the CDP1861 | `pdf/system5-io-card.pdf` |
 | [ide-cf-card.md](ide-cf-card.md) | IDE/CF card: ports, register latch, strobes, registers | `pdf/system5-ide-cf-card.pdf` |
 | [bus-driver-card.md](bus-driver-card.md) | bus driver card: the Nano and expanders, bus cycles, protocol | `pdf/system5-bus-driver-card.pdf` |

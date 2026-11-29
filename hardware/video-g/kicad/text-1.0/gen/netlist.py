@@ -18,7 +18,10 @@ System-5's: everything memory-mapped in the card's block, no I/O ports (Ken, 202
   * display: 12 MHz, IC15 counts 8-15 (8 dots), QC clocks the 6845; IDT7134 left port -> 7-bit code latch IC11 ->
     28C64 IC12 (A0-A2 = RA0-RA2) -> shifter IC13; IC14 delays reverse/cursor and DE two characters; the combine:
     dot = (text AND TEXT-ON) OR GDOT, or the XOR of the two when XORM; 7416 to the RCA composite and the DE-9.
-    TEXT-ON, XORM and GDOT come from GFX (its control register); alone, RN2/RN3 hold text on, XOR off, GDOT low
+    TEXT-ON, XORM and GDOT come from GFX (its control register); alone, RN2/RN3 hold text on, XOR off, GDOT low. RN3's
+    10k loads are all HCT since 2026-11-28 (IC8 74HCT244, IC20 74HCT32, IC21 74HCT10; the review's VG-S1): an LS input
+    held low through 10k reads 1, which lit the whole screen with GFX out. IC17 is a 74HCT04 too (VG-S3): no LS load on
+    the 1802's unbuffered TPB
   * keyboard: ATmega328P IC10 loads IC9 (LDDATA) and sets KEY-READY (IC24B); a read of 7802 clears it at TPB. KEY-READY
     also pulls one bus flag line low (IC23D, open collector): JP3 picks -EF1, -EF2, -EF3 or -EF (Ken, 2026-11-18), the
     first three on the 36-pin connector's positions 31-33
@@ -34,7 +37,7 @@ import ribbon
 CARD = "VIDEO-G 1.0 TEXT"
 PROJ = "video-g-text"
 REV = "1.0"
-DATE = "2026-11-24"
+DATE = "2026-11-28"
 SUBTITLE = "64 x 25 / 64 x 32 text, memory-mapped at 7000-7FFF, PS/2 keyboard; with the GFX board: 512 x 200 / 512 x 256 graphics"
 FLAG_NETS = ("PS2VCC",)
 SCH_NOTES = [
@@ -63,7 +66,7 @@ PARTS = {
     "IC5":  ("74HCT138", "74xx:74LS138", DIP[16], "the 6845's -CS: 7800/7801 (A1-A2)"),
     "IC6":  ("74HCT138", "74xx:74LS138", DIP[16], "read enables, 7802-7806, while -MRD is low"),
     "IC7":  ("74HCT138", "74xx:74LS138", DIP[16], "write strobes, 7800-7806, while -MRW is low"),
-    "IC8":  ("74LS244", "74xx:74LS244", DIP[20], "status, read at 7804"),
+    "IC8":  ("74HCT244", "74xx:74LS244", DIP[20], "status, read at 7804"),
     "IC9":  ("74HCT374", "74xx:74LS374", DIP[20], "key latch, read at 7802"),
     "IC10": ("ATmega328P-PU", "MCU_Microchip_ATmega:ATmega328P-P", DIP[28], "PS/2 keyboard controller"),
     "IC11": ("74LS374", "74xx:74LS374", DIP[20], "character code latch, 7 bits"),
@@ -72,11 +75,11 @@ PARTS = {
     "IC14": ("74LS175", "74xx:74LS175", DIP[16], "reverse/cursor and DE delays (two characters)"),
     "IC15": ("74F163A", "74xx:74LS163", DIP[16], "character counter: loads 8 on the carry"),
     "IC16": ("74LS04", "74xx:74LS04", DIP[14], "12 MHz oscillator, VMA, CHARCLOCK"),
-    "IC17": ("74LS04", "74xx:74LS04", DIP[14], "TPB inverted, -BOARDSEL, -VSYNC"),
+    "IC17": ("74HCT04", "74xx:74LS04", DIP[14], "TPB inverted, -BOARDSEL, -VSYNC"),
     "IC18": ("74HCT08", "74xx:74LS08", DIP[14], "VSYNC buffer, -RESET buffer, UPPER (7800-7FFF)"),
     "IC19": ("74LS08", "74xx:74LS08", DIP[14], "text dot gate, KEY-READY clear, HSYNC buffer, WSEL (the window)"),
-    "IC20": ("74LS32", "74xx:74LS32", DIP[14], "dot OR, QC OR RCO, key read at TPB, text RAM -CE"),
-    "IC21": ("74LS10", "74xx:74LS10", DIP[14], "XOR term, video NAND, 6845 E"),
+    "IC20": ("74HCT32", "74xx:74LS32", DIP[14], "dot OR, QC OR RCO, key read at TPB, text RAM -CE"),
+    "IC21": ("74HCT10", "74xx:74LS10", DIP[14], "XOR term, video NAND, 6845 E"),
     "IC22": ("74LS86", "74xx:74LS86", DIP[14], "cursor/reverse XORs, the GFX -WE phase"),
     "IC23": ("7416", "74xx:74LS05", DIP[14], "open collector: video, syncs, -EF, ATmega reset"),
     "IC24": ("74HCT74", "74xx:74LS74", DIP[14], "KEY-READY (its other half is spare)"),
@@ -93,7 +96,7 @@ PARTS = {
     "JP1":  ("MONITOR", "Connector_Generic:Conn_01x03", FP_H % 3, "1-2 NTSC (64 x 25), 2-3 MDA / IBM 5151 (64 x 32)"),
     "JP2":  ("VSYNC", "Connector_Generic:Conn_01x03", FP_H % 3, "DE-9 pin 9: 1-2 +VSYNC, 2-3 -VSYNC (5151)"),
     "JP3":  ("KBD FLAG", "Connector_Generic:Conn_02x04_Odd_Even", "Connector_PinHeader_2.54mm:PinHeader_2x04_P2.54mm_Vertical",
-             "one shunt: KEY-READY onto -EF1, -EF2, -EF3 or -EF (set to -EF)"),
+             "one shunt: KEY-READY onto -EF1, -EF2, -EF3 or -EF (set to -EF3)"),
     "F1":   ("0.5A PTC", "Device:Polyfuse", "Fuse:Fuse_Bourns_MF-RHT050", "keyboard +5 V"),
     "LED1": ("PWR", "Device:LED", "LED_THT:LED_D5.0mm", "power"),
     "RN1":  ("10k x4", "Device:R_Network04", "Resistor_THT:R_Array_SIP5", "BLOCK pull-ups (bussed, pin 1 common)"),
@@ -304,6 +307,10 @@ NO_CONNECT = {r: [str(p) for p in ps] for r, ps in NO_CONNECT.items()}
 
 # ---- what to buy: the parts whose exact type matters (BOM.md) -------------------------------------------------------
 BUY = {
+    "IC8": "74HCT244, not LS: RN3's 10k must hold its inputs low with GFX out (review VG-S1)",
+    "IC17": "74HCT04, not LS: it loads the 1802's unbuffered TPB (review VG-S3)",
+    "IC20": "74HCT32, not LS: RN3's 10k must hold GDOT low with GFX out (review VG-S1)",
+    "IC21": "74HCT10, not LS: RN3's 10k must hold GDOT and XORM low with GFX out (review VG-S1)",
     "IC3": "IDT7134SA or LA, 55-90 ns, DIP-48 (600 mil); the 6845 card's chip also fits",
     "IC4": "HD68B45SP (Hitachi) or MC68B45P (Motorola), the 2 MHz grade; since the 6845 is write-only (E = the whole -MRW) the bus timing of a 1 MHz part, such as the 6845 card's HD6845, is enough as well (DESIGN.md section 4)",
     "IC10": "ATmega328P-PU with the Arduino Uno bootloader burned (ISP) before fitting",
@@ -319,11 +326,11 @@ BUY = {
     "J2": "RCA jack, right-angle PCB mount (YACC1 V1.0 card's footprint)",
     "J3": "DE-9 female, right-angle PCB mount (F09HP footprint: 2.74 mm pitch, 2.54 mm between rows)",
     "J4": "Same Sky (CUI Devices) MD-60SM, date code after 2022-03-03",
-    "J6": "2 x 20 shrouded box header, 2.54 mm; 40-way IDC ribbon (two 2 x 20 IDC sockets, about 10 cm)",
+    "J6": "2 x 20 shrouded box header, 2.54 mm; 40-way IDC ribbon, two 2 x 20 IDC sockets ON OPPOSITE FACES of the cable (or a same-face cable with one half-twist), pin 1 to pin 1, about 10 cm",
     "J5": "1 x 6 pin header, 2.54 mm (an FTDI cable programs the ATmega)",
     "SV1": "2 x 4 pin header + 1 shunt on 1-2 (block 7, 7000); each fitted shunt is a 0 bit",
     "JP1": "1 x 3 pin header + shunt: 1-2 NTSC, 2-3 IBM 5151", "JP2": "1 x 3 pin header + shunt: 1-2 +VSYNC, 2-3 -VSYNC (5151)",
-    "JP3": "2 x 4 pin header + 1 shunt: the keyboard flag on -EF1, -EF2, -EF3 or -EF (set to -EF, the fourth pair)",
+    "JP3": "2 x 4 pin header + 1 shunt: the keyboard flag on -EF1, -EF2, -EF3 or -EF (set to -EF3, the third pair: Ken, 2026-11-28, \"EF3, as on the 2005\")",
     "F1": "Bourns MF-RHT050 (0.5 A hold, radial)",
     "Y1": "12 MHz, HC-49/U", "Y2": "16 MHz, HC-49/U, 18-20 pF load",
     "C26": "47 uF electrolytic, 16 V or more, radial 6.3 mm, 2.5 mm pitch",
