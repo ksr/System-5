@@ -1,10 +1,11 @@
 #!/bin/sh
 # Author: Claude (Anthropic) for Ken Rother's System-5 project, 2026-11-17 (after hardware/video-g/kicad/common/build.sh)
 #
-# build.sh - build and check the IO panel Rev A from gen/netlist.py: the schematic and its ERC and netlist, the unrouted 2-layer
-#   board (make_board.py), Freerouting on a fixed-order input (route.py; +5V 0.5 mm wide, the project's Power class),
+# build.sh - build and check the IO panel Rev A from gen/netlist.py: the schematic and its ERC and netlist, the unrouted 4-layer
+#   board (make_board.py: In1.Cu a GND plane, In2.Cu a +5V plane since 2026-11-28), Freerouting on a fixed-order input
+#   (route.py; GND and +5V out of its network, so it routes the signals on F.Cu / B.Cu),
 #   DRC with the zones refilled and schematic parity, the order files (gerbers, drill, zip read back, render,
-#   placement PDF) and tools/preorder_check.py --layers 2, which also redraws schematic/ and rebuilds the book.
+#   placement PDF) and tools/preorder_check.py --layers 4, which also redraws schematic/ and rebuilds the book.
 #   hardware/io-panel/kicad/rev-a/gen/build.sh
 # Needs KiCad 10 and Freerouting 1.9 (~/freerouting/freerouting.jar, or FRJAR). MP = the most Freerouting passes (default
 # 100: it stops sooner once every net is routed). ROUTE_SEED (route.py) picks another routing order.

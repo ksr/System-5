@@ -2,9 +2,9 @@
 # Author: Claude (Anthropic) for Ken Rother's System-5 project, 2026-11-17
 """route.py dsn|import - Freerouting in and out for the IO panel Rev A (run with KiCad's Python; gen/build.sh does).
 
-  dsn     ../io-panel-rev-a.dsn from the unrouted board: tools/kicad/kicad_route.py export_dsn (the GND pours left out, so
-          Freerouting routes GND as tracks too; the project's Power class, io-panel-rev-a.kicad_pro, makes +5V 0.5 mm
-          wide), then put in a fixed order (tools/kicad/dsn_order.py, as VIDEO-G's), so the board routes the same
+  dsn     ../io-panel-rev-a.dsn from the unrouted board: tools/kicad/kicad_route.py export_dsn; since 2026-11-28 In1.Cu and
+          In2.Cu are power layers and GND / +5V leave the network, so every GND and +5V pad lands in its plane and
+          Freerouting routes the signals on F.Cu / B.Cu (until then GND went as tracks and +5V at 0.5 mm), then put in a fixed order (tools/kicad/dsn_order.py, as VIDEO-G's), so the board routes the same
           way every time. ROUTE_SEED below, or the ROUTE_SEED environment variable (which wins), shuffles that order
           reproducibly: another seed is another try when one order leaves a net unrouted. 0 = the sorted order.
   import  ../io-panel-rev-a.ses back into the board (kicad_route.import_ses: stitch, edge heal, zone fill)
@@ -15,7 +15,9 @@ HERE = os.path.dirname(os.path.abspath(__file__)); DEST = os.path.dirname(HERE)
 ROOT = os.path.abspath(os.path.join(DEST, "..", "..", "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "tools", "kicad")); import kicad_route, dsn_order
 PROJ = "io-panel-rev-a"
-ROUTE_SEED = 1          # 2026-11-25, the power-up fix (D1, R5, R6; U9's and U23's gates changed round): seed 1 routes every
+ROUTE_SEED = 1          # 2026-11-28, four layers (In1.Cu GND, In2.Cu +5V; Freerouting -mt 0): seed 1 routes every net
+                        # in about 2 minutes. Before that, on two layers, the same seed:
+                        # 2026-11-25, the power-up fix (D1, R5, R6; U9's and U23's gates changed round): seed 1 routes every
                         # net; 3 leaves one +5V link open (C10); the others not judged. Until then the same seed:
                         # 2026-11-23, RUN/RESET turned end for end (SW10's -RESET pad at its other end): seed 1 routes
                         # every net; 5 leaves two +5V links open (0, 2, 3, 4 not judged). Until then 3: 2026-11-23, with the card's own RESET button (SW12, U23, R4, C26; R2 and R3 3 mm nearer the

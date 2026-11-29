@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 # Author: Claude (Anthropic) for Ken Rother's System-5 project, 2026-11-20 (after memory Rev F's gen/route.py)
 """route.py dsn|import - Freerouting in and out for Rev B-Clean-Keyboard (run with KiCad's Python; gen/build.sh does).
-  dsn     ../video-6845-rev-b-clean-keyboard.dsn from make_board.py's board. Rev B's tracks are locked, so Freerouting
-          keeps them and adds only the keyboard section's connections, on the same two layers. Then a fixed order
+  dsn     ../video-6845-rev-b-clean-keyboard.dsn from four.py's board, which has no tracks: Freerouting routes every
+          signal on F.Cu / B.Cu, GND and VCC being the planes (until 2026-11-28 Rev B's tracks were locked and it added
+          only the keyboard section's connections, on two layers). Then a fixed order
           (tools/kicad/dsn_order.py), shuffled by ROUTE_SEED below or the ROUTE_SEED environment variable, so a rebuild
           routes the same way.
   import  the session file back into the board (tools/kicad/kicad_route.py import_ses), then any new (unlocked) track

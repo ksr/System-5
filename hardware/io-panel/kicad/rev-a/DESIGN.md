@@ -6,7 +6,7 @@ address on four more TIL311s — is drawn, routed and checked; not ordered. The 
 "The bus address on four TIL311s" below are the current state; the sections before them are the 2026-10-30 design.
 
 **A serial port since 2026-11-20 (Ken):** a 16C550 UART with a MAX232 and a DE-9 socket, the card 1.75 in longer for
-it (7.50 x 4.00 in, still two layers). Drawn on a test branch, `io-panel-serial`, and merged into `main` the same day at
+it (7.50 x 4.00 in, still two layers then). Drawn on a test branch, `io-panel-serial`, and merged into `main` the same day at
 Ken's word ("ok if check is clean i will want to merge into main for this card and order this card"): `pcb-check
 --tests` showed no failures and 0 warnings at `eebc2ed`. "Programming the card" below is the software's view of the
 whole card; "The serial port" further down is the circuit and the layout. Not ordered yet.
@@ -26,6 +26,12 @@ branch `front-panel`, in `main` since 2026-11-23 (Ken: "merge everything"); not 
 UART's interrupt and the ROM LED moved to U23C/U23D, and U23 is a 74HCT03. SW12 RESET is in the front strip's top corner,
 above J3, about 85 mm from INPUT. Routed again; **`pcb-check --tests` at `6f4359d`: no failures, 1 warning** (the accepted
 LAYOUT one). The last two sections before "Board" have it; in `main` since 2026-11-26; not ordered.
+
+**Four layers since 2026-11-28 (Ken: "Move io panel to 4 layers if helpful and reroute"):** In1.Cu a GND plane, In2.Cu a
++5V plane, every part where it was, routed afresh, so the six TIL311s get the full supply. **`pcb-check --layers 4
+--tests` at `03367bf`: no failures, 1 warning** (the accepted LAYOUT one). "Four layers", the last section, has it.
+Every "two layers", GND pour, 0.5 mm +5V track and `--layers 2` result in the sections before it is the
+two-layer board's, kept for the record.
 
 The new IO card: System-5's front panel. LEDs, switches and two TIL311 hex displays on an I/O port, a Q LED, an INPUT button
 on an EF line, and the machine's hand controls (PAUSE, LOAD) on the 36-pin bus. It replaces the 2005 IO card
@@ -154,7 +160,7 @@ emulator's gate-level model of CPU Rev D and this card. To send without echo, wa
 | Hand controls | The COSMAC ELF's **RUN** and **LOAD** toggles (RUN off pulls -RESET, LOAD on pulls -PAUSE: LOAD mode = RUN off + LOAD on, PAUSE = RUN on + LOAD on; changed 2026-10-30 from PAUSE/LOAD with the CPU Rev D netlist, so LOAD → RESET → RUN runs a loaded program), the INPUT button on -DMAIN in LOAD mode, the 8 switches as the data. Works with or without a debug board. |
 | Bus | The 36-pin interface. |
 | Layout | The board layout rules: every switch, button, LED and display on the front edge, each labelled (bit 7-0, Q, INPUT, PAUSE, LOAD); `cottageworker.com` and the board name/revision; 0.1" bypass caps. |
-| Layers | **2 copper layers if at all possible** (Ken, 2026-10-30): cheaper and quicker to check; `pcb-check --layers 2`. Go to 4 only if routing truly fails, and ask first. |
+| Layers | **2 copper layers if at all possible** (Ken, 2026-10-30): cheaper and quicker to check; `pcb-check --layers 2`. Go to 4 only if routing truly fails, and ask first. **Four since 2026-11-28** (Ken: "Move io panel to 4 layers if helpful and reroute", for the displays' supply): "Four layers" below. |
 
 ## Proposed (to agree with Ken)
 
@@ -914,4 +920,7 @@ helpful and reroute". It was:
   millivolt more: under 10 mV, against 0.34 V on the 0.5 mm tracks. **J3's +5V and GND pins** sit on the planes like any
   pad, so the front panel's feed starts at full voltage; its own loss is the ribbon's (four 28 AWG wires each way). The
   one-display-set rule stays (`docs/manual/system.md`, "The 2026 machine": the regulator's 3 A).
+- **`pcb-check --layers 4 --tests`** at `03367bf`: **no failures, 1 warning**, J2's LAYOUT (accepted by Ken on 2026-11-23);
+  the tests line (`tests.test_hw.IOPanel`, `tests.test_front_panel`, `tests.test_power_up`) passes. QA found it fit to
+  merge (`f1c03bc`).
 - The order: **4 layers** (`pcb-check --layers 4`), at JLCPCB's 4-layer price.

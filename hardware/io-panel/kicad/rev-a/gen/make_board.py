@@ -181,7 +181,7 @@ def keepout(pts, layers, fill=False):
 for ya, yb in ((Y0, Y0 + 3.81), (YB - 3.81, YB)):
     keepout([(X0, ya), (X0 + 76.2, ya), (X0 + 76.2, yb), (X0, yb)], pcbnew.LSET.AllCuMask())
 # the RTC's crystal (DS12885 data sheet: short leads, no other signal beside or under them): X1 and X2 drawn here, short and
-# locked, on F.Cu; no other track or via under them on B.Cu (the GND pour still fills it), nor between U12 and Y1 on F.Cu
+# locked, on F.Cu; no other track or via under them on B.Cu (the GND plane on In1.Cu lies under them; until 2026-11-28 the B.Cu pour), nor between U12 and Y1 on F.Cu
 def track(a, c, net, layer=pcbnew.F_Cu, w=0.25):
     t = pcbnew.PCB_TRACK(b); t.SetStart(V(*a)); t.SetEnd(V(*c)); t.SetLayer(layer); t.SetWidth(MM(w))
     t.SetNet(netitem(net)); t.SetLocked(True); b.Add(t)
@@ -189,7 +189,8 @@ for yp, up in (("1", "2"), ("2", "3")):                 # Y1 pin 1 to U13 X1 (pi
     pa = b.FindFootprintByReference("Y1").FindPadByNumber(yp); pb = b.FindFootprintByReference("U13").FindPadByNumber(up)
     track((pcbnew.ToMM(pa.GetPosition().x), pcbnew.ToMM(pa.GetPosition().y)),
           (pcbnew.ToMM(pb.GetPosition().x), pcbnew.ToMM(pb.GetPosition().y)), pa.GetNetname())
-# +5V where Freerouting, with the 0.5 mm Power class, left gaps on every seed tried (2026-11-18): drawn here, locked, on B.Cu.
+# +5V on the two-layer board (2026-11-18 to 11-28): where Freerouting, with the 0.5 mm Power class, left gaps on every seed
+# tried, drawn here, locked, on B.Cu. Since 2026-11-28 path() draws no +5V (the In2.Cu plane); the calls stay as the record.
 # The TIL311s' supply pins (1 and 14, the column nearest the front edge): a rail from C9 along the top margin, down that
 # column and back to C10. J1's +5V (position 30 since 2026-11-18) to C7, U5's cap, past U5's left side.
 def pad_at(ref, n):
@@ -225,7 +226,7 @@ link([j[1], (j[1][0] + 1.0, j[1][1] + 1.55), (j[5][0] + 1.4, j[5][1] + 1.55), (j
 link([(d2x, d2y), (d2x, j[4][1] - 3.86), (j[4][0], j[4][1] - 3.86), j[4]], ("J2", "2"), pcbnew.B_Cu)
 link([(r13x, r13y), (r13x, j[2][1] - 2.06), (j[1][0] - 1.7, j[2][1] - 2.06), (j[1][0] - 1.7, j[1][1]), j[1]], ("U21", "13"), pcbnew.B_Cu)
 link([j[2], (mx, my), ((j[3][0] + j[5][0]) / 2, my), j[5]], ("JP6", "2"), pcbnew.B_Cu)
-# the serial block's +5V (2026-11-20), drawn and locked on B.Cu like the displays' rail: with the 0.5 mm Power class
+# the serial block's +5V (2026-11-20 to 11-28; now on the plane, path() draws nothing), drawn and locked on B.Cu like the displays' rail: with the 0.5 mm Power class
 # Freerouting left one to four +5V links open on every seed tried. C19 - U21 (pin 16) - C24, down to a rail under the
 # MAX232's capacitors, 3 mm above the UART: C20, U22 (pin 20), U20 (pin 40) and C18 hang from it; U20's tied-off modem
 # inputs (pins 39-36) down its own pin column from pin 40; C21 and the oscillator's two pins down its left side.
@@ -515,7 +516,8 @@ print("courtyard overlaps:", ", ".join("%s/%s" % pr for pr in ov) if ov else "no
 pcbnew.SaveBoard(os.path.join(DEST, PROJ + ".kicad_pcb"), b)
 
 # the Power net class, written into the project after SaveBoard (which rewrites the project file): +5V 0.5 mm wide, as
-# CPU Rev D's (pcb-check wants power on planes or on tracks of 0.5 mm or more; GND has its pours)
+# CPU Rev D's (pcb-check wants power on planes or on tracks of 0.5 mm or more). Since 2026-11-28 +5V and GND are planes;
+# the class stays for any +5V track that might be drawn
 pf = os.path.join(DEST, PROJ + ".kicad_pro"); pj = json.load(open(pf))
 c = pj["net_settings"]["classes"][0]
 pw = dict(c); pw.update(name="Power", track_width=0.5, priority=0)

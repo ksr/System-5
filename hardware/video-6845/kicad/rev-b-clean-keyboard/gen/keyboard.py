@@ -131,7 +131,7 @@ UPPER = ("IC5", "3")                                   # ... which stays on this
 # net it joins). The label on the sheet goes (a supply symbol for GND); on the board the last piece of Rev B's track into
 # the pin goes, and what then hangs of the old net is cut back (TIDY). The 6845's R/W and E (above)
 RELABEL = {("IC3", "22"): ("-MRW", "GND"), ("IC3", "23"): ("TPB", "CRTE")}
-# routed before Freerouting, across Rev B's copper alone (gen/route_leftovers.py --first): (reference, pin, a pad of the piece
+# (the two-layer board's, until 2026-11-28: gen/build.sh no longer runs --first) routed before Freerouting, across Rev B's copper alone (gen/route_leftovers.py --first): (reference, pin, a pad of the piece
 # of copper it must join, or None for any). The 6845's R/W to ground (walled in afterwards), and the composite video to the
 # RCA jack (Freerouting's way round, 2026-11-24, made that net 189 mm long; it was 133 and is about 125 so)
 FIRST = (("IC3", "22", ("J1", "30")), ("J2", "C1", ("IC14", "4")))
@@ -161,7 +161,8 @@ EDGE = (10.0, 106.35 - 106.565, FRONT, 106.35)          # left, top, right, bott
 MOVE = {"J2": (FRONT - 0.38 - 11.54, 31.2, 270),
         "LED1": (FRONT - 6.5, 99.0, 180), "R1": (FRONT - 10.9, 98.6, 270)}
 # nets tidied after routing, each named by a pad on it: track ends left touching nothing are cut back. Rev B's select
-# track (cut at IC5), its video track and the ground chain that ran through the RCA jack's old pads
+# track (cut at IC5), its video track and the ground chain that ran through the RCA jack's old pads (on the two-layer
+# board; since four.py takes Rev B's copper off, nothing of it is left to cut)
 TIDY = (("IC3", "25"), ("J2", "C1"), ("J2", "S1"), ("LED1", "A"), ("LED1", "K"), ("J1", "12"), ("J1", "14"))   # (S1: GND; LED1 A: VCC, K: the LED's own net; J1 12, 14: TPB and -MRW,
 #  which end at the 6845 no more)
 
@@ -169,7 +170,8 @@ TIDY = (("IC3", "25"), ("J2", "C1"), ("J2", "S1"), ("LED1", "A"), ("LED1", "K"),
 PLACE = {
     # IC15, the decoder, lies in the strip along the top edge (the 10 mm this card is taller than Rev B, with only tracks
     # in it), just past the card-guide strip: 20 mm from IC5 pin 3 and the kept -CS track, which it joins. In the front
-    # section, 90 mm away across Rev B's copper, no routing order found both of those connections (eight tried)
+    # section, 90 mm away across Rev B's copper, no routing order found both of those connections (eight tried, on the
+    # two-layer board; it stayed here for the four-layer route)
     "IC15": (88.0, 9.5, 90), "IC16": (156.0, 35.0, 0), "IC17": (156.0, 58.5, 0), "IC18": (156.0, 82.0, 0),
     "IC19": (170.5, 9.0, 0), "IC20": (170.5, 40.5, 0),
     "IC21": (187.5, 51.0, 0),

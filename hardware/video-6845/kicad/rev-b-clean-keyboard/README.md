@@ -129,7 +129,8 @@ Rev B's copper, and they had crossed along the bottom strip). Ken: "reroute on 4
   front edge. Nothing in the strips; DRC 0 errors, 0 unconnected; preorder_check --layers 4 PASS with PLANES; no
   silkscreen text moved (`silkdiff.py`).
 
-The sections below, down to "The routing", describe the two-layer board of 2026-11-20 to 11-27, kept for the record.
+The four-layer board's checks are in "Checks" at the end. The sections below marked "(the two-layer board)" describe the
+board of 2026-11-20 to 11-27, kept for the record.
 
 ## Where Rev B's copper was touched (the two-layer board)
 
@@ -153,7 +154,8 @@ pad of Rev B's would change its net. The other 25:
 
 - The keyboard section fills the 49.5 mm added at the front: the gates and the latches in two columns, the ATmega
   beside the jacks. **IC15**, the decoder, lies in the strip along the top edge instead, 20 mm from the two Rev B pins
-  it serves: in the front section, 90 mm away across Rev B's copper, those two connections found no way.
+  it serves: on the two-layer board, in the front section, 90 mm away across Rev B's copper, those two connections
+  found no way. It stayed there when the card was routed afresh on four layers.
 - **The two jacks are together at the front edge** (Ken, 2026-11-20: "it is messy to have keyboard and video connector
   on different edges. Need to move together. Less of an issue for FTDI"): the PS/2 jack, and 16 mm below it, centre
   to centre, the RCA jack, each with its mouth at the edge.
@@ -168,8 +170,9 @@ pad of Rev B's would change its net. The other 25:
   its type or value, the bus pins named). Beside the 10 uF capacitor's can the bus pin names stand in two tight
   columns: there is a 2.9 mm lane there for seven names.
 
-## The routing
+## The routing (the two-layer board)
 
+On four layers since 2026-11-28 the card is routed from nothing: "Four layers, routed afresh" above. Until then:
 Two connections are routed first, on Rev B's copper alone (`keyboard.FIRST`, `gen/route_leftovers.py --first`), and locked:
 the 6845's R/W to ground, which nothing reaches afterwards, and the composite video, which came out 189 mm long without.
 Freerouting adds the keyboard section with Rev B's copper locked (`gen/route.py`, a fixed order, seed in the file).
@@ -191,7 +194,7 @@ As Rev B-Clean (`../rev-b-clean/README.md`: IC8 a 74LS163, the character EPROM, 
 
 ## Decided, and what is left to look at
 
-- **Power widened (2026-11-27; Ken, through the Product Manager: "Widen them", in place of his acceptance of
+- **Power widened, on the two-layer board (2026-11-27; gone with its tracks on 2026-11-28, when the planes took over; Ken, through the Product Manager: "Widen them", in place of his acceptance of
   2026-11-20 of Rev B's 0.254 mm supply tracks).** `gen/power.py`, after `make_board.py` and before any routing, takes
   every GND and VCC track of Rev B's to the widest of 1.0, 0.8, 0.635 and 0.5 mm that keeps 0.2 mm from every other
   net and 0.381 mm from the edge, the longest first: 261 at 1.0 mm, 30 at 0.8, 2 short pieces at 0.5. Where a slanted
@@ -203,8 +206,8 @@ As Rev B-Clean (`../rev-b-clean/README.md`: IC8 a 74LS163, the character EPROM, 
   fewest left open by Freerouting, three, and of those the shortest longest join; seed 2 left ten, joined as long as
   186 mm with 17 vias); `route_leftovers.py` now also takes off a new track piece under 0.01 mm, which DRC had called
   dangling. No silkscreen text moved (`silkdiff.py`).
-- **The composite video now runs to the front edge**: 92 mm of new track past the keyboard section (routed before the
-  rest, 2026-11-24), the whole net 158 mm (133 on the board of 2026-11-20), where Rev B's ran about 35 mm to the side edge. At this card's 9 MHz dot rate that should not show; it is the first thing to
+- **The composite video runs to the front edge**: on the four-layer board 138.4 mm with one via, over the GND plane
+  (158 mm on the two-layer board of 2026-11-27, 133 on that of 2026-11-20), where Rev B's ran about 35 mm to the side edge. At this card's 9 MHz dot rate that should not show; it is the first thing to
   look at on a built card.
 - **Not run on hardware:** the card, the ATmega firmware and the VIDEO-G HBIOS are all untried outside the emulator.
 
@@ -216,7 +219,7 @@ As Rev B-Clean (`../rev-b-clean/README.md`: IC8 a 74LS163, the character EPROM, 
 | `gen/keyboard.py` | what this card adds: the parts, their pins and nets, the placement, what moves, the pins of Rev B's that change net |
 | `gen/make_schematic.py` | Rev B-Clean's schematic with the 36-pin connector and the keyboard section |
 | `gen/footprints.py` | Rev B-Clean's footprint library with the 36-pin header and the PS/2 jack |
-| `gen/make_board.py` | Rev B-Clean's board made larger, the new parts placed, the changes to Rev B's copper |
+| `gen/make_board.py` | Rev B-Clean's board made larger, the new parts placed, every pad on its net (it starts from Rev B's copper, which `four.py` takes off) |
 | `gen/four.py` | four layers: Rev B's copper off, the GND and VCC planes, the card-support strips clear (2026-11-28) |
 | `gen/route.py`, `gen/route_leftovers.py` | Freerouting in and out; the maze router for what it leaves |
 | `gen/silk.py` | the silkscreen (on `tools/kicad/silk270.py`) |
@@ -225,7 +228,24 @@ As Rev B-Clean (`../rev-b-clean/README.md`: IC8 a 74LS163, the character EPROM, 
 | `video-6845-rev-b-clean-keyboard.kicad_pcb`, `-gerbers.zip`, `-placement.pdf`, `-render-top.png`, `-1to1.pdf`, `-bom.csv`, `check-*.png` | the board, the order files, the drawings, the parts list, each copper layer drawn from the order zip |
 | `pcb-check.ini` | the board's settings for `pcb-check` |
 
-## Checks (2026-11-24; first made 2026-11-20)
+## Checks of the four-layer board (2026-11-28)
+
+- **DRC** with schematic parity: 0 errors, 0 unconnected, parity 0; nothing in the card-support strips.
+- **`tools/preorder_check.py --layers 4`: PASS** on every line, PLANES among them (In1.Cu GND, In2.Cu VCC), netlist 134
+  of 134, the redrawn schematic MATCH.
+- **The planes are poured again after the maze router** (`gen/build.sh`): on the first four-layer files pcb-check
+  found ADDR0 shorted to GND and VCC in the gerbers, where the maze router's vias went through planes poured before
+  them. DRC refills the zones only for its own check, so it did not see it.
+- **`pcb-check --layers 4 --tests`** on the board of `fc6989a`: **no failures, 0 warnings** (POWER TRACKS is gone with
+  the supply tracks). QA found it fit to merge (`32f01e7`).
+- **The silkscreen:** no text moved (`tools/kicad/silkdiff.py`).
+- **Before an order:** Ken's look at that result, at `check-*.png` (four of them now, In1 and In2 too) and at the fab's
+  gerber viewer; then 4 layers on the order form, 1.6 mm. (A change to the board means `pcb-check --tests` again.)
+
+## Checks of the two-layer board (2026-11-24; first made 2026-11-20)
+
+The rest of this section is the two-layer board's, kept for the record; its emulator tests still hold, the circuit
+being the same.
 
 - **The circuit is Rev B-Clean's with what `gen/keyboard.py` says added:** `gen/make_schematic.py` proves the
   schematic's netlist against Rev B-Clean's changed by that file (134 nets of two pins or more; Rev B-Clean: 99). Against the card of 2026-11-20 five pins differ and nothing else: IC3.22
@@ -259,5 +279,3 @@ As Rev B-Clean (`../rev-b-clean/README.md`: IC8 a 74LS163, the character EPROM, 
   emulators with the VIDEO-G HBIOS: the monitor's commands typed on this card's keyboard, the IO panel, Elf/OS 5.1.1
   with `cls` on 25 rows and the panel's clock. On the hardware machine (CPU Rev D, memory, IDE, the IO panel and this
   card, each from its netlist) the bus log stays empty.
-- **Before an order:** Ken's look at that result, at `check-*.png` and at the fab's gerber viewer; then 4 layers on
-  the order form, 1.6 mm. (A change to the board means `pcb-check --tests` again.)

@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 # Author: Claude (Anthropic) for Ken Rother's System-5 project, 2026-11-20
-"""route_leftovers.py [--first] [BOARD.kicad_pcb] - join the nets Freerouting leaves in pieces, on the same two layers.
+"""route_leftovers.py [--first] [BOARD.kicad_pcb] - join the nets Freerouting leaves in pieces, on F.Cu / B.Cu.
 Run with KiCad's Python after gen/route.py import (gen/build.sh does). DRC is the judge afterwards.
 
-Freerouting adds this card's keyboard section to Rev B's copper, which is locked. It leaves a few long connections
+Since 2026-11-28 (four layers, gen/four.py) the card is routed from nothing and GND / VCC are planes, which this
+router leaves alone: on seed 5 Freerouting leaves one connection (ADDR0), joined here, and gen/build.sh pours the
+planes again afterwards. What follows was written for the two-layer board, where Freerouting added the keyboard
+section to Rev B's copper, which was locked. It left a few long connections
 open whatever the order (four to six of 143 on every one of sixteen runs): each must cross 70 to 130 mm of Rev B's
 tracks, and it gives up where a way exists that it does not find. This is a plain maze router for those: slower, but
 it tries every way there is. (hardware/video-g/kicad/common/route_leftovers.py, from memory Rev E, routes from one open
@@ -23,7 +26,7 @@ pad; here both ends of an open connection are whole pieces of a net, so this one
     the track, and a track left hanging by one end goes. That is for Rev B's select track, cut at IC5 pin 3
     (gen/make_board.py): the new decoder's track joins it part way along, and the piece beyond the join is taken off
 
---first, before Freerouting: only keyboard.FIRST's connections, while nothing but Rev B's copper is in their way; their tracks
+--first (the two-layer board's; gen/build.sh no longer runs it), before Freerouting: only keyboard.FIRST's connections, while nothing but Rev B's copper is in their way; their tracks
 are locked, so Freerouting keeps them. Afterwards, what is left open is joined in the order keyboard.SOON, then by name: left
 to the names alone the 6845's E came out 306 mm long with 16 vias (2026-11-24, seed 2); in this order it is 97.
 """

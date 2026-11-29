@@ -26,9 +26,18 @@ Then, after a look at what changed (`git -C ../System-5 show --stat`), Ken pushe
   (the website is built and published from elf);
 - puts the files in `overrides/` in place of the working ones: the Codespace set-up (`.devcontainer/` and
   `software/s5emu/CODESPACE.md`) without the private repository and Elf/OS v5;
-- scans the result and stops on any finding: a file of the third-party folders moved to private-resources, a secret
-  (private key, token, password), an email address, a phone number, a GPS position in a photo, a reserved-rights or
-  do-not-distribute notice, a home-folder path (`/Users/<name>`), a file over 50 MB; inside zips and PDF streams too.
+- scans the result and stops on any finding (since 2026-11-29 the same scan as YACC1-D's export, Ken: "Yes, add
+  them"; the readers and private patterns in `scanlib.py`, tests in `test_export.py`): a file of the third-party
+  folders moved to private-resources, a secret (private key, token, password), an email address, a phone number, a
+  reserved-rights or do-not-distribute notice, a home-folder path (Mac, Windows, Linux) or `/private/tmp`, the private
+  patterns, a GPS position, a camera or a capture time in a picture's Exif or XMP data, a file over 50 MB. It reads
+  every file, the members of zips (a zip in a zip too) and other archives, UTF-16 text, PDF streams, each PDF's text
+  as a reader shows it, and the text macOS's Vision recognises in every PDF page and picture (OCR, about ten minutes;
+  `--no-ocr` only to try a change: it refuses `--out`). It needs `swift` (Xcode's command-line tools) and the private
+  patterns beside the tree: `../private-resources/elf/privacy-patterns.txt`, or YACC1-D's until elf has its own
+  (label, regex, plain text; a private pattern's finding is printed by its label only, never what matched). An
+  embedded font's copyright, trademark and licence records (Helvetica Neue's, in every manual PDF) pass the rights
+  rule only, and the report counts them.
   Before the scan it takes the paths KiCad and Eagle write out of every text file: one into this repository becomes
   relative to it, any other starts at `~/` (2026-11-20). A finding checked by hand and kept is
   listed in `ALLOW` with the reason (two so far: CadSoft's address inside their own Eagle library, and six bytes of

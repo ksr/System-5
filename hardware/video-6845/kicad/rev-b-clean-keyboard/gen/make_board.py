@@ -2,8 +2,9 @@
 # Author: Claude (Anthropic) for Ken Rother's System-5 project, 2026-11-20
 """make_board.py - Rev B-Clean-Keyboard's board, before routing: Rev B-Clean's (../rev-b-clean: Rev B's copper, the
 card in Ken's machine, less the DE-9) made larger, with the 36-pin connector and the keyboard section's parts placed
-(gen/keyboard.py). Run with KiCad's Python after gen/make_schematic.py and gen/footprints.py; gen/route.py then has
-Freerouting add the new connections, with every Rev B track locked.
+(gen/keyboard.py). Run with KiCad's Python after gen/make_schematic.py and gen/footprints.py; gen/four.py then takes every
+track off for the four-layer route (2026-11-28); until then gen/route.py had Freerouting add the new connections, with
+every Rev B track locked. Rev B's copper is still the start, because steps 3-5 check every pad's net against it.
 
   0. Rev B-Clean's board under this card's names; the title block
   1. the outline: 190.5 x 106.565 mm, 49.5 mm more at the front edge and 10.325 mm more at the +5V end of the bus edge
