@@ -32,6 +32,7 @@ QUICK = [
     ("s5emu: timing", S5, "python3 -m unittest tests.test_timing"),
     ("s5emu: the 6845 on the bus", S5, "python3 -m unittest tests.test_hw_crtcbus"),
     ("s5emu: VIDEO-G", S5, "python3 -m unittest tests.test_videog"),
+    ("s5emu: VIDEO-G pull-downs (DC)", S5, "python3 -m unittest tests.test_videog_pulldowns"),
     ("s5emu: VIDEO-G TEXT's 6845 on the bus", S5, "python3 -m unittest tests.test_hw_videogbus"),
     ("s5emu: web", S5, "python3 -m unittest tests.test_web"),
     ("busdrv: host tool", "software/busdrv", "python3 -m unittest test_s5busdrv"),

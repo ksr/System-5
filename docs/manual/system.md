@@ -44,7 +44,7 @@ The tables above and below describe the machine as it runs today (2005 cards on 
 | IO panel | JP6 TX/RX | 1-3 and 2-4 (the card sends on pin 2) | a straight cable to a PC |
 | IO panel | JP7 UART INT | open | no interrupt-driven serial code yet |
 | VIDEO-G TEXT | SV1 ADDRESS BLOCK | one shunt on the A15 pair: 7000 | where HBIOS expects the screen |
-| VIDEO-G TEXT | JP1 MONITOR | 1-2 (or open): NTSC 64 × 25; 2-3 for the IBM 5151, 64 × 32 | |
+| VIDEO-G TEXT | JP1 MONITOR | 1-2 or open: NTSC 64 × 25 (open: RN3's 10k holds MONITOR low into IC8, a 74HCT244); 2-3 for the IBM 5151, 64 × 32 | |
 | VIDEO-G TEXT | JP2 VSYNC | + for a TV-rate monitor; - for the 5151 | the DE-9's pin 9 |
 | VIDEO-G TEXT | JP3 KBD FLAG | **-EF3** | with the CPU straight across, KEY-READY is then EF3, as on the 2005 machine, for a program that tests a flag. The HBIOS polls 7804 and needs no flag line. Ken, 2026-11-28: "EF3, as on the 2005" |
 | 6845 Rev B-Clean-Keyboard | SV1 ADDRESS BLOCK | one shunt on A15 (pins 1-2): 7000 | as Rev B |

@@ -85,7 +85,9 @@ the ATmega drives the keyboard LEDs itself), the dot-clock divider (IC21 and SV4
 ## 2. Display formats
 
 12 MHz dot clock, 8 dots a character: **1.5 MHz character clock**, the same as the 6845 card's 9 MHz / 6, so the
-horizontal values barely change. The **MONITOR** jumper (status bit 4, read at 7804) tells HBIOS which table to load.
+horizontal values barely change. The **MONITOR** jumper (status bit 4, read at 7804) tells HBIOS which table to load: 1-2 or open NTSC (0), 2-3 MDA / IBM
+5151 (1). Open is a 0 because RN3's 10k holds MONITOR low into IC8, a 74HCT244 (at most 1 µA in: about 10 mV); with
+the 74LS244 first drawn it would have read 1 (the review of 2026-11-28, VG-S1; `software/s5emu/tests/test_videog_pulldowns.py`).
 
 | | NTSC (RCA composite, or DE-9 at TV rates) | MDA (DE-9 to an IBM 5151) |
 |---|---|---|

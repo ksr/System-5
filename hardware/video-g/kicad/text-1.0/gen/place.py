@@ -116,7 +116,8 @@ PLACE["J6"] = (93.6, 101.3, 90)
 # ---- silkscreen (common/silk.py; Ken's rule of 2026-11-18: every text upright with the card standing, KiCad 270) ------
 # jacks, jumpers and LEDs by what they do: (one line, two lines); the chips and passives get "ref value" by themselves
 LABELS.update({
-    "J2": ("J2 RCA COMPOSITE", "J2 RCA\nCOMPOSITE"), "J3": ("J3 DE-9 TTL 5151", "J3 DE-9\nTTL 5151"),
+    # J2 / J3 by reference and use, without the connector type (Ken, 2026-11-29: "J2 COMPOSITE / J3 TTL 5151")
+    "J2": ("J2 COMPOSITE", "J2\nCOMPOSITE"), "J3": ("J3 TTL 5151", "J3\nTTL 5151"),
     "J4": ("J4 KEYBOARD", "J4\nKEYBOARD"), "J5": ("J5 FTDI", "J5\nFTDI"), "J6": ("J6 TO GFX (J4)", "J6\nTO GFX (J4)"),
     "LED1": "PWR",                                # by its function alone, centred on the LED (Ken, 2026-11-18; pcb-check.ini)
     "SV1": "SV1 ADDRESS BLOCK\nSHUNT = 0\nA15 ONLY = 7000",    # all three lines or none (Ken: "can sv1 have better label")
@@ -126,11 +127,17 @@ LABELS.update({
 # what a jumper's shunt picks, at the header's ends: 1-2 at pin 1, 2-3 at pin 3. JP1's were in its label ("1-2 NTSC
 # 2-3 5151") until 2026-11-18: that label lay in the margin beside J1's last pads, half of it under the bus header's
 # plastic body, and the name line had left no room at JP1's pin 1 end (it starts 1.2 mm further along now)
-PIN_LABELS = {"JP2": {"1": "+", "3": "-"}, "JP1": {"1": "NTSC", "3": "5151"}}
+PIN_LABELS = {"JP2": {"1": "+", "3": "-"}, "JP1": {"1": "NTSC", "3": "5151"},
+              # where the FTDI cable's black wire goes: pin 1, GND (Ken, 2026-11-29: "on FTDI add BLK where Black wire goes")
+              "J5": {"1": "BLK"}}
 # each pair of the two 2 x 4 blocks named: SV1's address bits above its pairs (a shunt makes that bit 0), JP3's flag
 # lines below its pairs (one shunt). Fixed texts at 270, placed before every other label
 FIXED = ([(n, 69.6 + 2.54 * k, 94.3, 0.8, 270, None) for k, n in enumerate(("A15", "A14", "A13", "A12"))]
-         + [(n, 24.0 + 2.54 * k, 11.5 if len(n) == 4 else 11.1, 0.8, 270, None) for k, n in enumerate(("-EF1", "-EF2", "-EF3", "-EF"))])
+         + [(n, 24.0 + 2.54 * k, 11.5 if len(n) == 4 else 11.1, 0.8, 270, None) for k, n in enumerate(("-EF1", "-EF2", "-EF3", "-EF"))]
+         # the FTDI header's used pins named, as on GFX (Ken, 2026-11-29: "Both: BLK + TX/RX/DTR"): on the board side of J5,
+         # in BLK's column, each level with its pin (pin 1 at y 91.0, 2.54 mm apart); GFX has them on the edge side, but
+         # J5 is 2.5 mm from the front edge, too near for a text there
+         + [(n, 193.03, 91.0 + 2.54 * (pin - 1), 0.8, 270, None) for pin, n in ((4, "TX"), (5, "RX"), (6, "DTR"))])
 # (JP3's four names start 0.3 mm off the block's outline: 0.5 mm nearer, as first drawn, each minus sign touched the
 # outline and "-EF1" read as "EF1" with a tick; seen in the pcb-check session's facts, 2026-11-19)
 # the power LED's "PWR": level with the LED's middle, just off its body on the board side.
@@ -142,7 +149,7 @@ SPOTS = {"LED1": [(X1 - 5.5 + 1.27 - 2.5 - 1.3 - 0.2 * k, 85.5) for k in range(1
          # "JP1 / MONITOR" under JP1 with the card standing (left of it as drawn), past "5151": the corner between the
          # bus header's GND end and the card-guide strip, 6 mm along the edge, which the placer's 1 mm steps miss
          "JP1": [(14.2 - 0.2 * k, 99.4 + dy) for k in range(10) for dy in (0.0, 0.1, -0.1, 0.2, -0.2)],
-         # "J3 DE-9 TTL 5151" in the 1.5 mm between the DE-9's back and R4's lead, level with the connector's middle: the
+         # "J3 TTL 5151" (until 2026-11-29 "J3 DE-9 TTL 5151") in the 1.5 mm between the DE-9's back and R4's lead, level with the connector's middle: the
          # one place for it on the board side of the jack, and narrower than the placer's 0.2 mm steps from the part's
          # body (it was found by chance while the DE-9's fab drawing was its pin tails; with the whole connector drawn
          # there, 2026-11-19, the steps fell either side of it and the label went beyond the resistors)
@@ -150,7 +157,10 @@ SPOTS = {"LED1": [(X1 - 5.5 + 1.27 - 2.5 - 1.3 - 0.2 * k, 85.5) for k in range(1
          # "C22 100n" clear of IC22's chip (Ken, 2026-11-24: "move the C22 label clear of IC22"): a 14-pin chip is 19.3 mm
          # long, 2.03 mm past its end pins (y 15.37), 0.65 mm more than the socket the placer goes by, and the placer's
          # 1 mm steps left the label's end 0.15 mm under it. Same column beside C22, 0.35 mm clear of the chip
-         "C22": [(170.35, 11.9)]}
+         "C22": [(170.35, 11.9)],
+         # R5 and R7 where they were before J2 / J3 lost their connector type (2026-11-29): the shorter labels left room
+         # the placer would otherwise take, and Ken asked for those three texts only
+         "R5": [(180.14, 34.50)], "R7": [(178.64, 65.80)]}
 SIZES = {"C22": (0.8,)}                          # at the 0.8 mm it had: the spot would take 1.0, and reach IC22 again
 # the name line along the bottom edge as drawn, angle 0 (up the right-hand side with the card standing), clear of the
 # card-guide strip (the first 76.2 mm from the bus, 3.81 mm in from the edge): the name with its revision (pcb-check

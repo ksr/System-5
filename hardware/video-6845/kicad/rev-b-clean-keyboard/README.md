@@ -51,8 +51,14 @@ Elf/OS 5.1.1 boots (below). The machine's own HBIOS (v1.0.x) would show the vide
   status register); a program that tests a flag does. On CPU Rev D the line then goes to whichever of EF1-EF4 that
   card's own jumpers give it.
 - **J3**, PS/2 keyboard (Mini-DIN-6), and **J2**, composite video (RCA), side by side at the front edge, mouths at the
-  edge. **J4**, the FTDI header for the ATmega's bootloader, lies along the bottom edge as drawn, near the front
-  (pin 1 GND at the bus end ... pin 6 DTR, both named on the board).
+  edge (J2's label `COMPOSITE VIDEO` without "RCA" since 2026-11-29: Ken, "on sys5 video, drop "RCA""; J2 on
+  `exempt_labels`). **J4**, the FTDI header for the ATmega's bootloader, lies along the bottom edge as drawn, under
+  IC9, pin 1 GND at the bus end; `BLK` (where the cable's black wire goes), `TX`, `RX` and `DTR` beside pins 1, 4, 5
+  and 6, as on VIDEO-G TEXT and GFX. Until 2026-11-29 it stood under the 7416, IC22, its courtyard 0.12 mm from
+  the chip's (Ken: "FTDI is to tight to IC 22, it needs to move closer to bus connector nea ic19 or even a bit
+  closer"): moved 29.5 mm toward the bus, (166.5, 103.8) to (137.0, 103.8), 15 mm below IC9 and 2.9 mm past
+  IC18's column. Only J4's three nets (FTX, FRX, FDTR) were taken up and routed again, by `gen/route_leftovers.py`
+  with every other track, via and zone as it was; `gen/keyboard.py` has the new place for the next full build.
 - **Which backplane:** the 36-pin connector is for the bus Rev D (`hardware/bus/kicad/rev-d`), whose slots have the
   six more positions and pull-ups on -EF1 to -EF3. Pads 1-30 are on Rev B's holes, so with a 30-pin header fitted
   there instead the card is a 30-pin card, flag on -EF only (R11 pulls -EF up on the card). That has not been tried,

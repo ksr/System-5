@@ -182,8 +182,11 @@ PLACE = {
     "R7": (182.5, 88.6, 0), "C24": (183.8, 95.5, 0),    # the ATmega's reset pull-up and the DTR capacitor, beside the 7416
     "R10": (160.0, 20.0, 0),                            # LDDATA's pull-up: in the free space above IC16 (the front corner
     #                                                     is the LED's and its resistor's)
-    "J4": (166.5, 103.8, 90),                           # FTDI header along the bottom edge under the 7416, pin 1 (GND) at
-    #                                                     the bus end (Ken: its place matters less; the LED has the corner)
+    "J4": (137.0, 103.8, 90),                           # FTDI header along the bottom edge, pin 1 (GND, the black wire) at
+    #                                                     the bus end (Ken: its place matters less; the LED has the corner).
+    #                                                     Under IC9, 15 mm clear above, past IC18's column (Ken, 2026-11-29: "FTDI is to
+    #                                                     tight to IC 22, it needs to move closer to bus connector nea ic19 or even a bit
+    #                                                     closer"); at 166.5 until then, 0.12 mm from the 7416's courtyard
     "J3": (FRONT - 0.3, 20.0, 0),                        # the PS/2 jack at the front edge, its mouth facing off the board
     "R8": (184.9, 13.5, 270), "R9": (184.9, 19.0, 270), "F1": (185.2, 24.5, 270),       # behind the PS/2 jack
     "JP1": (33.0, 5.6, 270),                            # KBD FLAG at the top edge by J1's new pins: four pairs along the edge

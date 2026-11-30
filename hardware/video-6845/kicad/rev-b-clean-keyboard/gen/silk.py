@@ -142,7 +142,11 @@ l3, t3, r3, b3 = s.bbox("J3")
 note("J3", s.place([("J3 PS/2\nKEYBOARD", 1.0), ("J3 PS/2\nKEYBOARD", 0.8), ("J3 KEYBOARD", 0.8)],
                    [(x, t3 - d) for d in (4.6, 4.3, 4.9, 5.3, 4.0) for x in ((l3 + r3) / 2 + o for o in (0.0, -1.0, 1.0, -2.0, 2.0, -3.0, 3.0))]
                    + s.beside("J3", reach=10.0), nearest=True))
-s.ends("J4", {"1": "GND", "6": "DTR"})                    # (its ends first: the header lies along the bottom edge)
+# the FTDI header's used pins named beside each pin on the board side, as on VIDEO-G TEXT and GFX (Ken, 2026-11-29:
+# BLK where the cable's black wire goes, GND; TX, RX, DTR at pins 4, 5, 6); "GND" / "DTR" at its ends until then
+for n, name in (("1", "BLK"), ("4", "TX"), ("5", "RX"), ("6", "DTR")):
+    px, py = pad("J4", n)
+    note("J4 " + name, s.place([(name, 0.8)], [(px + ox, py - d) for d in (2.6, 2.8, 3.0, 3.3, 3.6) for ox in (0.0, 0.2, -0.2)], nearest=True))
 note("J4", s.place([("J4 FTDI", 1.0), ("J4 FTDI", 0.8), ("J4\nFTDI", 0.8)], s.beside("J4", reach=12.0), nearest=True))
 note("Y1", s.label("Y1", "Y1 %s" % value("Y1"), two="Y1\n%s" % value("Y1")))
 for ref in ("F1",):
@@ -151,7 +155,8 @@ for ref in ("F1",):
 # 6. the jack, the LED, the crystal
 l2, t2, r2, b2 = s.bbox("J2")
 behind = [(l2 - d, (t2 + b2) / 2 + o) for d in (2.2, 2.0, 2.4, 2.6, 1.8, 2.8, 3.0) for o in (0.0, 1.0, -1.0, 2.0, -2.0, 3.0, 4.0, 5.0)]
-note("J2", s.place([("J2 RCA\nCOMPOSITE VIDEO", 0.8), ("J2 RCA\nVIDEO", 1.0), ("J2 RCA\nVIDEO", 0.8), ("J2 RCA VIDEO", 0.8)],
+# (no "RCA": Ken, 2026-11-29, "on sys5 video, drop "RCA""; J2 on exempt_labels in pcb-check.ini)
+note("J2", s.place([("J2\nCOMPOSITE VIDEO", 0.8), ("J2\nVIDEO", 1.0), ("J2\nVIDEO", 0.8), ("J2 VIDEO", 0.8)],
                    behind + s.beside("J2", reach=10.0)))
 note("LED1", s.place([("PWR", 1.0), ("PWR", 0.8)], s.beside("LED1", reach=6.0), nearest=True))
 note("Q1", s.label("Q1", "Q1 %s" % value("Q1"), two="Q1\n%s" % value("Q1")))

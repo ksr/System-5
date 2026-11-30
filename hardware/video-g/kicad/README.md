@@ -68,6 +68,21 @@ connector's outer line is on F.Fab now, and `J3 DE-9 TTL 5151` keeps its place b
 1.5 mm between the DE-9's back and R4's lead being narrower than the placer's steps. `common/silk.py <board>` brings
 the drawing of every part from this library up to its file before it places the labels.
 
+**TEXT's jacks and FTDI header, 2026-11-29 (Ken: "drop j2 de9 and leave TTL 5151, Drop J2 RCA and leave Composite,
+on FTDI add BLK where Black wire goes"; then, asked whether the references go too, "J2 COMPOSITE / J3 TTL 5151"):**
+`J2 COMPOSITE` and `J3 TTL 5151` in the places the longer labels had (their footprints' own references are hidden,
+so the label is where each reference is printed), and `BLK` beyond J5's pin 1, GND, where an FTDI cable's black wire
+goes (`PIN_LABELS`). R5's and R7's labels are held where they were by `SPOTS` (the shorter labels freed room the
+placer would have taken). Silkscreen only, by `common/silk.py`: `tools/kicad/silkdiff.py` lists those three texts and
+nothing else, the board's other forms are the same as before but for KiCad's ids, and the order zip's copper, mask,
+outline and drill files differ from the previous zip only in their creation-date lines.
+Then (Ken: "for sys 5 GFX video, make FTDI markings consistent with TXT", and "Both: BLK + TX/RX/DTR"; to the
+value warning on J2 / J3, "Exempt J2, J3"): both FTDI headers have `BLK` at pin 1 and `TX`, `RX`, `DTR` at pins 4, 5
+and 6. GFX's `GND` became `BLK`, and its names stay between J3 and the front edge. TEXT's J5 is 2.5 mm from that
+edge, too near for a text, so its names are on the board side in BLK's column (`FIXED`), and `J5 FTDI` went onto two
+lines between BLK and TX. TEXT's `pcb-check.ini` has J2 and J3 on `exempt_labels` with his words. Both boards' order
+zips differ from main's only in the front silkscreen (and the creation dates).
+
 ## Rebuild
 
 ```sh

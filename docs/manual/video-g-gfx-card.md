@@ -56,7 +56,7 @@ The control register:
 | 5 | MOUSE-ON | to the ATmega: mouse reporting on |
 | 7–6 | – | spare |
 
--RESET clears it: text on, graphics and mouse off, page 0. Without GFX, TEXT's pull-ups give the same: text on, XOR off, no graphics dots, and a write to 7804 does nothing. GFX ties GFX-PRESENT (ribbon pin 36) high, so status bit 5 tells software the board is there.
+-RESET clears it: text on, graphics and mouse off, page 0. Without GFX, TEXT's pull-ups and pull-downs give the same: text on, XOR off, no graphics dots, and a write to 7804 does nothing. (RN3's 10k pull-downs can hold GDOT, XORM, MOUSE-READY and GFX-PRESENT low because what reads them on TEXT is HCT: IC8, IC20, IC21, each input at most 1 µA. On 74LS inputs, which source up to 0.4 mA, those lines would rise to 2 V or more and read 1.) GFX ties GFX-PRESENT (ribbon pin 36) high, so status bit 5 tells software the board is there.
 
 ## The graphics RAM and its address
 

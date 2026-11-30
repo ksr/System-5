@@ -101,7 +101,7 @@ The codes are those the old PAK-VI keyboard sent: ASCII with Enter 0D, Backspace
 | Ref | Silk | Setting |
 |---|---|---|
 | SV1 | `ADDRESS BLOCK`, `SHUNT = 0`, `A15 ONLY = 7000`, A15–A12 over the pairs | one shunt on A15: 7000 |
-| JP1 | `MONITOR`, `NTSC` / `5151` at its ends | 1-2 (or open) NTSC; 2-3 IBM 5151 |
+| JP1 | `MONITOR`, `NTSC` / `5151` at its ends | 1-2 or open: NTSC; 2-3 IBM 5151. Open reads NTSC because RN3's 10k holds MONITOR low into IC8, a 74HCT244, whose input takes at most 1 µA: about 10 mV. (With the 74LS244 first drawn, which sources up to 0.2 mA, open rose to about 2 V and read 5151.) |
 | JP2 | `VSYNC`, `+` / `-` | DE-9 pin 9: + for TV-rate monitors, - for the 5151 |
 | JP3 | `KBD FLAG`, `-EF1 -EF2 -EF3 -EF` | one shunt, set to **-EF3** (Ken, 2026-11-28: "EF3, as on the 2005"; with CPU Rev D straight across that is EF3); none leaves all four alone |
 | LED1 | `PWR` | +5 V through R6 |
