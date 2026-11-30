@@ -185,6 +185,9 @@ def silk(txt, x, y, h=1.0, angle=0, just=None):
     b.Add(t)
 for fp in b.GetFootprints():
     fp.Reference().SetVisible(False); fp.Value().SetVisible(False)
+for t in b.FindFootprintByReference("D2").GraphicalItems():     # D2's cathode mark at 0 with the rest (KiCad's footprint
+    if isinstance(t, pcbnew.PCB_TEXT) and t.GetLayer() == pcbnew.F_SilkS:   # draws it along the diode)
+        t.SetTextAngleDegrees(0)
 def card_side(x):
     # the cards' components face the power connector (Ken, 2026-10-27): an arrow under the slot, pointing left
     ay = ROW(PGND) + 4.7
@@ -196,7 +199,9 @@ def card_side(x):
 for k, x in enumerate(SLOTX):
     for pos in range(1, 37):
         silk(N.POS[pos - 1], x + 1.4, ROW(pos), 1.0, just="left")
-    silk("J%d  SLOT %d" % (k + 1, k + 1), x - 3.6, (ROW(1) + ROW(36)) / 2, 1.2, 90)
+    # the slot's name at 0, left of its socket and the 30-pin bracket, level with the socket's middle (every silk text
+    # reads left to right as drawn: Ken, 2026-11-30, "Turn the silk", after pcb-check's LABELS warning)
+    silk("J%d  SLOT %d" % (k + 1, k + 1), x - 3.1, (ROW(1) + ROW(36)) / 2, 1.2, just="right")
     # the 30-pin card's window, positions 1-30 (flush with the GND end): a bracket left of the socket, a filled
     # triangle at the +5V end
     bx, top, bot = x - 2.3, ROW(P5V) - 1.27, ROW(PGND) + 1.27
@@ -207,9 +212,12 @@ for k, x in enumerate(SLOTX):
     s.SetPolyPoints([V(bx - 0.5, top - 2.4), V(bx - 1.5, top - 0.7), V(bx + 0.5, top - 0.7)]); b.Add(s)
     card_side(x)
     silk("C%d 0.1uF" % (k + 2), x - 0.3, 8.5, 1.0, just="right")
-silk("RN1 10k  D0-D7 PULL-UPS", RN1X - 2.3, (ROW(P5V) + ROW(PN("D7"))) / 2, 1.0, 90)
+# RN1, U1, D2: three lines left of RN1's upper end; U1 right of the regulator; D2 right of the diode, above RN1's label
+for i, l in enumerate(("RN1 10k", "D0-D7", "PULL-UPS")):
+    silk(l, RN1X - 2.1, 31.5 + 1.5 * i, 1.0, just="right")
 r = b.FindFootprintByReference("RN2"); bb = r.GetBoundingBox(False, False)
-silk("RN2 10k  OPEN-COLL PULL-UPS", pcbnew.ToMM(bb.GetRight()) + 1.1, pcbnew.ToMM(bb.GetCenter().y) + 2.0, 1.0, 90)   # right of RN2
+for i, l in enumerate(("RN2 10k", "OPEN-COLL", "PULL-UPS")):                     # right of RN2, three lines at 0
+    silk(l, pcbnew.ToMM(bb.GetRight()) + 0.5, pcbnew.ToMM(bb.GetCenter().y) - 1.5 + 1.5 * i, 1.0, just="left")
 for ref, l1, l2 in (("RN3", "RN3 10k PULL-DOWN", "N0-N2 TPA TPB"), ("RN4", "RN4 10k PULL-UP", "-VMA -MRD -MRW")):
     r = b.FindFootprintByReference(ref); bb = r.GetBoundingBox(False, False)      # below the part, never under it
     x, y = pcbnew.ToMM(bb.GetLeft()), pcbnew.ToMM(bb.GetBottom())
@@ -218,10 +226,10 @@ j9 = b.FindFootprintByReference("J9"); jb = j9.GetBoundingBox(False, False)
 silk("J9 POWER IN", pcbnew.ToMM(jb.GetCenter().x), pcbnew.ToMM(jb.GetTop()) - 1.2, 1.2)
 silk("7-15V DC", pcbnew.ToMM(jb.GetCenter().x), pcbnew.ToMM(jb.GetBottom()) + 1.7, 1.0)      # the adapter it takes
 silk("CENTER +", pcbnew.ToMM(jb.GetCenter().x), pcbnew.ToMM(jb.GetBottom()) + 3.2, 1.0)
-silk("D2 SB540", 15.6, 25.6, 1.0, 90)                                                       # between J9 / C10 and D2
+silk("D2 SB540", 22.9, 28.5, 1.0, just="left")                                              # right of D2, below RN4's label
 c10 = b.FindFootprintByReference("C10"); cb = c10.GetBoundingBox(False, False)
 silk("C10 47uF 35V", pcbnew.ToMM(cb.GetCenter().x), pcbnew.ToMM(cb.GetBottom()) + 1.2, 1.0)
-silk("U1 TSR 3-2450N", UX - 6.8, UY + 0.5, 1.0, 90)                                          # left of U1
+silk("U1", 21.8, 42.1, 1.0, just="left"); silk("TSR 3-2450N", 21.8, 43.6, 1.0, just="left")    # right of U1
 # J10: what each terminal takes, beside it (the wires go in from the edge, the screws on top); JP1: REG and EXT at its
 # ends, the shunt on pins 1-2 (REG) or 2-3 (EXT), its name below
 silk("J10", 12.6, JY - 2.4, 1.0, just="left")

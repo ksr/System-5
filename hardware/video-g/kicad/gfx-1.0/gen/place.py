@@ -78,9 +78,10 @@ LABELS.update({
     "IC11": ("IC11 ATmega328P-PU", "IC11\nATmega328P-PU"), "LED1": "PWR",        # by its function alone, centred (Ken, 2026-11-18)
 })
 # fixed texts: the FTDI header's used pins named between it and the front edge, each beside its pin (BLK, where the
-# cable's black wire goes, GND, toward the unused pin 2, DTR past pin 6; "GND" until Ken, 2026-11-29: "make FTDI
-# markings consistent with TXT", "Both: BLK + TX/RX/DTR"); the header's pins run from pin 1 at y 42.0 down at 2.54 mm
-FIXED = [("BLK", 149.8, 43.0, 0.8, 270, None), ("TX", 149.8, 49.62, 0.8, 270, None),
+# cable's black wire goes, GND, level with pin 1 as on TEXT's J5, DTR past pin 6; "GND" until Ken, 2026-11-29: "make
+# FTDI markings consistent with TXT", "Both: BLK + TX/RX/DTR"; BLK 1.0 mm toward pin 2 until Ken, 2026-11-30: "move GFX
+# BLK"); the header's pins run from pin 1 at y 42.0 down at 2.54 mm
+FIXED = [("BLK", 149.8, 42.0, 0.8, 270, None), ("TX", 149.8, 49.62, 0.8, 270, None),
          ("RX", 149.8, 52.16, 0.8, 270, None), ("DTR", 149.8, 55.5, 0.8, 270, None)]
 # the name line along the bottom edge as drawn, angle 0 (up the right-hand side with the card standing), where the
 # note stood until 2026-11-18, clear of the card-guide strip (the first 76.2 mm from the bus, 3.81 mm in from the
