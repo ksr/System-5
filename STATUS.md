@@ -11,7 +11,7 @@ the records are right.
   The clock is 500 kHz as the machine stands today.
 - **Two boards made in 2026 are in use:** the memory card MEM3-E and the bus driver card BUSDRV-B, both live and
   running (Ken, 2026-11-14). Two earlier 2026 boards were scrap.
-- **Seven new System-5 boards are on the next order, and none is ordered** (2026-12-01: VIDEO-G TEXT and GFX, CPU Rev D, the IO panel, the bus Rev D, the 6845 Rev B-Clean-Keyboard and the front panel; each passes `pcb-check` as it is now, section 2). The history: **five new boards (six with the front panel, drawn on 2026-11-22) were designed and passed the older pre-order check:** the bus backplane Rev D, CPU
+- **Eight new System-5 boards are on the next order, and none is ordered** (2026-12-01: VIDEO-G TEXT and GFX, CPU Rev D, the IO panel, the bus Rev D, the 6845 Rev B-Clean-Keyboard, the front panel and, since 2026-12-01, the bus driver Rev C (BUSDRV-C; Ken: "Add BUSDRV-C"); each passes `pcb-check` as it is now, section 2). The history: **five new boards (six with the front panel, drawn on 2026-11-22) were designed and passed the older pre-order check:** the bus backplane Rev D, CPU
   Rev D, the IO panel, and the two VIDEO-G boards. `pcb-check`, the check before an order since 2026-11-06, passes the
   two VIDEO-G boards (2026-11-17, reworked to be memory-mapped; no failures), CPU Rev D (2026-11-17, after its
   silkscreen and +5V fixes; no failures), the bus Rev D, and the IO panel (2026-11-18, with its real-time clock: no
@@ -84,8 +84,11 @@ State column is the history; where it names an older run, this list is the curre
   three nets routed again): no failures, 0 warnings.
 - **Front panel:** `--tests` at `8c16d4d` (2026-11-28, every LED, switch and display named by its reference): no
   failures, 0 warnings (QA; the order list, row 14).
+- **Bus driver Rev C (BUSDRV-C):** `--layers 2 --tests` at `f4e14e9` (2026-12-01, the tree of main `90ff516`: LED in the
+  corner, pin names under each pin, J4 2 over 1): no failures, 1 warning (the Nano's unused AREF and -RESET inputs,
+  known), DAMAGE 14 of 14, LABELS with Ken's exemptions (QA; the order list, row 16).
 
-Each board file and order zip is the same on `main` (`dd383b4`) as at the commit named (the whole folder for TEXT, GFX, the bus Rev D and the keyboard card; for CPU Rev D, the IO panel and the front panel, renders and generator scripts changed after). Nothing is ordered.
+Each board file and order zip is the same on `main` (`dd383b4`, and `90ff516`, which changed none of the first seven) as at the commit named (the whole folder for TEXT, GFX, the bus Rev D and the keyboard card; for CPU Rev D, the IO panel and the front panel, renders and generator scripts changed after). Nothing is ordered.
 
 | Board | What it is | State | Open before an order |
 |---|---|---|---|
@@ -183,8 +186,8 @@ Changes to make:
 
 Hardware:
 
-- **Bus driver Rev C (BUSDRV-C):** drawn on 2026-11-18 (`hardware/bus-driver/kicad/rev-c/`), not ordered and not on
-  the order list: all 36 bus positions with a third MCP23017 and a clock output, so the bus driver can pause, step and
+- **Bus driver Rev C (BUSDRV-C):** drawn on 2026-11-18 (`hardware/bus-driver/kicad/rev-c/`), **on the next order since
+  2026-12-01** (row 16; Ken: "Add BUSDRV-C"), not ordered (section 2 has its check): all 36 bus positions with a third MCP23017 and a clock output, so the bus driver can pause, step and
   load memory with the CPU card in place. Its firmware is the one sketch that also runs BUSDRV-B.
 - **Memory, next revision:** a faster address latch than the CD4042B (timing finding C1). The 28C256 EEPROM sockets are in Rev F (2026-11-18); the software to rewrite the EEPROM is still to do.
 - **Move the 6845 video to E000-EFFF:** RAM becomes one piece, 0000-DFFF (56K). It needs MEM3-E's second RAM
