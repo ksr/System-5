@@ -6,7 +6,7 @@ The GFX board adds the graphics and the mouse ([video-g-gfx-card.md](video-g-gfx
 The circuit is YACC1's Video V2.0, moved onto the System-5 bus and cut down. Everything is memory-mapped in the card's 4K block.
 VIDEO-G is to replace the 6845 card ([video-6845-card.md](video-6845-card.md)) and the IO card's keyboard.
 
-- **VIDEO-G 1.0 TEXT**: drawn 2026-11-01, made memory-mapped and routed 2026-11-17, its 6845 made write-only and routed again 2026-11-24. `pcb-check --tests` passed at `38fc4d0` (2026-11-25: no failures, 0 warnings). **Not ordered, not built** (`hardware/FABRICATED.md`).
+- **VIDEO-G 1.0 TEXT**: drawn 2026-11-01, made memory-mapped and routed 2026-11-17, its 6845 made write-only and routed again 2026-11-24. `pcb-check --tests` passed at `38fc4d0` (2026-11-25: no failures, 0 warnings). Since then the design review's HCT parts (2026-11-28), KBD FLAG set to -EF3 and the silkscreen's `J2 COMPOSITE`, `J3 TTL 5151` and FTDI marks (2026-11-29): `pcb-check --layers 4 --tests` at `aea1d29`, the board as it is now: no failures, 0 warnings. **Not ordered, not built** (`hardware/FABRICATED.md`).
 - KiCad: `hardware/video-g/kicad/text-1.0/`, generated from `gen/netlist.py` (the circuit) and `gen/place.py` by `hardware/video-g/kicad/common/build.sh`; parts list `BOM.md`; the boards' README `hardware/video-g/kicad/README.md`.
 - The design record, every decision with its date: `hardware/video-g/DESIGN.md`.
 - 188 × 106.6 mm, 4 layers (In1 GND plane, In2 +5V plane), 24 ICs. It has the **36-pin bus connector**, so it needs the bus Rev D ([bus.md](bus.md)) and does not fit the 2009 backplane.

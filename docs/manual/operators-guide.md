@@ -32,6 +32,10 @@ or the program's own messages.
 The console is the 6845 screen and the PS/2 keyboard (IO card: `INP 1`, key waiting on `-EF`). There is no serial
 port, so programs that need one (XMODEM, below) do not work. Ports 2 and 3 are the IDE/CF card.
 
+This guide is the machine as built. The 2026 machine on the next order differs at the console: the VIDEO-G HBIOS
+reads keys at 7802 (64 x 25 on VIDEO-G), and the IO panel brings a serial port and a real-time clock; see
+[system.md](system.md), "The 2026 machine". "No serial port" and "no clock" below are true of the machine today.
+
 ## 2. Power-on and the boot monitor
 
 At power-on HBIOS sets up the 6845, clears the screen and prints its prompt:

@@ -395,14 +395,24 @@ straight back to the loop without searching.
 | 6F00-6FFF | the machine stack (expressions nest here) |
 | 7000-77FF / 7800-7807 / 7C00-7C3F | the text screen / VIDEO-G's registers / its graphics window |
 
+**Under Elf/OS v5 this map is untested and likely to clash.** It was made, and is tested, under ELF/OS 0.2.6. Elf/OS
+5.1.1, the machine's OS since 2026-11-15, keeps its heap from 6E01 up and lets a program use memory only to 6E00
+(`docs/manual/operators-guide.md`; `software/s5emu/CODESPACE.md`, "What sysinfo shows"), so GBASIC's variables and
+machine stack (6E00-6FFF) sit in the kernel's heap. No GBASIC test runs on v5. Until it is run there and the map
+moved if need be, use GBASIC under ELF/OS 0.2.6.
+
 ## Limits and known gaps
 
 - **No strings** (no string variables or functions); strings appear only as literals in PRINT, INPUT prompts and
   file names. No floating point. `CHR$` exists only as a PRINT item.
 - **VIDEO-G is not built**: everything was tested in the emulator's behavioural model; the timings are the emulated
   1802's. The keyboard codes are those of the VIDEO-G PS/2 firmware of 2026-11-02.
-- **The keyboard flag is EF3** (the bus -EF through CPU Rev A's JP1): GBASIC tests it between statements. CPU Rev D
-  takes the bus -EF on EF4, so there GBASIC would need KEY-READY from the status register (7804 bit 0) instead.
+- **GBASIC reads keys only through EF3.** It waits for a key with `B3` (`src/main.asm`, the key input) and tests EF3
+  between statements for Ctrl-C / Esc (`src/exec.asm`, the break check; and in `WAIT`). With VIDEO-G TEXT's JP3 KBD
+  FLAG on -EF3 (its setting since 2026-11-28) and CPU Rev D, whose EF blocks take -EF3 to EF3 straight across, it runs
+  as it is; on CPU Rev A, -EF reaches EF3 through JP1 row 3. **With KBD FLAG on any other line GBASIC takes no key,
+  and Ctrl-C / Esc cannot stop a program.** (Until 2026-11-28 KBD FLAG was set to -EF, which CPU Rev D takes to EF4,
+  and this note said GBASIC would need a change there; the -EF3 setting made it unnecessary.)
 - HBIOS on VIDEO-G uses the NTSC table (64 x 25) even with the 5151 jumper; GBASIC's graphics follow the jumper
   (256 lines), and LOCATE keeps to the 25 text rows HBIOS uses.
 - The mouse is not used by GBASIC (`PEEK(&H7806)` and `PEEK(&H7804)` reach it).

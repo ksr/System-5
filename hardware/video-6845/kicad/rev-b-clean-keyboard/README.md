@@ -245,6 +245,10 @@ As Rev B-Clean (`../rev-b-clean/README.md`: IC8 a 74LS163, the character EPROM, 
 - **`pcb-check --layers 4 --tests`** on the board of `fc6989a`: **no failures, 0 warnings** (POWER TRACKS is gone with
   the supply tracks). QA found it fit to merge (`32f01e7`).
 - **The silkscreen:** no text moved (`tools/kicad/silkdiff.py`).
+- **After J4 FTDI moved (2026-11-29, `d188b00`; its three nets routed again, 66 vias):** DRC 0 errors, `preorder_check
+  --layers 4` PASS (134 of 134), and **`pcb-check --layers 4 --tests` at `d188b00` (pcb-check `4d38e54`): no failures, 0
+  warnings**, COPPER rebuilt from the gerbers and passing, DAMAGE 16 of 16. The folder is the same on `main` (`dd383b4`):
+  this is the result for the board as it is.
 - **Before an order:** Ken's look at that result, at `check-*.png` (four of them now, In1 and In2 too) and at the fab's
   gerber viewer; then 4 layers on the order form, 1.6 mm. (A change to the board means `pcb-check --tests` again.)
 

@@ -2,7 +2,7 @@
 
 This card is the 2005 6845 video card (Rev B, [video-6845-card.md](video-6845-card.md)) with a PS/2 keyboard added, so that one card is the whole console: the text display as Rev B makes it, and the keyboard section of VIDEO-G TEXT ([video-g-text-card.md](video-g-text-card.md)), read the same way. It takes the place of the 2005 IO card's keyboard path (PAK-VI, PIC16F84, CDP1852).
 
-- Board status: **drawn and routed, not ordered, not built.** Four layers since 2026-11-28 (GND and VCC planes inside), 190.5 × 106.565 mm. It is on the next order (`pcb-check/orders/next-order.md`); its own base, Rev B-Clean, is not (Ken, 2026-11-20: "no version with keyboard only").
+- Board status: **drawn and routed, not ordered, not built.** Four layers since 2026-11-28 (GND and VCC planes inside), 190.5 × 106.565 mm. `pcb-check --layers 4 --tests` at `d188b00` (2026-11-29, the board as it is now): no failures, 0 warnings. It is on the next order (`pcb-check/orders/next-order.md`); its own base, Rev B-Clean, is not (Ken, 2026-11-20: "no version with keyboard only").
 - KiCad: `hardware/video-6845/kicad/rev-b-clean-keyboard/`, made by `gen/build.sh` from Rev B-Clean's files each run (`MASTER`). The full record, with every decision and check, is that folder's `README.md`. The redrawn schematic is `schematic/` there, and in the book `pdf/system5-schematics.pdf`.
 - **Never fitted together with VIDEO-G** (Ken, 2026-11-20): both answer in block 7 and both have the key at 7802.
 
@@ -72,9 +72,9 @@ Codes are as the 2005 PAK-VI keyboard sent them: ASCII, with Enter 0D, Backspace
 | J1 BUS | bus edge | 36 positions, counted from GND ([bus.md](bus.md)); pads 1–30 are Rev B's 30-pin card's |
 | SV1 ADDRESS BLOCK | as on Rev B | one shunt on A15 (pins 1–2): the card at 7000 |
 | JP1 KBD FLAG | top edge as drawn, by J1's new pins | 2 × 4: one shunt puts KEY-READY on **-EF1, -EF2, -EF3 or -EF**, or none; **set to -EF3** (Ken, 2026-11-28: "EF3, as on the 2005"), which CPU Rev D, straight across, takes to EF3. The VIDEO-G HBIOS does not use it (it polls 7804); a program that tests a flag does |
-| J2 | front edge | composite video (RCA) |
+| J2 | front edge | composite video (an RCA jack; the silkscreen reads `COMPOSITE VIDEO`) |
 | J3 | front edge, above J2 | PS/2 keyboard (Mini-DIN-6, Same Sky MD-60SM) |
-| J4 FTDI | bottom edge as drawn, near the front | the ATmega's bootloader: pin 1 GND ... pin 6 DTR |
+| J4 FTDI | bottom edge as drawn, under IC9 (moved 29.5 mm toward the bus on 2026-11-29, clear of IC22) | the ATmega's bootloader: pin 1 GND at the bus end, marked `BLK`, `TX`, `RX` and `DTR` at pins 1, 4, 5 and 6 |
 | LED1 PWR | front corner | power |
 
 The 36-pin connector is for the bus Rev D, whose slots have the six extra positions and pull-ups on -EF1 to -EF3. With a 30-pin header fitted on pads 1–30 instead, the card would be a 30-pin card with its flag on -EF only (R11 pulls -EF up on the card); that has not been tried.
@@ -90,7 +90,7 @@ As Rev B-Clean (`hardware/video-6845/kicad/rev-b-clean/README.md`: IC8 a 74LS163
 
 ## Layout
 
-The keyboard section fills the 49.5 mm added at the front edge, in two columns of gates and latches beside the ATmega. IC15, the decoder, lies in the strip along the top edge, 20 mm from the two Rev B pins it serves. The two jacks are together at the front edge (Ken: "it is messy to have keyboard and video connector on different edges"), and the power LED is in the front corner, where the other new cards have theirs. Since 2026-11-28 the card has four layers (Ken: "reroute on 4 layers", "Full re-route"): F.Cu and B.Cu signals, a GND plane and a VCC plane inside, and every track routed afresh from the netlist with every part where it stood. Until then Rev B's 2005 copper was kept and locked and the keyboard section routed round it, which put new copper in the card-support strips along the top and bottom edges; on four layers both strips are clear on every layer. The bus lines run shorter than they did (TPB 155 mm with 1 via, -MRD 160 mm with none, E 80 mm), with 64 vias on the whole board where there were 245.
+The keyboard section fills the 49.5 mm added at the front edge, in two columns of gates and latches beside the ATmega. IC15, the decoder, lies in the strip along the top edge, 20 mm from the two Rev B pins it serves. The two jacks are together at the front edge (Ken: "it is messy to have keyboard and video connector on different edges"), and the power LED is in the front corner, where the other new cards have theirs. Since 2026-11-28 the card has four layers (Ken: "reroute on 4 layers", "Full re-route"): F.Cu and B.Cu signals, a GND plane and a VCC plane inside, and every track routed afresh from the netlist with every part where it stood. Until then Rev B's 2005 copper was kept and locked and the keyboard section routed round it, which put new copper in the card-support strips along the top and bottom edges; on four layers both strips are clear on every layer. The bus lines run shorter than they did (TPB 155 mm with 1 via, -MRD 160 mm with none, E 80 mm), with 64 vias on the whole board where there were 245 (66 since J4's three nets were routed again on 2026-11-29).
 
 ## Testing
 

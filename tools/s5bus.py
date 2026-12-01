@@ -3,7 +3,7 @@
 """s5bus.py - the System-5 bus pinout, for pcb-check's bus check (its bus_pins setting).
 
     python3 tools/s5bus.py --pins [CONNECTOR]                  a 30-pin card: CONNECTOR PIN SIGNAL, pins 1-30 (default J1)
-    python3 tools/s5bus.py --pins [CONNECTOR] --positions 36   a 36-pin card (CPU Rev D, the IO panel): positions 1-36
+    python3 tools/s5bus.py --pins [CONNECTOR] --positions 36   a 36-pin card (CPU Rev D, the IO panel, VIDEO-G TEXT, BUSDRV-C): positions 1-36
 
 The definition is the one the bus Rev D backplane is made from (hardware/bus/kicad/rev-d/gen/netlist.py): BUS, the
 30-pin bus as a 30-pin card's connector is numbered (pin 1 +5V to pin 30 GND), and POS, its 36-pin slots numbered by

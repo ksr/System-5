@@ -14,7 +14,7 @@ at the end. When a rule changes, change its source and this page together.
 - The other sections describe how the boards were built: the 2005 rules from Ken's board notes, and the 2026 rules
   for the KiCad boards.
 
-Source: [`CLAUDE.md`](../CLAUDE.md) (standing rules).
+Source: `CLAUDE.md` (standing rules; Ken's working notes, kept out of the public copy).
 
 ## 1. Rules for new boards (2026-10-24, all of Ken's systems)
 
@@ -33,7 +33,7 @@ Source: [`CLAUDE.md`](../CLAUDE.md) (standing rules).
 ## 2. Every board, every system: bypass caps and the order check
 
 - **Every 0.1 µF bypass cap has 0.1" (2.54 mm) lead spacing**, never 0.2" (5 mm) discs. Memory Rev D's
-  `C025-050X050` is the example (Ken, 2026-10-19; [`CLAUDE.md`](../CLAUDE.md)).
+  `C025-050X050` is the example (Ken, 2026-10-19; `CLAUDE.md`).
 - **Before any order, `~/Developer/pcb-check/pcb-check <board.kicad_pcb> <order.zip> --layers N` must show no FAIL,
   and Ken must have seen the result** (Ken, 2026-11-05, for every system). `pcb-check` is Ken's one check for the
   boards of all his systems, in a repository of its own (private). Since 2026-11-06 it is the check before an order,
@@ -116,6 +116,7 @@ included.
 | Board | How it differs | Source |
 |---|---|---|
 | Memory Rev E | 4 layers: In1 GND plane, In2 VCC plane, no outer pours; tracks 0.25 mm, vias 0.6/0.3, Power clearance 0.2 | memory Rev E README, `.kicad_pro` |
+| Memory Rev F, VIDEO-G TEXT and GFX, IO panel Rev A (since 2026-11-28), 6845 Rev B-Clean-Keyboard (since 2026-11-28) | 4 layers: In1 a GND plane, In2 a +5V (VCC) plane, signals on F.Cu and B.Cu | each board's README or DESIGN.md, `pcb-check.ini`, the order list |
 | BUSDRV-A, Memory Rev D | Routed on 4 layers, ordered from 2-layer zips; scrap (the reason for the order check) | `FABRICATED.md`, bus-driver Rev A README |
 | MEM3-D | No "KSR --" in the title (Ken) | `CLAUDE.md` |
 | 6845 Rev B (as built) | No bypass caps, LED1 or R1 fitted; an LS163, LS85 and AS175 in place of the drawn parts | `BACKLOG.md`, 6845 Rev B README |

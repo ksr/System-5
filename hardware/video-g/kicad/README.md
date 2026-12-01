@@ -133,7 +133,13 @@ After a build: `python3 common/bom.py <board>` and, for the book, `python3 tools
 
 ## Before ordering
 
-**The latest result, of both boards as they are now (TEXT routed again with its 6845 write-only, 2026-11-24): QA's
+**The latest result, of both boards as they are now (2026-12-01):** after the design review's HCT parts, GFX's R8-R11 and
+its new route (2026-11-28) and the silkscreen changes of 2026-11-29/30 (`J2 COMPOSITE`, `J3 TTL 5151`, the FTDI marks),
+`pcb-check --layers 4 --tests` (pcb-check `4d38e54`) at `aea1d29`: TEXT no failures, 0 warnings, netlist 160 of 160;
+GFX the same (124 of 124); GFX again at `87b8e1b` (BLK level with J3 pin 1; pcb-check `6622a5f`): no failures, 0
+warnings, DAMAGE 16 of 16. Both folders are the same on `main` (`dd383b4`).
+
+**Before that (TEXT routed again with its 6845 write-only, 2026-11-24): QA's
 run of 2026-11-25 at elf `38fc4d0`, `pcb-check --tests`: TEXT no failures, 0 warnings (netlist 160 of 160; the copper
 rebuilt from the gerbers by two methods, which agree; 16 of 16 faults planted in copies of the zip noticed); GFX no
 failures, 0 warnings (124 of 124; 16 of 16). The same NOTE on TEXT's EFOC as below. `tools/qa.py full` at `38fc4d0`:

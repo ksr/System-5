@@ -4,12 +4,14 @@ The firmware for the ATmega328P on **both** VIDEO-G boards (`hardware/video-g/DE
 `hardware/video-g/kicad/text-1.0/gen/netlist.py` IC10 and `.../gfx-1.0/gen/netlist.py` IC11). One sketch: a strap on
 PD7 makes it a **keyboard** controller on the TEXT board and a **mouse** controller on the GFX board. Written
 2026-11-01 from YACC1-D's `embedded/video-ps2` (the controller of YACC1's video card V2.0, revised after its design
-reviews; copied, never modified).
+reviews; copied, never modified). The same sketch, in keyboard mode, also runs on the 6845 video Rev
+B-Clean-Keyboard's IC21 (`docs/manual/video-6845-kbd-card.md`; `hardware/video-6845/kicad/rev-b-clean-keyboard/`).
 
 **Status: not yet run on hardware.** It compiles for the Uno target with arduino-cli 1.5.1 / AVR core 1.8.8 with no
 warnings (`--warnings all`): **6,342 bytes of flash (19 %), 385 bytes of RAM (18 %)**; with `KEYS_VT100 1`, 6,486 /
 419. A host co-simulation (`sim/`, below) runs the sketch against bit-level PS/2 keyboard and mouse models, the latch
-and READY flip-flop, and a CPU doing INP cycles; all its checks pass.
+and READY flip-flop, and a CPU doing INP cycles (written before 2026-11-17; on the board a memory read of 7802 / 7806 does the same); all
+its checks pass.
 
 ## The two modes
 
@@ -21,7 +23,8 @@ and READY flip-flop, and a CPU doing INP cycles; all its checks pass.
 Each board has its own ATmega328P (16 MHz, Uno bootloader, FTDI header) with one PS/2 jack: clock on PD2 (INT0), data
 on PD4, 4.7k pull-ups on the board. Both hand bytes to the CPU the same way: the byte on MD0-MD7, then a low pulse on
 LDDATA (PD6, idle high, 10k pull-up), whose rising edge clocks a 74HCT374 and sets **READY** (KEY-READY on TEXT,
-MOUSE-READY on GFX: a 74HCT74 half with D = 1). The CPU's INP clears READY at TPB; -RESET clears it too. The firmware
+MOUSE-READY on GFX: a 74HCT74 half with D = 1). A read of the board's key or mouse register (7802 / 7806, memory-mapped since 2026-11-17; an `INP` until then) clears
+READY at TPB; -RESET clears it too. The firmware
 sees READY on PB2.
 
 The strap is read twice at start: once with the pull-up (open = 1), and once after charging the pin through the
@@ -39,7 +42,9 @@ or one that resets itself, sends $AA: the firmware then clears the Shift/Ctrl st
 typed while the CPU is busy wait in a 63-byte queue.
 
 The CPU's side (memory-mapped since 2026-11-17, `hardware/video-g/DESIGN.md` section 3; the firmware is the same):
-KEY-READY pulls a bus flag line low through a 7416 gate (the TEXT board's JP3 KBD FLAG picks -EF1, -EF2, -EF3 or -EF since 2026-11-18; set to **-EF**, which CPU Rev A's JP1 row 3 makes EF3) and shows in the
+KEY-READY pulls a bus flag line low through a 7416 gate (the TEXT board's JP3 KBD FLAG picks -EF1, -EF2, -EF3 or -EF since 2026-11-18; set to **-EF3** since 2026-11-28, Ken:
+"EF3, as on the 2005", which CPU Rev D, its EF blocks straight across, takes to EF3; until then -EF, which CPU Rev A's
+JP1 row 3 made EF3) and shows in the
 status register (7804) bit 0; a **read of 7802** gives the key and clears KEY-READY at TPB. The VIDEO-G HBIOS polls
 the status bit, which works with either CPU card. After a reset the keyboard is ready in about 1.5 s: Optiboot waits about 1 s after every external
 reset (the bus -RESET resets the ATmega too), then the keyboard's own reset takes 0.3-0.75 s. Keys pressed before

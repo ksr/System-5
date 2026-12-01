@@ -110,7 +110,7 @@ It also takes `--fault` to show what a failure looks like:
 python3 bringup.py --sim memory --fault stuck:mem:3:0
 ```
 
-Tests: `python3 test_bringup.py` (17 tests, about three minutes), plus `python3 test_s5busdrv.py` for the host tool.
+Tests: `python3 test_bringup.py` (20 tests, about three minutes), plus `python3 test_s5busdrv.py` for the host tool.
 
 ## shorts: a short finder (either card, 2026-11-21)
 
@@ -201,7 +201,7 @@ The bus Rev D's pull-ups and pull-downs, and the six lines of the 36-pin extensi
 | Step | What it does | What a failure points at |
 |---|---|---|
 | X1 at rest | Nothing driven: -RESET, -INT, -EF, -EF1 to -EF3, -PAUSE, -DMAIN, -MRD, -MRW, -VMA and D0–D7 read high, TPA, TPB and N0–N2 low | A line held the wrong way: a card in the backplane, a short, or a resistor network missing |
-| X2 open-collector lines | Each of the eight pulled low alone: it reads low, the other seven stay high; let go, it comes back up | Stays low after it is let go: no pull-up on that line (RN1, RN2). Two lines low together: a short between neighbouring pins |
+| X2 open-collector lines | Each of the eight pulled low alone: it reads low, the other seven stay high; let go, it comes back up | Stays low after it is let go: no pull-up on that line (RN2 on the bus Rev D; RN1 there is D0-D7's). Two lines low together: a short between neighbouring pins |
 | X3 driven lines | As bus master: TPA and TPB driven high, -MRD, -MRW and -VMA low, N = 7, D0–D7 = 00; each let go and read again | A line that stays where it was driven has no pull-down (RN3) or pull-up (RN4, RN1) |
 | X4 DEBUG header | J4's CLOCK, SC0, SC1 with no cable: 1 1 1 (the expander pulls them up), and the clock test finds no CPU card | A cable left on, or a short at U3's GPB0–2 |
 
@@ -242,4 +242,4 @@ It loads the file from 0000 by DMA IN (47 expander transactions a byte: about 7 
 python3 bringup.py --sim load --fault stuck-line:DMAIN:0
 ```
 
-Tests: `python3 test_busdrv_c.py` (32 tests, under a minute).
+Tests: `python3 test_busdrv_c.py` (35 tests, under a minute).

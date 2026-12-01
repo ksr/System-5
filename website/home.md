@@ -95,25 +95,25 @@ New cards for it, all drawn in KiCad, none ordered yet, so the pictures are KiCa
 
 -   ![CPU Rev D, KiCad render](hardware/cpu/kicad/rev-d/cpu-rev-d-populated-render-top.png)
 
-    **[CPU Rev D](hardware/cpu/kicad/rev-d/DESIGN.md)** — just the 1802 and its 4K boot EPROM, at 2 MHz or from an
+    **[CPU Rev D](docs/manual/cpu-card-rev-d.md)** — just the 1802 and its 4K boot EPROM, at 2 MHz or from an
     external clock; a load-then-run flag, with an LED to show it, so a program toggled in runs from RAM.
 
 -   ![IO panel, KiCad render](hardware/io-panel/kicad/rev-a/io-panel-rev-a-populated-render-top.png)
 
-    **[IO panel](hardware/io-panel/kicad/rev-a/DESIGN.md)** — the ELF-style front panel: eight toggles, eight LEDs, six
+    **[IO panel](docs/manual/io-panel.md)** — the ELF-style front panel: eight toggles, eight LEDs, six
     TIL311 hex displays (the data byte and the bus address), Q, INPUT, RUN and LOAD, a battery-backed real-time
     clock and a serial port (a 16C550 with a DE-9 socket). The emulator already runs a program toggled in through it.
 
 -   ![Front panel, KiCad render](hardware/front-panel/kicad/rev-a/front-panel-rev-a-populated-render-top.png)
     ![Front panel, the back with its ribbon connector, KiCad render](hardware/front-panel/kicad/rev-a/front-panel-rev-a-populated-render-bottom.png)
 
-    **[Front panel](hardware/front-panel/kicad/rev-a/DESIGN.md)** — the same controls and displays on a board that
+    **[Front panel](docs/manual/front-panel.md)** — the same controls and displays on a board that
     mounts as the front of a case, joined to the IO panel by one ribbon cable: six hex displays, bit and status LEDs,
     toggles, and a RESET button that boots the EPROM.
 
 -   ![VIDEO-G TEXT board, KiCad render](hardware/video-g/kicad/text-1.0/video-g-text-populated-render-top.png){ width="48%" } ![VIDEO-G GFX board, KiCad render](hardware/video-g/kicad/gfx-1.0/video-g-gfx-populated-render-top.png){ width="48%" }
 
-    **[VIDEO-G](hardware/video-g/DESIGN.md)** — the next video card, two boards joined by a ribbon cable: TEXT, a 6845
+    **[VIDEO-G](docs/manual/video-g-text-card.md)** — the next video card, two boards joined by a ribbon cable: TEXT, a 6845
     text display of 64 × 25 or 64 × 32 with a PS/2 keyboard, and GFX, graphics of 512 × 200 or 512 × 256 with a PS/2
     mouse. Everything is memory-mapped; it takes the place of the 6845 card and of the IO card's keyboard.
 

@@ -37,9 +37,11 @@ Status, 2026-10-11 (banner `s5-bus-driver blocks-1 io-2 2026-10-11`):
 The same sketch now runs BUSDRV-C, the 36-pin card (`hardware/bus-driver/kicad/rev-c`, drawn, not built). **It has never run on a BUSDRV-C: there is none. It compiles, and its bus steps were tried in the simulator; it has not been uploaded to the BUSDRV-B in use either.**
 
 - **Which board:** when the bus has power the sketch looks for a third MCP23017 (U3, I²C 0x22). Found: BUSDRV-C. The banner and the power-on note say which:
-  - `s5-bus-driver blocks-1 io-2 clk-1 2026-11-20 BUSDRV-B`
-  - `s5-bus-driver blocks-1 io-2 clk-2 ext-1 mode-1 load-1 probe-1 2026-11-20 BUSDRV-C`
-  - with the bus off the board is not known yet: `... clk-1 2026-11-20 (bus off: board not known yet)`.
+  - `s5-bus-driver blocks-1 io-2 clk-1 walk-1 2026-11-22 BUSDRV-B`
+  - `s5-bus-driver blocks-1 io-2 clk-2 ext-1 mode-2 load-1 probe-1 walk-1 2026-11-22 BUSDRV-C`
+  - with the bus off the board is not known yet: `... clk-1 walk-1 2026-11-22 (bus off: board not known yet)`.
+  (These are the banners of the sketch as it is, 2026-11-22; the first BUSDRV-C build of 2026-11-20 said `mode-1`
+  and had no `walk-1`.)
 - **BUSDRV-B is unchanged:** U1 and U2 are pin for pin the same on both boards, and every BUSDRV-B command runs the same port writes as before. The BUSDRV-C commands answer `Error: needs BUSDRV-C (no U3 at 0x22)`.
 - **New on BUSDRV-C**, all with the CPU card in place (the card stays a monitor; it never takes the bus):
   - `ext-1`: -EF1, -EF2, -EF3, -PAUSE, -DMAIN pulled low or let go; SC0 and the DEBUG cable's CLOCK, SC0, SC1 read (`SNAP`, `DBG`); SPARE5–11 (`SPARE`, `SPDIR`, `SPIN`).
@@ -51,7 +53,7 @@ The same sketch now runs BUSDRV-C, the 36-pin card (`hardware/bus-driver/kicad/r
 - **`MASTER:1#` on BUSDRV-C** is also refused while its clock runs, and when the DEBUG cable's CLOCK follows CLK OUT: a CPU Rev D is cabled to it. BUSDRV-B still cannot tell a stopped CPU card from an empty slot.
 - **While bus +5V is off** D9 is an input too, so CLK OUT cannot feed an unpowered CPU card through its EXT CLK input.
 - **Size (2026-11-20, `arduino-cli` 1.6.0, `arduino:avr` 1.8.6):** 21,226 bytes of flash (69% of 30,720) and 1,091 bytes of RAM (53% of 2,048), for `nano` and `nano:cpu=atmega328old`; 0 warnings from the sketch. Before BUSDRV-C: 15,222 and 802.
-- **Tried without hardware:** `software/busdrv/fwsim.py` is this sketch in Python, port write for port write, and `backplane.Backplane36` is the bus Rev D with a memory card and CPU Rev D from their netlists, the 1802 moved one clock edge at a time (`cpupins.py`, checked against the real 1802's stepped trace). `software/busdrv/test_busdrv_c.py` (32 tests): 300 bytes loaded once each with no fight on the data lines, then run; the cable off, JP1 wrong, -DMAIN stuck; a BUSDRV-B refusing the new commands.
+- **Tried without hardware:** `software/busdrv/fwsim.py` is this sketch in Python, port write for port write, and `backplane.Backplane36` is the bus Rev D with a memory card and CPU Rev D from their netlists, the 1802 moved one clock edge at a time (`cpupins.py`, checked against the real 1802's stepped trace). `software/busdrv/test_busdrv_c.py` (35 tests since 2026-11-22; 32 when this was written): 300 bytes loaded once each with no fight on the data lines, then run; the cable off, JP1 wrong, -DMAIN stuck; a BUSDRV-B refusing the new commands.
 - **Before it goes on the BUSDRV-B in use:** it is a larger sketch on a card that works. Keep the 2026-10-31 build to go back to (`git show 11eab8e:embedded/bus-driver/s5-bus-driver/s5-bus-driver.ino`), and run `python3 bringup.py memory` after the upload.
 
 ## WALK: one line driven alone, to find shorts (2026-11-21)
@@ -79,8 +81,10 @@ has one more command, on both boards, banner word `walk-1`:
 - **The test built on it** is `python3 bringup.py shorts` (`software/busdrv/BRINGUP.md`): every line pulled low alone
   and the pulled-down ones driven high alone, the shorts named with where the two lines are neighbours.
 - **Size (2026-11-21, `arduino-cli` 1.5.1, `arduino:avr` 1.8.8):** 22,560 bytes of flash (73% of 30,720) and 1,109
-  bytes of RAM (54% of 2,048); 0 warnings from the sketch. The banners: `... clk-1 walk-1 2026-11-21 BUSDRV-B` and
-  `... probe-1 walk-1 2026-11-21 BUSDRV-C`.
+  bytes of RAM (54% of 2,048); 0 warnings from the sketch. The banners then: `... clk-1 walk-1 2026-11-21 BUSDRV-B` and
+  `... probe-1 walk-1 2026-11-21 BUSDRV-C`. **With `mode-2` (2026-11-22), the sketch as it is:** 22,776 bytes of flash
+  (74%), 0 warnings from the sketch; the banners `... clk-1 walk-1 2026-11-22 BUSDRV-B` and `... mode-2 load-1 probe-1
+  walk-1 2026-11-22 BUSDRV-C` (above).
 - **Tried without hardware only**, as BUSDRV-C's commands: `fwsim.py` runs the same register writes against
   `backplane.py`, which works every line out by itself for this command (resistors, the 100k pull-ups, shorts, the
   cards' netlists); `software/busdrv/test_shorts.py`, 26 tests. **It has not been uploaded to the BUSDRV-B in use.**

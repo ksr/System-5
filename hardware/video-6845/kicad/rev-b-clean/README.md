@@ -111,5 +111,5 @@ As Rev B (`../rev-b/README.md`), which this board's circuit is:
 - **The emulator** reads this card from its own netlist (`python3 -m s5emu --hw --video-rev B-Clean`), and a test
   compares it with Rev B's address by address, reads and writes, with and without -VMA: on the bus it is Rev B
   (`software/s5emu/tests/test_hw_videokbd.py`, `Card.test_rev_b_clean_is_rev_b_on_the_bus`; `pcb-check.ini` runs it).
-- **Before an order:** `pcb-check` again on the committed files, with no FAIL, and Ken's look at the result, at
+- **Before an order** (none is planned: Ken will not order this card by itself, above; it is the base of Rev B-Clean-Keyboard): `pcb-check` again on the committed files, with no FAIL, and Ken's look at the result, at
   `check-*.png` and at the fab's gerber viewer; then 2 layers on the order form, 1.6 mm, as Rev B's README says.

@@ -63,7 +63,8 @@ still starts with v1.0.6, the machine's ROM, by default.
 
 ## Burning
 
-As v1.0.6 (2732A-type, `firmware/hbios/v1.0.6/README.md` and `CLAUDE.md`'s EPROM programmer notes): on a blank
+As v1.0.6 (2732A-type, `firmware/hbios/v1.0.6/README.md` and `CLAUDE.md`'s EPROM programmer notes, Ken's working notes, which are not in the public copy; the commands below are
+enough): on a blank
 2732A, `minipro -p "MBM2732A@DIP24" --vpp 21 --pulse 50000 --vdd 5 -w firmware/hbios/v1.0.7/sec1.rom`, then verify at
 4.5 and 5.5 V. Read the chip first: it must be blank (all FF), and sit where a chip that read correctly sat (a chip
 shifted in the socket also reads FF, and the T48 cannot contact-test this part).

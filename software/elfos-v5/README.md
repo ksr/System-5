@@ -101,7 +101,9 @@ the kernel holds an escape code.
 | `visual02` | `ESC[2J`, `ESC[J` (clear to the end of the screen), `ESC[row;colH` (put the cursor at a place) | cannot run: it loads at 6000-704A, across the kernel's heap and into the video RAM, and draws for an 80 x 24 screen. Making it work at other addresses is in `BACKLOG.md` (Ken, 2026-11-14) |
 | `ur` (in his release, not on the card) | `ESC[H`, `ESC[2J` | not tried |
 
-The other way to deal with them is in the ROM: HBIOS could act on the codes as they are typed. HBIOS 1.0.5 has
-room for a small routine (207 free bytes at FC31-FCFF). It could clear the screen and swallow the other codes, but
+The other way to deal with them is in the ROM: HBIOS could act on the codes as they are typed. HBIOS 1.0.5 had
+room for a small routine (207 free bytes at FC31-FCFF); since then v1.0.6, v1.0.7 and v1.0.8 use FC31-FC44,
+FC50-FC91 and FC92-FCEB, and the VIDEO-G build has 267 bytes free in runs of 25 or fewer
+(`firmware/hbios/video-g/README.md`), so today's ROMs have little room for it. It could clear the screen and swallow the other codes, but
 not place the cursor, because HBIOS types on the bottom line only; and it would need a new EPROM. Not done: it is
 in `BACKLOG.md` (Ken, 2026-11-14), so that programs need not be rewritten as `cls` was.

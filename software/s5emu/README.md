@@ -10,7 +10,7 @@ cd software/s5emu
 python3 -m s5emu
 ```
 
-That opens the terminal debugger; type `c` to run. You get the HBIOS monitor prompt `TEST>`.
+That opens the terminal debugger; type `c` to run. You get the HBIOS monitor prompt `test>`.
 
 ```bash
 python3 -m s5emu --ui web
@@ -225,7 +225,7 @@ python3 -m s5emu --disk elfos.img
 
 1. `tools/mkrom.py` builds `roms/hbios-1.0.4.rom`: HBIOS plus Mike Riley's BIOS 1.0.4. It's already in `roms/`.
 2. `tools/mkelfos.py` makes a bootable disk: FSGEN, then kernel 0.2.6 build 135, then Mike's programs in `/` and `/BIN`.
-3. At `TEST>` type `@FF00` (BIOS boot) and Enter, then press Enter once more. You get `Elf/OS Ready` and `$`.
+3. At `test>` type `@FF00` (BIOS boot) and Enter, then press Enter once more. You get `Elf/OS Ready` and `$`.
 
 Notes:
 - **Type commands in capitals** (`DIR`, `FREE`): disktool uppercases names when it copies them.
@@ -250,7 +250,7 @@ python3 tests/test_hw.py
 - `test_hw.py`: Rev B's chip-select fault, Rev C's fix, jumpers found from the netlist, the B-built rework, and booting each card.
 - `test_machine.py`: the real HBIOS monitor boots, keyboard echo, memory jumpers, CRTC cursor, an 1861 DMA frame byte for byte, IDE read/write, the IDE's CHS addressing and end-of-card errors, HBIOS 1.0.6's disk calls in LBA mode where 1.0.4 and 1.0.5 fail (a boot loader that reads as Elf/OS v5 does), and ELF/OS booting from a fresh disk and running `FREE`.
 - `test_web.py`: the browser page's HTTP API as the page uses it: boots running, a typed key echoes, the clock changes, both kinds of state.
-- `test_videog.py`: the VIDEO-G model (status, window, pages, CRTC ports, reset, VSYNC, PNG) and the VIDEO-G HBIOS (boot screen, the 24-row line feed and its 47 ms).
+- `test_videog.py`: the VIDEO-G model (status, window, pages, CRTC ports, reset, VSYNC, PNG) and the VIDEO-G HBIOS (boot screen, the 24-row line feed: about 45 ms in the test's emulated 1802 at 1.76 MHz, 49.7 ms by the HBIOS README's count since the 2026-11-20 loop; 47 ms before it).
 - `test_newset.py` (2026-11-20): the new card set together (CPU Rev D, the IO panel, VIDEO-G TEXT + GFX, with the memory and IDE cards) on both machines: the VIDEO-G HBIOS's commands, a program that reaches every new card, a program toggled in from the panel, Elf/OS 5.1.1 with the clock and `vgdemo`; on the hardware machine the bus log must stay empty.
 - `test_hw_videog.py`: VIDEO-G TEXT and GFX from their netlists (`hwvideog.py`), cycle by cycle.
 - `test_hw_videogbus.py` (2026-11-24): TEXT's write-only 6845 inside a machine cycle: E the whole write strobe and long enough with every strobe on its own, the byte steady, nothing driven in any cycle, the GFX board's two register strobes; the card as first drawn (E = TPB within -MRW, readable) fails it, and each wrong wire of the change is caught.
@@ -258,6 +258,9 @@ python3 tests/test_hw.py
 - `test_hw_videokbd.py`: the 6845 card Rev B-Clean-Keyboard: the card alone from its netlist, then the ROM, the keyboard, the panel and Elf/OS 5.1.1 on both machines (`--video kbd`).
 - `test_hw_crtcbus.py` (2026-11-24): the same card's 6845 inside a machine cycle: no bus fight at the end of a register write, nothing in a cycle with no memory access, its data sheet's times in the worst case and at random delays; the card as first drawn (R/W = -MRW, E = TPB) fails it.
 - `test_buslink_c.py`: `--buslink` speaking BUSDRV-C's protocol with CPU Rev D.
+- `test_front_panel.py` (2026-11-22): the front panel from its netlist, alone and on the machine (CPU Rev D, the IO panel, the panel on its ribbon); the ribbon pin for pin against `tools/s5panel.py`.
+- `test_timing.py`: the static timing analysis (`s5emu/timing.py`): the timing review's results come out of the netlists.
+- `test_videog_pulldowns.py` (2026-11-29): a DC check of VIDEO-G TEXT's and GFX's pull-downs against the inputs they hold low, from the netlists.
 - `test_power_up.py` (2026-11-25): the states flip-flops and latches come up in. `logic.Circuit`'s power-up itself (an undefined line raises), the front panel's power-on boot reset, and the IO panel as first drawn failing when REQ comes up as 1; then the IO panel's, CPU Rev D's, the front panel's and the bus link's own tests again with every flip-flop and latch of every card at 0, and at 1 (`HWMachine(power_up=...)`; the IO panel as drawn before the fix is `IOPANEL_REVS["A-powerup"]`).
 
 ## Files
@@ -280,4 +283,6 @@ python3 tests/test_hw.py
 | `roms/hbios-1.0.4.rom` / `.hex` | Built ROM |
 | `roms/hbios-1.0.5.rom` / `.hex` | HBIOS v1.0.5 (`firmware/hbios/v1.0.5/build.py`): v1.0.4 plus the monitor commands H, B, D (disassembler) and Q1 / Q0; in the machine for a few hours on 2026-11-15 |
 | `roms/hbios-1.0.6.rom` / `.hex` | HBIOS v1.0.6 (`firmware/hbios/v1.0.6/build.py`): v1.0.5 with the disk calls always in LBA mode, which Elf/OS v5 needs on a real card; in the machine since 2026-11-15 |
+| `roms/hbios-1.0.7.rom` / `.hex` | HBIOS v1.0.7 (`firmware/hbios/v1.0.7/build.py`): v1.0.6 plus `@F1E0`, the key codes on the screen; burned 2026-11-17, not in the machine |
+| `roms/hbios-1.0.8.rom` / `.hex` | HBIOS v1.0.8 (`firmware/hbios/v1.0.8/build.py`): v1.0.7 plus the IO panel's clock driver; emulator only |
 | `roms/hbios-video-g.rom` / `.hex` | HBIOS for VIDEO-G (`firmware/hbios/video-g/build.py`) |

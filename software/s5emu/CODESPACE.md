@@ -29,7 +29,7 @@ The next time, use **Code -> Codespaces** and pick the same Codespace.
   the machine as it stands today.
 - **Reset** is the CPU card's reset button.
 - Below the screen is the **IO panel card**, designed for the new 36-pin System-5 but not built: eight LEDs and two hex
-  displays that show what a program writes with `OUT 4`, eight toggles that `INP 4` reads, an **INPUT** button
+  displays (the data displays; the card itself also shows the bus address on four more) that show what a program writes with `OUT 4`, eight toggles that `INP 4` reads, an **INPUT** button
   (EF1 while held), **RUN**, **LOAD**, and the Q light.
   To toggle a program in, as on a COSMAC ELF: RUN off, LOAD on; for each byte set the toggles and press INPUT; then
   LOAD off and RUN on, and it runs from 0000. Reset boots the ROM again. Try `E1 F8 20 A1 6C 64 21 30 04`: it copies

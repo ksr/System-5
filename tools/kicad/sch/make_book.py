@@ -24,7 +24,7 @@ OUT = os.path.join(ROOT, "docs", "manual", "pdf", "system5-schematics.pdf")
 
 # (folder under hardware/, card, what it is)
 CARDS = [
-    ("bus/kicad/rev-d", "Bus backplane Rev D (S5BUS-D)", "the new backplane: 8 slots, power switch, fuse, reverse protection, pull-ups"),
+    ("bus/kicad/rev-d", "Bus backplane Rev D (S5BUS-D)", "the new backplane: 8 slots, power switch, reverse protection, a 5 V regulator, pull-ups"),
     ("cpu/kicad/rev-d", "CPU card Rev D (new, not built)", "the 36-pin CPU card: CDP1802 at 2 MHz, RESET/RUN, LOAD/PAUSE and a boot reset from the bus, EXT CLK, SC0, 2732 at F000"),
     ("io-panel/kicad/rev-a", "IO panel card Rev A (new, not built)", "the front panel: port 4 LEDs, TIL311s and switches; INPUT on -EF1; ELF-style RUN and LOAD with DMA loading; "
      "a DS12885 clock; a 16C550 serial port with a DE-9; the front panel's ribbon header"),
@@ -77,7 +77,7 @@ def front_pages(entries):
     c.setFont("Helvetica", 22); c.drawString(60, H - 185, "Schematics of every card")
     c.setFont("Helvetica", 12)
     y = H - 240
-    for line in ("Ken Rother's RCA 1802 computer: the 30-pin bus and its cards, designed 2004-05, revised 2026.",
+    for line in ("Ken Rother's RCA 1802 computer: the System-5 bus and its cards, designed 2004-05, revised 2026.",
                  "Each card is redrawn from its board's netlist and proven pin for pin against it (MATCH), so these",
                  "sheets show the copper as it is. Theory of operation: the System-5 manual (docs/manual).",
                  "Most 2005 drawings carry no values for resistors and capacitors: those show as R and C."):

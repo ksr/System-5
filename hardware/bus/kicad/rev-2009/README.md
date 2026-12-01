@@ -1,6 +1,6 @@
 # bus-rev-2009 — KiCad conversion
 
-Generated 2026-10-26 by `tools/eagle_to_kicad_all.py` from the Fusion XML export of the Eagle design `bus` in `hardware/bus/eagle/rev-2009/fusion-export/`. **The Eagle files are the record of what was designed and built; this KiCad project is derived from them and is regenerated from scratch on every run of the tool** (hand edits here will be lost - once a card is edited in KiCad, remove it from the tool's list). This revision was never fabricated (or its build status is unknown, see `hardware/FABRICATED.md`).
+Generated 2026-10-26 by `tools/eagle_to_kicad_all.py` from the Fusion XML export of the Eagle design `bus` in `hardware/bus/eagle/rev-2009/fusion-export/`. **The Eagle files are the record of what was designed and built; this KiCad project is derived from them and is regenerated from scratch on every run of the tool** (hand edits here will be lost - once a card is edited in KiCad, remove it from the tool's list). **This revision was built:** it is the backplane in the machine (Ken, 2026-10-26; `hardware/FABRICATED.md`, "Built"). (The tool wrote "never fabricated" here, because it looks for a FABRICATED marker in the Eagle folder, which this design does not have; a rerun of the tool would write that again.)
 
 ## Files
 

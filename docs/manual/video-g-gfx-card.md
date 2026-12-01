@@ -5,7 +5,7 @@ It does not work alone. It stands in the slot next to the TEXT board and takes t
 The TEXT chapter, [video-g-text-card.md](video-g-text-card.md), has what the two boards share: the address map, the status register, the display formats and the ribbon's pin map.
 The circuit is the graphics layer of YACC1's Video V2.0, without its direct mode and with its plane register replaced by a Y register.
 
-- **VIDEO-G 1.0 GFX**: drawn 2026-11-01, made memory-mapped and routed 2026-11-17 (with its PWR LED that evening). `pcb-check --tests` passed at `38fc4d0` (2026-11-25: no failures, 0 warnings). **Not ordered, not built** (`hardware/FABRICATED.md`).
+- **VIDEO-G 1.0 GFX**: drawn 2026-11-01, made memory-mapped and routed 2026-11-17 (with its PWR LED that evening). `pcb-check --tests` passed at `38fc4d0` (2026-11-25: no failures, 0 warnings). Since then the design review's HCT parts and R8-R11, routed again (2026-11-28), and the FTDI marks (2026-11-29/30): `pcb-check --layers 4 --tests` at `87b8e1b`, the board as it is now: no failures, 0 warnings. **Not ordered, not built** (`hardware/FABRICATED.md`).
 - KiCad: `hardware/video-g/kicad/gfx-1.0/`, generated from `gen/netlist.py` and `gen/place.py` by `hardware/video-g/kicad/common/build.sh`; parts list `BOM.md`.
 - The design record: `hardware/video-g/DESIGN.md`, sections 3, 5 and 6.
 - The standard 141 × 96 mm card, 4 layers (In1 GND, In2 +5V), 19 ICs, the **30-pin** bus connector.
@@ -93,11 +93,11 @@ The bus -RESET resets the ATmega through IC15A/B (open collector); J3 takes an F
 
 ## Connectors and LED
 
-J2 `MOUSE` and LED1 `PWR` are on the front edge, the LED level with TEXT's. J3 `FTDI` has its pins named `GND`, `TX`, `RX`, `DTR`. J4 `FROM TEXT (J6)` is on the side edge, 78–138 mm from the bus edge (its pins 83.6–131.9 mm), level with TEXT's J6: a cable of about 10 cm round that edge, its IDC sockets on opposite faces of the ribbon, pin 1 to pin 1 ([video-g-text-card.md](video-g-text-card.md), "The ribbon").
+J2 `MOUSE` and LED1 `PWR` are on the front edge, the LED level with TEXT's. J3 `FTDI` has its pins named `BLK` (where the cable's black wire goes: pin 1, GND), `TX`, `RX`, `DTR`, as on TEXT's J5. J4 `FROM TEXT (J6)` is on the side edge, 78–138 mm from the bus edge (its pins 83.6–131.9 mm), level with TEXT's J6: a cable of about 10 cm round that edge, its IDC sockets on opposite faces of the ribbon, pin 1 to pin 1 ([video-g-text-card.md](video-g-text-card.md), "The ribbon").
 
 ## Software
 
-**GBASIC** (`software/gbasic`) is an integer BASIC for Elf/OS with graphics: PSET, LINE, BOX, CIRCLE, ELLIPSE, two pages, OR or XOR mixing. It sets the control register to 00 at start and clears both pages; its tests compare every pixel with Python models. `software/elfos-v5/vgdemo` is a short demonstration. The VIDEO-G HBIOS only writes 00 to the control register at start.
+**GBASIC** (`software/gbasic`) is an integer BASIC for Elf/OS with graphics (made and tested under ELF/OS 0.2.6; under Elf/OS v5 its memory map likely clashes with the kernel's heap, untested: its README): PSET, LINE, BOX, CIRCLE, ELLIPSE, two pages, OR or XOR mixing. It sets the control register to 00 at start and clears both pages; its tests compare every pixel with Python models. `software/elfos-v5/vgdemo` is a short demonstration. The VIDEO-G HBIOS only writes 00 to the control register at start.
 
 ## Testing
 

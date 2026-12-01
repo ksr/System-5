@@ -13,7 +13,7 @@ BUSDRV-B (`../rev-b/README.md`) is the reference: what is not said here stays as
 
 | | |
 |---|---|
-| Bus | All 36 positions of the bus Rev D's slots (`hardware/bus/kicad/rev-d`, `docs/manual/bus.md`): 34 signals, SC0 (position 36) read only (2026-10-30) |
+| Bus | All 36 positions of the bus Rev D's slots (`hardware/bus/kicad/rev-d`, `docs/manual/bus.md`): 34 signals, SC0 (position 35 since the slot order of 2026-11-18; 36 before) read only (2026-10-30) |
 | Expanders | A third MCP23017 for the six extension lines (2026-10-30) |
 | Open collector | -EF1..-EF3, -PAUSE and -DMAIN driven low or left floating, as BUSDRV-B does -RESET, -INT and -EF (2026-10-30) |
 | Clock | An EXT CLK output from a Nano timer, wired to the CPU card's EXT CLK pin (CPU Rev D: J2 pin 1, JP1 = EXT): run the 1802 at a set rate as well as step it, faster than through I²C (2026-10-30) |
@@ -26,7 +26,9 @@ BUSDRV-B (`../rev-b/README.md`) is the reference: what is not said here stays as
 After a reset CPU Rev D's boot map puts the EPROM at every address (it holds -VMA high, so the memory cards stay off)
 until the first access with A15 high, unless its LOADED flag (U8A) is set. **LOAD mode sets LOADED:** the moment
 -RESET and -PAUSE are both low, U5D's LOAD_L presets U8A and the boot map is off, so 0000-EFFF is RAM. LOADED stays
-set through bus resets; only the RESET/RUN switch or power-on clears it (and brings the HBIOS boot back). The bus
+set through a plain bus reset; the RESET/RUN switch, power-on, and since 2026-11-22 any **boot reset** clear it (and
+bring the HBIOS boot back): -RESET and -DMAIN low together with -PAUSE high, from the front panel's RESET, the IO
+panel's SW12 or this card's own `MODE:4#` (`hardware/cpu/kicad/rev-d/DESIGN.md`, "A boot reset on the bus"). The bus
 driver then:
 
 1. pulls -RESET low (the 1802 resets: R0 = 0000), then -PAUSE low too: LOAD mode;
@@ -89,7 +91,8 @@ header on debug card going to non bus 32017 pins?"); nothing here is ordered or 
   and SPARE10-11 (out) now, where proposal 1 had SPARE5-12 and SPARE13-14, since the DEBUG cable takes three.
 - **J4 DEBUG:** a keyed 2x3 box header (`Connector_IDC:IDC-Header_2x03_P2.54mm_Vertical`), CPU Rev D's J2 signals in the
   same order: 1 CLK OUT (to the CPU's EXT CLK), 2 GND, 3 CLOCK, 4 SC0, 5 SC1, 6 GND; a straight 6-way ribbon joins the
-  two. Its rows are named on the silkscreen as on the CPU card ("CLK OUT  GND", "CLOCK  SC0", "SC1  GND").
+  two. Its rows are named on the silkscreen as on the CPU card: since the silkscreen went to 270, a legend `2 GND 4 SC0 6 GND` /
+  `1 CLK OUT 3 CLOCK 5 SC1` (below; first "CLK OUT  GND", "CLOCK  SC0", "SC1  GND").
 - **Nano (U4**, not A1 as on BUSDRV-B: J1's pin label A1 would read as its reference): D2, D3, D5 the three INTAs; D4 XRST; D8 PROBE1 and A1 PROBE2, each through 1k (R8, R9) from J2; D9 CLK OUT
   through 100 ohm (R7) to J2 and J4; A0 BUS_SENSE (R4 / R5); A4 / A5 I2C (R1, R2 4.7k to bus +5V); R3 10k XRST's
   pull-up. Its own +5V pin is not connected: it runs from its USB, as on BUSDRV-B.
@@ -173,7 +176,7 @@ tried against the cards' netlists in the simulator.
   the DMA cycle either way. The first real card will show.
 - **Emulator:** `python3 -m s5emu --hw --cpu-rev D --buslink` answers as BUSDRV-C (the modes, LOAD mode with LOADED,
   the flag lines); it has no clock edges, so the clock and probe commands are stand-ins there.
-- **Tests:** `software/busdrv/test_busdrv_c.py` (32) and `software/s5emu/tests/test_buslink_c.py` (9), with the 26
+- **Tests:** `software/busdrv/test_busdrv_c.py` (35 since 2026-11-22; 32 before) and `software/s5emu/tests/test_buslink_c.py` (9), with the 26
   older ones unchanged and passing; since 2026-11-21 `software/busdrv/test_shorts.py` (26) for the short finder, below.
 
 ### Choices made beyond the proposals

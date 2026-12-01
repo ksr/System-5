@@ -18,7 +18,7 @@ The bus itself is in [bus.md](bus.md); each card has its own chapter; programmin
 | IO (1861 + keyboard) | Rev A | PS/2 keyboard through a PAK-VI decoder and a PIC16F84 into a CDP1852 port; a CDP1861 graphics chip (not used) | [io-card.md](io-card.md) |
 | IDE/CF | Rev A | Mike Riley's 8-bit IDE interface: a CompactFlash card in an IDE adapter holds ELF/OS | [ide-cf-card.md](ide-cf-card.md) |
 | Bus driver | Rev B (BUSDRV-B), working since 2026-10-30; plugged in for tests | test card: an Arduino Nano runs bus cycles in place of the CPU, to bring up the other cards, or steps the CPU's clock and traces it | [bus-driver-card.md](bus-driver-card.md) |
-| Breadboard prototype, front panel | Rev A design only / never designed | | [other-cards.md](other-cards.md) |
+| Breadboard prototype, front panel | Rev A design only (2005) / Rev A design only (2026-11-22) | | [other-cards.md](other-cards.md), [front-panel.md](front-panel.md) |
 
 Which revisions were ordered, built or only drawn is recorded in `hardware/FABRICATED.md`.
 
@@ -46,7 +46,7 @@ The tables above and below describe the machine as it runs today (2005 cards on 
 | VIDEO-G TEXT | SV1 ADDRESS BLOCK | one shunt on the A15 pair: 7000 | where HBIOS expects the screen |
 | VIDEO-G TEXT | JP1 MONITOR | 1-2 or open: NTSC 64 × 25 (open: RN3's 10k holds MONITOR low into IC8, a 74HCT244); 2-3 for the IBM 5151, 64 × 32 | |
 | VIDEO-G TEXT | JP2 VSYNC | + for a TV-rate monitor; - for the 5151 | the DE-9's pin 9 |
-| VIDEO-G TEXT | JP3 KBD FLAG | **-EF3** | with the CPU straight across, KEY-READY is then EF3, as on the 2005 machine, for a program that tests a flag. The HBIOS polls 7804 and needs no flag line. Ken, 2026-11-28: "EF3, as on the 2005" |
+| VIDEO-G TEXT | JP3 KBD FLAG | **-EF3** | with the CPU straight across, KEY-READY is then EF3, as on the 2005 machine, for a program that tests a flag: GBASIC reads keys only through EF3, so with any other setting it takes no key. The HBIOS polls 7804 and needs no flag line. Ken, 2026-11-28: "EF3, as on the 2005" |
 | 6845 Rev B-Clean-Keyboard | SV1 ADDRESS BLOCK | one shunt on A15 (pins 1-2): 7000 | as Rev B |
 | 6845 Rev B-Clean-Keyboard | JP1 KBD FLAG | **-EF3** | as VIDEO-G's JP3 |
 

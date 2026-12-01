@@ -3,7 +3,7 @@
 The front panel is a 2026 board for a System-5 in a case. It does not stand in the bus: it mounts as the front of the case and carries the machine's hand controls and displays. One 50-way ribbon joins it to the [IO panel card](io-panel.md)'s J3; nothing goes to the CPU card.
 It has six TIL311 hex displays (the bus address and the output port), eight bit LEDs, six status LEDs, eight data toggles, RUN/RESET and LOAD, INPUT, and a RESET button that boots the EPROM.
 
-- **Rev A**, `hardware/front-panel/kicad/rev-a/`, generated from `gen/netlist.py` (`gen/build.sh` makes the schematic, board, route and order files): 190.5 x 88.9 mm (7.50 x 3.50 in), two layers, 62 parts, an M3 hole in each corner. Drawn 2026-11-22, routed; **not ordered, not built**. `pcb-check --tests` at `803c3a8` (2026-11-26): no failures, 0 warnings.
+- **Rev A**, `hardware/front-panel/kicad/rev-a/`, generated from `gen/netlist.py` (`gen/build.sh` makes the schematic, board, route and order files): 190.5 x 88.9 mm (7.50 x 3.50 in), two layers, 62 parts, an M3 hole in each corner. Drawn 2026-11-22, routed; **not ordered, not built**. `pcb-check --tests` at `803c3a8` (2026-11-26): no failures, 0 warnings; again at `8c16d4d` (2026-11-28, every LED, switch and display named by its reference on the silkscreen), the board as it is now: no failures, 0 warnings.
 - The ribbon's fifty pins are defined once, in `tools/s5panel.py`, which both boards' generators read.
 - The design record: the board's `DESIGN.md`. The boot reset it makes is in [bus.md](bus.md).
 

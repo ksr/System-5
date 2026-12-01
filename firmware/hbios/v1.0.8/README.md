@@ -4,6 +4,12 @@ HBIOS v1.0.7 (v1.0.6, the machine's ROM since 2026-11-15, plus `@F1E0`) with a d
 real-time clock** behind the BIOS calls ELF/OS already makes (Ken, 2026-11-18: "rtc as planned"). Built and tried in
 the emulator only; **not burned**: the IO panel card is not built yet (`hardware/io-panel/kicad/rev-a/DESIGN.md`).
 
+**For the 2026 machine burn the VIDEO-G HBIOS, not this ROM** (`firmware/hbios/video-g`, built on v1.0.8 with this
+clock driver): v1.0.8 reads the keyboard on port 1, so with either new video card (VIDEO-G TEXT or the 6845 Rev
+B-Clean-Keyboard, keys at 7802 / 7804) it takes no key (`docs/manual/system.md`, "The 2026 machine"). v1.0.8 is for
+the machine of today with an IO panel added. Its clock driver works with the panel's serial port on the same ports
+(6 / 7): the clock's register numbers keep bit 7 at 0, which selects the clock, not the UART.
+
 ## The clock
 
 The IO panel's DS12885 answers on two ports, as the card's JP4 is set (6 and 7): `OUT 6` latches a register number
@@ -80,4 +86,5 @@ set before. The emulator still starts with v1.0.6, the machine's ROM, by default
 
 ## Burning
 
-As v1.0.7, when the IO panel is built (2732A-type, `firmware/hbios/v1.0.7/README.md`).
+As v1.0.7, if the IO panel is fitted to the machine of today (2732A-type, `firmware/hbios/v1.0.7/README.md`). For the
+2026 machine burn `firmware/hbios/video-g` instead (above).

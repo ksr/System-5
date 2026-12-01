@@ -2,7 +2,7 @@
 
 A new System-5 CPU card for the 36-pin bus: the CDP1802, its clock, reset and run control, and a 4K boot EPROM with the boot remap.
 Nothing else: no 1861 video, no ribbon to an IO card. Started 2026-10-30 (Ken) and drawn the same day; this file collected the decisions
-and the proposals as they were made. **Status (2026-11-21): a sixth LED, RAM, for the LOADED flag (the last section); passes `pcb-check` so; not ordered** (Board, below). The Rev A card (`../rev-a/`, `docs/manual/cpu-card.md`) is the reference.
+and the proposals as they were made. **Status (2026-12-01): drawn and routed, not ordered.** Since 2026-11-21 a sixth LED, RAM, for the LOADED flag; since 2026-11-22 the boot reset on the bus (U11 74HC03, U12 a second DS1813-10, R9, R10; D1 gone; 51 parts); since 2026-11-27 its two dead-end ground pour pieces taken off (`e17035b`). **`pcb-check --tests` at `e17035b`: no failures, 0 warnings**, the board as it is (Board, and the sections at the end). The Rev A card (`../rev-a/`, `docs/manual/cpu-card.md`) is the reference.
 
 ## Decided (Ken, 2026-10-30)
 
@@ -86,7 +86,7 @@ writing it (for Ken to review):
   boot, bus reset, LOAD → RESET → RUN, PAUSE and SW1.
 - **Consequence for the IO panel card:** its hand controls become the COSMAC ELF's **RUN** and **LOAD** toggles (RUN off pulls
   -RESET, LOAD on pulls -PAUSE; LOAD mode = RUN off + LOAD on), not PAUSE and LOAD; PAUSE is RUN on + LOAD on.
-- **Bus lines driven:** -VMA push-pull from U5B (only the CPU card drives it), SC0 through U9D/U9E, -RESET open drain (U10, D1).
+- **Bus lines driven:** -VMA push-pull from U5B (only the CPU card drives it), SC0 through U9D/U9E, -RESET open drain (U10, D1; **[2026-11-22]** U10 and U11A, D1 gone).
   Unbuffered as on Rev A: D0-D7, A0-A7, TPA, TPB, -MRD, -MRW, Q, N0-N2.
 - **Pull-ups on the card** (RN1, 10k): -RESET, -INT, -PAUSE, -DMAIN, -EF, -EF1-3, so the card also worked on the 2009
   backplane, which has none (since the slot order of 2026-11-18 it no longer fits that backplane: there its +5V pin
@@ -114,7 +114,7 @@ writing it (for Ken to review):
   MATCH. **`pcb-check` (2026-11-17, `--tests`): no failures, 0 warnings** (before an order on every system since
   2026-11-06; `hardware/BUILD-RULES.md`, section 2). Its footprint check took the 1802 from a table entry that
   pcb-check had not yet committed that evening; the older check, `tools/preorder_check.py`, passes too.
-- Front edge (right): SW1 RESET/RUN (RESET with the lever up; a Marquardt 9070-1W since 2026-11-18, below), LEDs labelled PWR, Q, PAUSE, RESET, ROM, and **J2 DEBUG, a keyed 2×3 header**
+- Front edge (right): SW1 RESET/RUN (RESET with the lever up; a Marquardt 9070-1W since 2026-11-18, below), LEDs labelled PWR, Q, PAUSE, RESET, ROM (and RAM, LED6, since 2026-11-21: the last section), and **J2 DEBUG, a keyed 2×3 header**
   (Ken, 2026-11-18) for a 6-way ribbon to the bus driver BUSDRV-C's matching header (wire n = pin n), its rows
   named "EXT CLK  GND", "CLOCK  SC0", "SC1  GND"; JP1 CLK (INT/EXT) and the EF blocks JP2-JP5 ("JP2 EF1" ... "JP5 EF4", the bus lines named by the rows) along
   the bottom edge outside the support strip, below SW1; every chip's reference
@@ -145,7 +145,7 @@ writing it (for Ken to review):
   clear of every pad, part, other text, the edge and the two card-support strips, under its part with the card standing
   first. J1's pins named in two staggered columns; the switch's RESET and RUN at its ends; JP1's INT and EXT at its
   ends; the EF blocks' rows (-EF1 ... -EF) staggered under JP2; the DEBUG header's pins in a legend under it ("J2 DEBUG
-  / 2 GND 4 SC0 6 GND / 1 EXT CLK 3 CLOCK 5 SC1"); D1's own field at 270 with "BAT85" after it, and its "K". The name
+  / 2 GND 4 SC0 6 GND / 1 EXT CLK 3 CLOCK 5 SC1"); D1's own field at 270 with "BAT85" after it, and its "K" (**[2026-11-22]** D1 is gone, and its texts with it). The name
   line alone at 0 along the bottom edge as drawn, just above the strip ("System-5 CPU  Rev D  2026", cottageworker.com
   beside it; Ken that evening: one naming for every card, no code like S5CPU-D). 91 texts at 270 and 2 at 0 (was 95 at 0, 1 at 90); copper unchanged, every track, via,
   pad and zone compared; `tools/preorder_check.py --layers 2` PASS, DRC 0 errors and 0 warnings.

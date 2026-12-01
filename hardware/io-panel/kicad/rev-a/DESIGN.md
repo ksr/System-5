@@ -1,6 +1,8 @@
 # IO panel card Rev A: design notes
 
-**Status (2026-11-18):** the card as Ken set it on 2026-11-17/18 — IN and OUT ports and INPUT's EF line on jumpers, a
+**Status (2026-12-01): a four-layer board since 2026-11-28 ("Four layers", the last section), routed afresh with every
+part where it stood; `pcb-check --layers 4 --tests` at `03367bf`: no failures, the J2 warning Ken accepted on
+2026-11-23; not ordered.** The lead of 2026-11-18, kept as the record: **Status (2026-11-18):** the card as Ken set it on 2026-11-17/18 — IN and OUT ports and INPUT's EF line on jumpers, a
 DS12885 real-time clock, the TIL311s turned, the LEDs labelled by function, and (later on 2026-11-18) the bus
 address on four more TIL311s — is drawn, routed and checked; not ordered. The sections "Changes of 2026-11-17/18" and
 "The bus address on four TIL311s" below are the current state; the sections before them are the 2026-10-30 design.
@@ -196,7 +198,8 @@ button), and that a debug board's DMA with the button held never makes this card
 
 - **Chips:** U1 74HCT138 (port 4), U2 74HCT374 (OUT latch), U3 74HCT244 (switches), U4 74HCT14, U5 74HCT10 (OUTCLK),
   U6 74HCT00, U9 74HC05 (open collector: -EF1, -DMAIN, the Q LED; a 74HC03 since 2026-11-22), U10 74HCT74 (REQ, ACK), U11 74HCT74 (DRIVE), U7/U8
-  TIL311. Spares: U5B/C, U6D, U9 ×3, U11B.
+  TIL311. Spares: U5B/C, U6D, U9 ×3, U11B. **[Since 2026-11-20..25 none is spare:** U5B sinks the Q LED, U5C is RTC_RD_L,
+  U6D OSTB_L, U9's four gates EFOUT, -DMAIN, REQCLR_L and DRVL_L, U11B the UART's -RD.**]**
 - **OUT 4** latches on TPB's fall (OUTCLK = NAND(port 4, -MRD low, TPB) clocks the '374 as TPB ends).
 - **INP 4 and LOAD data:** the '244 drives while -MRD is high and (port 4 or DRIVE). DRIVE (found in the walk-through):
   without it the switches left the bus as -MWR rose, up to 140 ns before memory D's delayed WE (CD4050B) latches them;
@@ -210,7 +213,8 @@ button), and that a debug board's DMA with the button held never makes this card
   better) is to choose with the board.
 - **TIL311:** pinout and footprint (HTIL311A, 0.3 in rows) taken from Ken's built YACC1 IO card (2026-10-30): 3/2/13/12 =
   data A-D, 5 latch strobe and 8 blanking to GND, 1 LED supply straight to +5V, 14 Vcc, 4/10 decimal points unused.
-- **No pull-ups on the bus lines** here: the CPU Rev D and the bus Rev D have them.
+- **No pull-ups on the bus lines** here: the CPU Rev D and the bus Rev D have them. **[Since 2026-11-22:** RN1 pin 9 pulls
+  SC0 up, for -DMAIN = NAND(REQ, SC0).**]**
 
 ## Changes of 2026-11-17/18 (Ken): jumpers, the real-time clock, the layout
 
@@ -218,7 +222,7 @@ button), and that a debug board's DMA with the button held never makes this card
   output port; set to 4. JP3 INPUT EF (2x4): INPUT's open-collector flag on -EF1, -EF2, -EF3 or -EF; set to -EF1. RN1
   (10k x8, a SIP) holds every jumper's common high with no jumper: no port, no flag.
 - **Real-time clock** (Ken: "add a realtime clock to io card with a selectable io"; then "rtc as planned"): U13
-  **DS12885+**, Intel bus timing (MOT low), CS tied low, RESET tied high; Y1 32.768 kHz (6 pF); BT1 a **CR2032 in a flat
+  **DS12885+**, Intel bus timing (MOT low), CS tied low (**[since 2026-11-20:** SEL_UART**]**), RESET tied high; Y1 32.768 kHz (6 pF); BT1 a **CR2032 in a flat
   holder, Keystone 103** (an upright holder stands about 22 mm, more than the 21.3 mm between cards at the 1 in slot pitch),
   straight on VBAT (the DS12885 switches over itself). **JP4 RTC** (2x7) picks the port pair: one jumper on A2, A4 or A6
   (the address register's port), one on D3, D5 or D7 (the data port); set to 6 and 7. Its last row, INT, puts the clock's
@@ -440,7 +444,7 @@ between the logic and the panel. Drawn on the branch `io-panel-serial`; merged i
 | C18-C21 | 0.1 uF | U20, U21, U22, X1 |
 
 What changed in the card that was there: the DS12885's CS (U13 pin 13), tied low until now, is SEL_UART; U11's second
-flip-flop and one of U9's four spare gates, both unused until now, make the UART's read strobe and invert its INTR;
+flip-flop and one of U9's four spare gates (**[since 2026-11-25** U23C**]**), both unused until now, make the UART's read strobe and invert its INTR;
 RN1's pin 8 pulls that interrupt line up. Nothing else.
 
 ### One port pair for two chips
@@ -552,7 +556,8 @@ the read strobe, the interrupt and reset, and a program on CPU Rev D that echoes
 
 - No BIOS support: HBIOS's serial entries are stubs. A driver (and perhaps a console on the serial line) is the next
   step if the port stays.
-- No TTL-level header beside the DE-9 (the YACC1 I/O card V1.2 has one for a USB cable). Easy to add.
+- No TTL-level header beside the DE-9 (the YACC1 I/O card V1.2 had one for a USB cable until 2026-11-23, when Ken had it
+  taken off: it has none now either). Easy to add.
 - No modem lines on the DE-9; the UART's inputs are tied off, so software that waits for CTS will wait for ever.
 - The emulator does not pass the card's -INT on to the 1802 (nor the clock's): the interrupt is tested at the card.
 - Not through `s5emu.timing`, which does not know the panel: the strobes were set against the data sheet by hand
@@ -873,7 +878,7 @@ faults planted in copies of the zip noticed; the card's tests (IOPanel, the fron
 
 ## Board (2026-10-30): `gen/make_board.py`
 
-- **5.50 × 4.00 in** (5.75 since 2026-11-18: above), J1 = `s5io:C36` (as CPU Rev D), its pins named on the silkscreen; the card-support strips kept free.
+- **5.50 × 4.00 in** (5.75 since 2026-11-18, and **8.00 × 4.00 in, 203.2 × 101.6 mm, since 2026-11-22**: above), J1 = `s5io:C36` (as CPU Rev D), its pins named on the silkscreen; the card-support strips kept free.
 - **Front panel as on Ken's YACC1 IO card** (Ken, 2026-10-30): eight vertical M9040P toggles in a column (BIT 7 at the top,
   each labelled 0 / 1 at its ends), then RUN/RESET (RUN / RESET) and LOAD (OFF / LOAD); INPUT push-button beside LOAD;
   the eight bit LEDs (7 … 0), Q and PWR in a column at the front edge with their resistors; the two TIL311s side by side in

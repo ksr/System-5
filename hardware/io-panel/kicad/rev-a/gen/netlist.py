@@ -71,7 +71,7 @@ Blocks:
             the CPU card's DS1813 holds -RESET for 150 ms after the last release. (RUN/RESET, the toggle, is another
             thing: it holds -RESET alone, a plain reset, which starts again whatever ran before.)
   rtc       U13 DS12885+ (Ken, 2026-11-18): clock, calendar, 114 bytes of battery-backed RAM; Intel timing (MOT low), CS
-            tied low, RESET tied high (the datasheet's typical connection); Y1 32.768 kHz (6 pF), BT1 a CR2032 in a flat
+            on SEL_UART (the select latch U22's bit 7: low picks the clock; tied low until 2026-11-20), RESET tied high (the datasheet's typical connection); Y1 32.768 kHz (6 pF), BT1 a CR2032 in a flat
             holder (Keystone 103: an upright one stands taller than the room between cards), straight on VBAT. Its two
             ports are a jumper-picked pair, JP4: the address register on 2, 4 or 6, the data on 3, 5 or 7 (set to 6 and
             7). OSTB_L = NAND(MRD_H, TPB) (U6D) is low in TPB of every memory read, so of every OUT. An OUT to the address

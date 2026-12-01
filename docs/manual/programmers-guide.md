@@ -50,9 +50,10 @@ The memory card in the machine, Rev E (MEM3-E, since 2026-10-31), decodes by jum
 
 ### The 2026 boards (designed, not built)
 
-The maps above are the machine as built. The boards designed in 2026 change two parts of them; each has its own chapter.
+The maps above are the machine as built. The boards designed in 2026 change two parts of them; each has its own chapter. The 2026 machine's EPROM holds the **VIDEO-G HBIOS** (`firmware/hbios/video-g`), which reads the keyboard at 7802 / 7804 on either new video card; the v1.0.x ROMs read it on port 1 ([system.md](system.md), "The 2026 machine").
 
 - **VIDEO-G TEXT and GFX** ([video-g-text-card.md](video-g-text-card.md), [video-g-gfx-card.md](video-g-gfx-card.md)) answer in one 4K block, like the 6845 card, and use no I/O port. In block 7: 7000–77FF the text RAM; 7800 / 7801 the 6845 (write-only, reads FF); 7802 the key (reading it clears KEY-READY); 7804 status (bit 0 KEY-READY, 1 MOUSE-READY, 2 VSYNC, 3 DE, 4 MONITOR, 5 GFX-PRESENT, bits 7–6 = 10), and on GFX its control register when written; 7806 on GFX the mouse byte (read) and the Y register (write); 7C00–7C3F, repeated to 7FFF, the GFX graphics window. The keyboard is read from memory there, not from `INP 1`.
+- **The 6845 video Rev B-Clean-Keyboard** ([video-6845-kbd-card.md](video-6845-kbd-card.md)), the other video card for the 2026 machine (never fitted with VIDEO-G): the text RAM at 7000–77FF as on Rev B; the 6845 at 7800 / 7801 only, write-only; 7802 the key (reading it clears KEY-READY); 7804 status (bit 0 KEY-READY, 2 VSYNC, 3 DE, bit 7 = 1, the rest 0); 7800–7807 repeat to 7BFF and nothing answers at 7806 or 7C00–7FFF. The VIDEO-G HBIOS runs on it as it is.
 - **The IO panel** ([io-panel.md](io-panel.md)) replaces the 2005 IO card: `OUT 4` the LEDs and the two OUT digits, `INP 4` the toggles (JP1 and JP2 may move these to any port 1–7); port 6 selects a clock register (`00`–`7F`) or a UART register (`80`–`87`), port 7 writes or reads it (JP4: ports 2/3, 4/5 or 6/7; 6/7 as set, which leaves the IDE card its ports 2 and 3). INPUT is on EF1 as set (JP3). The [front panel](front-panel.md) is the same card's controls on a ribbon and adds no port.
 
 ## Programming the devices

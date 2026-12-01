@@ -10,6 +10,7 @@ With the CPU card pulled it is the bus master: it runs memory and I/O cycles in 
 - **Rev B** (BUSDRV-B), `hardware/bus-driver/kicad/rev-b/`, generated from `gen/netlist.py`: ordered 2026-10-20, built and working since 2026-10-30. It has brought up the memory, IDE/CF and 6845 cards and traced the CPU card (the reports are `hardware/*/*/*/bringup/README.md`). Rev A (2026-10-09) is scrap: routed on four layers, made from a two-layer zip.
 - Firmware: `embedded/bus-driver/s5-bus-driver/` (Arduino sketch; the command list is in its header). On the card: banner `blocks-1 io-2 clk-1 2026-10-31`.
 - Host tool and card bring-up: `software/busdrv/` (`s5busdrv.py`, `bringup.py`, `cputrace.py`, `BRINGUP.md`).
+- **Rev C** (BUSDRV-C), `hardware/bus-driver/kicad/rev-c/` (`DESIGN.md`): drawn 2026-11-18, **not ordered, not built**. The card for the 36-pin bus: a third MCP23017 reaches all 36 positions (-EF1..-EF3, -PAUSE, -DMAIN, SC0), so it can pause, step and load memory with the CPU card in place; CLK OUT and two probes on the Nano; a DEBUG header cabled to CPU Rev D's. The same sketch runs both cards and names the one it finds in its banner (`BUSDRV-B` or `BUSDRV-C`). This chapter describes Rev B, the card in use.
 
 ## Parts
 

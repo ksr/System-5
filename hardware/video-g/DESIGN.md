@@ -6,13 +6,17 @@ mouse, on **two boards** joined by a short ribbon. It replaces the 6845 card (Re
 **TEXT's 6845 is write-only since 2026-11-24** (Ken; sections 4 and 9) and TEXT was routed again;
 both pass `pcb-check`, Ken's check before an order on every system since 2026-11-06 (TEXT no failures, 0 warnings;
 GFX the same since it got its own power LED that evening; [`kicad/README.md`](kicad/README.md#before-ordering),
-"Before ordering"). KiCad masters in `kicad/text-1.0` and `kicad/gfx-1.0`, generated from each board's `gen/netlist.py`
+"Before ordering"). **Since then (2026-11-28 to 11-30):** the design review's changes (HCT parts on TEXT, R8-R11 on GFX
+and GFX routed again; sections 4 and 5), KBD FLAG set to -EF3 (section 3), and silkscreen changes on both boards
+(`J2 COMPOSITE`, `J3 TTL 5151`, the FTDI headers marked BLK / TX / RX / DTR). The boards as they are passed
+`pcb-check --layers 4 --tests` with no failures and 0 warnings: TEXT at `aea1d29` and GFX at `87b8e1b` (2026-11-29 / 30;
+the folders are the same on `main` at `dd383b4`). KiCad masters in `kicad/text-1.0` and `kicad/gfx-1.0`, generated from each board's `gen/netlist.py`
 and `gen/place.py` by `kicad/common/build.sh` ([README.md in `kicad/`](kicad/README.md)).
 
 **Decided 2026-11-17 (Ken): everything memory-mapped, no I/O ports.** The 6845, the keyboard, the status and control
 registers, the mouse and the Y register moved from ports 1 and 4-7 into the card's own block, beside the text RAM
-(section 3); KEY-READY is also on the bus -EF (EF3 on CPU Rev A), and the VIDEO-G HBIOS polls it in the status
-register, so either CPU card will do. VIDEO-G uses no port at all: port 4 is free for the IO panel card, and the
+(section 3); KEY-READY also pulls a bus flag line, the one JP3 KBD FLAG picks (set to -EF3 since 2026-11-28, which
+CPU Rev D takes to EF3; section 3), and the VIDEO-G HBIOS polls it in the status register, so either CPU card will do. VIDEO-G uses no port at all: port 4 is free for the IO panel card, and the
 ELF/OS boot loader's `OUT 4` is harmless. HBIOS backwards compatibility is not a concern (Ken). The boards, the
 VIDEO-G HBIOS, s5emu's model and GBASIC were all reworked the same day; the port version is in the git history.
 
@@ -42,11 +46,15 @@ shrouds' keys, so a wrong one cannot be plugged in). Board-layout rules
 of 2026-10-24 apply (jacks, LEDs and jumpers labelled; references outside parts; IC types beside them), and
 `cottageworker.com` beside the board name.
 
-### The bus: the existing 30 pins only (Ken, 2026-11-01)
+### The bus: the existing 30 pins only (Ken, 2026-11-01; TEXT 36 pins since 2026-11-18)
 
-Both boards work on **today's 30-pin bus**: the standard 30-pin connector, in the 2009 backplane (or bus Rev D) next to
-the CPU, memory and IDE cards. They use nothing from slot pins 31-36 (-EF1-3, -PAUSE, -DMAIN, SC0) and need no other card
-changed except the CPU EPROM's video driver (section 8).
+*As first drawn (2026-11-01):* both boards worked on **today's 30-pin bus**: the standard 30-pin connector, in the 2009
+backplane (or bus Rev D) next to the CPU, memory and IDE cards, using nothing from slot pins 31-36 (-EF1-3, -PAUSE,
+-DMAIN, SC0) and needing no other card changed except the CPU EPROM's video driver (section 8).
+
+**Since 2026-11-18 only GFX is a 30-pin card.** TEXT has the 36-pin connector, so that its JP3 KBD FLAG can pick -EF1,
+-EF2 or -EF3 (positions 31-33) as well as -EF (section 3, section 9): it needs the bus Rev D, and does not fit the 2009
+backplane (a 36-pin card's +5V would meet D2 there). The table below is of the 30 pins both boards share.
 
 | Pin | Signal | TEXT | GFX |
 |---|---|---|---|
@@ -58,7 +66,7 @@ changed except the CPU EPROM's video driver (section 8).
 | 14 | -MRW | text RAM, write strobes, 6845 E | window writes |
 | 15-22 | A0-A7 | high byte (latched), A0-A10 | A0-A5 |
 | 24, 28, 29 | N2, N1, N0 | not used: no I/O ports (2026-11-17) | - |
-| 25 | -EF | KEY-READY, open collector, when JP3 KBD FLAG picks it (as set; or -EF1, -EF2, -EF3 on the 36-pin connector, 2026-11-18) | - |
+| 25 | -EF | KEY-READY, open collector, when JP3 KBD FLAG picks it (one of four; set to -EF3 on the 36-pin connector since 2026-11-28) | - |
 | 26 | -VMA | block decode | - |
 | 27 | -RESET | the 6845, KEY-READY, ATmega | control register, flags, ATmega |
 | 10, 23 | Q, -INT | not used | not used |
@@ -125,9 +133,11 @@ writes while -MRW is low, as for any memory.
 | 7C00-7C3F | **graphics window: pixel line Y** (64 bytes, bit 7 = leftmost dot), repeated through 7FFF | the same | GFX |
 
 7803, 7805 and 7807 repeat 7802, 7804 and 7806 (A0 is decoded only for the 6845); 7802 takes no write. KEY-READY also
-pulls a bus flag line low: the one JP3 KBD FLAG picks, -EF1, -EF2, -EF3 or -EF (2026-11-18; set to **-EF**, which was
-the only choice until then). On -EF, CPU Rev A's JP1 row 3 makes it EF3, so a program can wait with `BN3` and then
-read 7802; CPU Rev D takes -EF on EF4, so the VIDEO-G HBIOS polls status bit 0 instead. The 6845 sits where the 6845 card
+pulls a bus flag line low: the one JP3 KBD FLAG picks, -EF1, -EF2, -EF3 or -EF (2026-11-18). **It is set to -EF3**
+(Ken, 2026-11-28: "EF3, as on the 2005"): CPU Rev D, its EF blocks straight across, takes -EF3 to EF3, so a program can
+wait with `BN3` and then read 7802 (GBASIC does; it reads keys only that way). *Until 2026-11-28 it was set to -EF,
+which CPU Rev A's JP1 row 3 makes EF3 but CPU Rev D takes to EF4.* The VIDEO-G HBIOS polls status bit 0, so it works
+with any setting. The 6845 sits where the 6845 card
 has it. Ports 1 and 4-7 are free: port 4 is the IO panel's, and the ELF/OS boot loader's `OUT 4` (it shows the sector
 numbers, the ELF hex-display habit) goes there, as on an ELF.
 
@@ -328,7 +338,7 @@ With GFX absent, TEXT's RN2/RN3 hold TEXT-ON high and GDOT, XOR, MOUSE-READY, GF
   6845 at 7800/7801, the 64 x 25 NTSC table, the bottom row at row 24, the control register (7804) = 00 at start, a
   24-row scroll (a line feed 47 ms instead of 168 ms at 1.76 MHz), and no echo for the special keys ($80 and up) - and
   (2026-11-17) the key read at 7802 with KEY-READY polled at 7804 (any CPU card), and v1.0.6's disk fix.
-  Still to do: the IBM 5151 table (64 x 32, IN 4 bit 4). Built with `tools/asm1802.py` (a Python 1802 assembler that
+  Still to do: the IBM 5151 table (64 x 32; MONITOR is status bit 4, read at 7804, since 2026-11-17). Built with `tools/asm1802.py` (a Python 1802 assembler that
   rebuilds the original HBIOS byte for byte).
 - **s5emu:** `python3 -m s5emu --video g` models VIDEO-G behaviourally (text, the registers at 7800-7807, the 7C00
   window and the Y register, two pages, VSYNC/DE, `--monitor mda`, `--no-gfx`; no port answers; shell commands `png`,
