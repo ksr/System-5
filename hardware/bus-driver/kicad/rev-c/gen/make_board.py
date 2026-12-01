@@ -45,8 +45,9 @@ PLACE = {"J1": (X0 + 5.705, CY, 90),
          "R1": (72.0, 30.0, 0), "R2": (72.0, 36.0, 0), "R3": (72.0, 42.0, 0), "R4": (72.0, 48.0, 0), "R5": (72.0, 54.0, 0),
          # CLK OUT's series resistor and the probes' 1k, under the Nano by D8 / D9 / A1
          "R7": (118.0, 60.0, 0), "R8": (118.0, 66.0, 0), "R9": (118.0, 72.0, 0),
-         # the front edge, top to bottom: the PWR LED, the DEBUG header, J2, J3
-         "R6": (112.0, 14.0, 0), "LED1": (126.0, 14.0, 0),
+         # the front edge, top to bottom: the DEBUG header, J2, J3; the PWR LED in the front corner below J3, as on the
+         # other boards (Ken, 2026-12-01: "Move to the corner"; until then at the top edge beside J4), R6 beside it
+         "R6": (129.5, 108.6, 0), "LED1": (146.0, 108.6, 180),
          "J4": (142.0, 18.0, 0), "J2": (146.0, 59.0, 0), "J3": (146.0, 86.0, 0)}
 
 for ref, (lib_id, value, fpid, pinmap) in N.PARTS.items():

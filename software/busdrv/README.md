@@ -44,8 +44,9 @@ python3 s5busdrv.py --auto-master peek 0x8000 16
 - **`simcard.py`** is a quick behavioural card for the host tool's own tests. `fwsim.py` + `backplane.py` are the faithful one: the firmware's port writes, step by step, driving the cards' netlist models (used by `bringup.py --sim`).
 
 Tests run against the simulators (all passing on 2026-11-21; the counts as the files stand: 9 for the host tool, 20 for
-the bring-up plans, 35 for BUSDRV-C, 26 for the short finder, `python3 test_shorts.py`, and 21 for the bus Rev D,
-`test_busboard.py`):
+the bring-up plans, 35 for BUSDRV-C, 26 for the short finder, `python3 test_shorts.py`, 21 for the bus Rev D,
+`test_busboard.py`, and 2 for BUSDRV-C's pin map, `test_pinmap_c.py`, which checks the firmware's map against the board's
+`gen/netlist.py`):
 
 ```bash
 python3 test_s5busdrv.py

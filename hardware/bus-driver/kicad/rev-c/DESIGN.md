@@ -96,11 +96,13 @@ header on debug card going to non bus 32017 pins?"); nothing here is ordered or 
 - **Nano (U4**, not A1 as on BUSDRV-B: J1's pin label A1 would read as its reference): D2, D3, D5 the three INTAs; D4 XRST; D8 PROBE1 and A1 PROBE2, each through 1k (R8, R9) from J2; D9 CLK OUT
   through 100 ohm (R7) to J2 and J4; A0 BUS_SENSE (R4 / R5); A4 / A5 I2C (R1, R2 4.7k to bus +5V); R3 10k XRST's
   pull-up. Its own +5V pin is not connected: it runs from its USB, as on BUSDRV-B.
-- **J2** (1x9): CLK OUT, PROBE1, PROBE2, SPARE1-4, +5V, GND. **J3** (1x8): SPARE5-11, GND. Every pin named.
+- **J2** (1x9): CLK OUT, PROBE1, PROBE2, SPARE1-4, +5V, GND. **J3** (1x8): SPARE5-11, GND. Every pin named (**[2026-12-01]**
+  one name under each pin: "On the next order", below).
 - **Layout:** 5.50 x 4.00 in, J1 (`s5bd:C36`, the IO panel's) down the left edge with its pins named; U1-U3 on end in
   a column beside it, each with its 0.1 uF; the Nano at the front edge with its USB facing out; J4 at the top front
   corner, J2 and J3 down the front edge; the PWR LED at the front, labelled by its function (`pcb-check.ini` exempts
-  LED1 from the reference rule, as on CPU Rev D and the IO panel); the card-support strips kept free.
+  LED1 from the reference rule, as on CPU Rev D and the IO panel); the card-support strips kept free. (**[2026-12-01]**
+  the LED and R6 in the front corner: below.)
 - 2 layers, GND pours both sides, +5V 0.5 mm (the Power class), Freerouting on the fixed-order input (`gen/route.py`).
 - **Silkscreen at 270 (Ken, 2026-11-18: "yes convert bus driver silk to 270"):** every text reads upright with the card
   standing in the bus, connector down. The labels moved from `make_board.py` into `gen/silk.py` (which `make_board.py`
@@ -138,8 +140,49 @@ header on debug card going to non bus 32017 pins?"); nothing here is ordered or 
   table); LABELS: every reference and value clear of the parts. The same at elf `b4692e9` with pcb-check `bd032dd`,
   whose new BODIES line passes (every part drawn with its body), and at `b2252b7` with pcb-check `0b45f65`.
 - **Still to do:** Ken's review of the board (with the three points under "For the board's review" below); then
-  `pcb-check` before any order. The firmware and `software/busdrv` are written (next section); what is left of them is
+  `pcb-check` before any order. (**[2026-12-01]** on the next order: the next section.) The firmware and `software/busdrv` are written (next section); what is left of them is
   to run them on real cards.
+
+## On the next order (2026-12-01): the PWR LED in the corner, the pin names under their pins
+
+Ken, 2026-12-01: **"Add BUSDRV-C"** (row 16 of `pcb-check/orders/next-order.md`). The review for the order (the board
+as it was at elf `54ad811`, against Ken's layout rules, the bus Rev D's 36 positions, CPU Rev D's DEBUG header and the
+sketch) found nothing to change but one question, the power LED's place; his answers changed the board as follows, on
+the branch `fix/busdrv-c-led-corner`.
+
+- **The PWR LED in the front corner** (Ken: "Move to the corner", as on the other boards): LED1 in the bottom-front
+  corner as drawn, below J3's end (146.0, 108.6, rotation 180: centre 5.0 mm from the front edge, 3.0 mm from the
+  bottom), R6 470 beside it along the bottom edge (129.5, 108.6), `PWR` level with the LED between them
+  (`gen/make_board.py` PLACE, `gen/silk.py`). Until then both stood at the top edge as drawn, beside J4.
+- **J2's and J3's pin names one under each pin** (Ken, as typed: "lets have the text fir j2 and j3 rb
+  veritcally such that each label is 'under' each pin"): each name in line with its pad and ending 2 mm short of it, at KiCad angle 0, 1.0 mm,
+  so that with the card standing the headers are a row along the top and each name stands upright under its pin,
+  read upwards. Until then three staggered columns at 270. The titles `J2 CLK/PROBE/SPARE` and `J3 SPARE` stay at 270.
+- **J4 DEBUG's legend as the header stands** (Ken, as typed: "close for debug how about the numbers line up
+  on top of each other. 2 over 1, 4 over 3, etc"; then "Option A, route it"): each pin's number and name in line with its own pin, at angle 0 and 1.0 mm, the even pins' row
+  (`2 GND`, `4 SC0`, `6 GND`) over the odd pins' (`1 CLK OUT`, `3 CLOCK`, `5 SC1`), each row's numbers level; the
+  title `J4 DEBUG (CPU J2)` at 270 below them (`gen/silk.py`, `debug_legend`). Until then a three-line legend at 270.
+  These 23 texts at 0 are Ken's exception to the rule that every text reads across with the card standing.
+- **The route** (Ken: "Option A, route it"): the move took up LED_PWR, LED1's GND stub and the +5V run that passed
+  through R6's pad from R1 to J2's +5V pin (J2.8). Three links joined again with every other track kept: R6-LED1 on
+  F.Cu (6.4 mm), J2.8 to R6 (+5V, 0.5 mm, B.Cu) and that run to the +5V by U3 (B.Cu, one via, F.Cu; 78 mm in all), by
+  the 6845 keyboard card's piece-to-piece maze router run with +5V at the Power class's 0.5 mm. The 510 tracks and vias
+  of the board before the route are unchanged, item for item; 11 were added. A full `gen/build.sh` would route the
+  board afresh with Freerouting from the new places. DRC 0 errors, 0 warnings, 0 unconnected, parity 0;
+  `tools/preorder_check.py --layers 2` PASS (64 of 64).
+- **Tests on its `pcb-check` line** (the check had warned TESTS: none): `software/busdrv` `test_pinmap_c` (new: the
+  firmware's pin map, masks, I2C addresses and Nano pins against this board's `gen/netlist.py`; it finds a planted
+  mismatch), `test_busdrv_c` and `test_shorts`, and s5emu's `tests.test_buslink_c`: 72 tests, all pass.
+- **`pcb-check --layers 2 --tests` at `a76b49f`** (pcb-check `bf2a0a4`, its checking code that of `2f642bc`): no
+  failure of the board; **FAIL DAMAGE**, pcb-check's own test of itself (a planted fault at the Nano's GND pin U4.4 on
+  B.Cu, which the GND pour still covers, goes unnoticed: for the pcb-check session); **WARN DESIGN**, the Nano's AREF
+  and RESET open (by design, as since 2026-11-18); **WARN LABELS**, the 23 texts at 0 above; **WARN LABELS**, J2 and
+  J4 without a value within 6 mm (their titles stand past the rows of names). The last two follow from Ken's labels.
+  The MCP23017 warning of 2026-11-19 is gone. **Ken's answers, the same day:** J2 and J4's values, "Exempt J2 and
+  J4" (`exempt_labels` in `pcb-check.ini`: every pin is named, and the title stands just past them; no silk change);
+  the 23 texts at 0, "QA adds an exemption" (a per-text silk-angle setting in pcb-check, to be named in
+  `pcb-check.ini` when it exists); DAMAGE, "Yes, fix pcb-check" (the pcb-check session). The final `pcb-check` run
+  waits for both.
 
 ## Firmware and tools (2026-11-20)
 
