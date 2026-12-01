@@ -59,10 +59,9 @@ def add(b):
     s.label("LED6", LED6_LABEL, sizes=(min(heights),), spots=s.beside("LED6", order=("left",), dys=(0.0,)))
     s.ends("SW1", {"1": "RESET", "3": "RUN"}, h=1.2)     # lever up (towards pin 1) joins the common to pin 3, SW_RST
     s.label("SW1", "SW1")
-    l, t_, r, bt = s.bbox("J2")                           # the keyed 2x3 DEBUG header: its pins in a legend below it
-    s.place([("J2 DEBUG\n2 GND  4 SC0  6 GND\n1 EXT CLK  3 CLOCK  5 SC1", 0.8)],
-            [(l - d, (t_ + bt) / 2 + dy) for d in [2.6 + 0.2 * k for k in range(30)] for dy in (0.0, 1.0, -1.0, 2.0, 3.0)],
-            nearest=True)
+    # the keyed 2x3 DEBUG header: its pins named as it stands, as a table across the card (Ken, 2026-12-01: "Option B,
+    # silk only"; BUSDRV-C's option A, each name under its pin, does not fit here: JP1 is 9.5 mm below J2)
+    debug_legend(s, os.environ.get("J2_LEGEND", "B"))
     s.ends("JP1", {"1": "INT", "3": "EXT"})
     s.label("JP1", "JP1 CLK")
     for j, name in enumerate(N.EFLINES):                  # the EF blocks' rows: the bus flag lines, under JP2 standing,
@@ -78,6 +77,58 @@ def add(b):
     for ref in sorted([r for r in N.PARTS if r[0] in "RC"], key=lambda r: (r[:2] if r.startswith("RN") else r[0], int(r.lstrip("RNC")))):
         s.label(ref, "%s %s" % (ref, N.PARTS[ref][1]), "%s\n%s" % (ref, N.PARTS[ref][1]))
     return s
+
+
+DEBUG = {1: "EXT CLK", 2: "GND", 3: "CLOCK", 4: "SC0", 5: "SC1", 6: "GND"}     # J2's pins (= BUSDRV-C's J4, wire n = pin n)
+
+
+def debug_legend(s, how="A"):
+    """J2 DEBUG's pins named as the header stands, as BUSDRV-C's J4 (Ken, 2026-12-01, as typed: "document debug
+    connector on CPU same as busdrv card, should be a silkscreen onlu change"; BUSDRV-C's J4 is his "close for debug how
+    about the numbers line up on top of each other. 2 over 1, 4 over 3, etc", "Option A, route it"). With the card
+    standing, each even pin is over its odd pin: each pin's number and name in line with its own pin, at angle 0
+    (upright under the header, read upwards), the even pins' row over the odd pins', each row's numbers level; the title
+    at 270 below them. Until then a three-line legend at 270 ("J2 DEBUG" / "2 GND  4 SC0  6 GND" /
+    "1 EXT CLK  3 CLOCK  5 SC1").
+    B, the one on the board (Ken, 2026-12-01: "Option B, silk only"): the legend across the card at 270 and 0.8 mm, as a
+    table in the header's order, each pair in its column ("2 GND" over "1 EXT CLK", "4 SC0" over "3 CLOCK", "6 GND" over
+    "5 SC1"), the numbers level, the title "J2 DEBUG (BUSDRV-C J4)" over it. A (J2_LEGEND=A) is BUSDRV-C's layout, each
+    name upright under its pin: on this card the odd row and the title find no room (JP1 CLK INT/EXT stands 9.5 mm
+    below J2, its labels level with J2's rows), so A would need JP1 moved, not silk only."""
+    fp = s.b.FindFootprintByReference("J2")
+    pads = {int(p.GetNumber()): (T(p.GetPosition().x), T(p.GetPosition().y)) for p in fp.Pads()}
+    cl = T(fp.GetCourtyard(pcbnew.F_CrtYd).BBox().GetLeft())
+    if how == "B":                                       # the legend across the card, a table: each pair's column
+        rows = (("J2 DEBUG (BUSDRV-C J4)",), ("2 GND", "4 SC0", "6 GND"), ("1 EXT CLK", "3 CLOCK", "5 SC1"))
+        ct = T(fp.GetCourtyard(pcbnew.F_CrtYd).BBox().GetTop())
+        for col in (8.4, 7.6, 6.8):
+            for d in [1.2 + 0.2 * k for k in range(25)]:
+                for y0 in (ct + 0.6, ct + 2.0, ct - 1.0):
+                    made = [s.text(cell, cl - d - 1.5 * i, y0 + col * j, 0.8, silk270.UP, "left")
+                            for i, r in enumerate(rows) for j, cell in enumerate(r)]
+                    if all(s.free(silk270.boxof(t.GetBoundingBox())) for t in made):
+                        for t in made:
+                            s.add(t)
+                        return
+        s.missed.append(("J2 legend table", None)); return
+    h = 1.0
+    width = lambda txt: (lambda q: q[2] - q[0])(silk270.boxof(s.text(txt, 0.0, 0.0, h, 0).GetBoundingBox()))
+    def row(texts, x_end):
+        """the three texts left-justified at one x, so their numbers are level: the first x, going away from the header,
+        at which all three fit -> that x"""
+        x0 = x_end - max(width(t) for t in texts.values())
+        for k in range(30):
+            x = x0 - 0.1 * k
+            made = [s.text(t, x, pads[n][1], h, 0, "left") for n, t in texts.items()]
+            if all(s.free(silk270.boxof(t.GetBoundingBox())) for t in made):
+                for t in made:
+                    s.add(t)
+                return x
+        s.missed.append((list(texts.values())[0], None)); return x0
+    x_even = row({n: "%d %s" % (n, DEBUG[n]) for n in (2, 4, 6)}, cl - 0.4)
+    x_odd = row({n: "%d %s" % (n, DEBUG[n]) for n in (1, 3, 5)}, x_even - 0.8)
+    s.place([("J2 DEBUG (BUSDRV-C J4)", h), ("J2 DEBUG (BUSDRV-C J4)", 0.8), ("J2 DEBUG\n(BUSDRV-C J4)", 0.8)],
+            [(x_odd - d, (pads[1][1] + pads[5][1]) / 2) for d in [1.0 + 0.2 * k for k in range(20)]], nearest=True)
 
 
 if __name__ == "__main__":

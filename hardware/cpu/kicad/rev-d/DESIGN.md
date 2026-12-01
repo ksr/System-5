@@ -145,7 +145,7 @@ writing it (for Ken to review):
   clear of every pad, part, other text, the edge and the two card-support strips, under its part with the card standing
   first. J1's pins named in two staggered columns; the switch's RESET and RUN at its ends; JP1's INT and EXT at its
   ends; the EF blocks' rows (-EF1 ... -EF) staggered under JP2; the DEBUG header's pins in a legend under it ("J2 DEBUG
-  / 2 GND 4 SC0 6 GND / 1 EXT CLK 3 CLOCK 5 SC1"); D1's own field at 270 with "BAT85" after it, and its "K" (**[2026-11-22]** D1 is gone, and its texts with it). The name
+  / 2 GND 4 SC0 6 GND / 1 EXT CLK 3 CLOCK 5 SC1"; **[2026-12-01]** a table since: the last section); D1's own field at 270 with "BAT85" after it, and its "K" (**[2026-11-22]** D1 is gone, and its texts with it). The name
   line alone at 0 along the bottom edge as drawn, just above the strip ("System-5 CPU  Rev D  2026", cottageworker.com
   beside it; Ken that evening: one naming for every card, no code like S5CPU-D). 91 texts at 270 and 2 at 0 (was 95 at 0, 1 at 90); copper unchanged, every track, via,
   pad and zone compared; `tools/preorder_check.py --layers 2` PASS, DRC 0 errors and 0 warnings.
@@ -341,4 +341,26 @@ U12 is where the 1 uF stood, between R1 and SW1. R9 and R10 are in the band unde
 
 A -DMAIN stuck low used to make DMA cycles without end. Now the card ignores a line that has not been high in LOAD
 mode, so the bus driver's loader reports "-DMAIN is low before the request" (firmware `mode-2`).
+
+## J2 DEBUG's legend as a table (2026-12-01)
+
+Ken, as typed: "document debug connector on CPU same as busdrv card, should be a silkscreen onlu change". BUSDRV-C's
+J4, which the 6-way ribbon joins to J2 pin for pin, names each pin upright under its own pin, 2 over 1, 4 over 3, 6
+over 5 (his "Option A" there). That does not fit here: with the card standing, the space under J2 runs into JP1 CLK
+(INT/EXT). Between their courtyards there are 9.5 mm as drawn, and JP1's labels are level with J2's rows; two rows of
+upright names need about 15 mm (12 at 0.8 mm). It would mean moving JP1 and routing its three nets again: not silk only.
+
+So, Ken: **"Option B, silk only"**. The legend reads across the standing card, as before, at 0.8 mm, set out as a table
+in the header's order:
+
+| `J2 DEBUG (BUSDRV-C J4)` | | |
+|---|---|---|
+| `2 GND` | `4 SC0` | `6 GND` |
+| `1 EXT CLK` | `3 CLOCK` | `5 SC1` |
+
+Each pair is in its own column, 2 over 1, 4 over 3, 6 over 5, with the numbers level. The columns are 8.4 mm apart, in
+the pins' order but not under them. `gen/silk.py`, `debug_legend` (`J2_LEGEND=A` builds BUSDRV-C's layout, which misses
+the odd row here). Silkscreen only: `tools/kicad/silkdiff.py` lists the seven new texts and the old three-line legend
+gone, nothing else. Every gerber but F_Silkscreen is the same apart from its date lines. DRC 0 errors, 0 warnings,
+parity 0. All texts are at 270, so `pcb-check.ini` needs no `silk_angle_exempt`.
 
