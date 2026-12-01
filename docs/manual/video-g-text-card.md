@@ -11,6 +11,13 @@ VIDEO-G is to replace the 6845 card ([video-6845-card.md](video-6845-card.md)) a
 - The design record, every decision with its date: `hardware/video-g/DESIGN.md`.
 - 188 × 106.6 mm, 4 layers (In1 GND plane, In2 +5V plane), 24 ICs. It has the **36-pin bus connector**, so it needs the bus Rev D ([bus.md](bus.md)) and does not fit the 2009 backplane.
 
+> **Warning: do not connect an IBM 5151, or any MDA monitor, to J3 (the DE-9) until an HBIOS with the 5151 table is
+> burned.** The VIDEO-G HBIOS (`firmware/hbios/video-g`) has had the table since 2026-12-01, but it is not burned: with
+> any ROM before it J3 runs at NTSC rates (15.79 kHz, 60.3 Hz) whatever JP1 says, and a wrong line rate can damage an
+> MDA monitor. With that ROM in the CPU card: set **JP1 to 5151 and JP2 to -, both,** before connecting a 5151. Whether
+> a 5151 locks to the table is not yet tried (`hardware/video-g/DESIGN.md` section 2). (Ken, 2026-12-01: "Add table
+> and warning", after YACC1 V1.4's X2, which could not drive a 5151.)
+
 ## Parts
 
 | Ref | Part | Job |
@@ -83,10 +90,11 @@ The MONITOR jumper (status bit 4) tells software which table to load:
 
 | | NTSC | IBM 5151 |
 |---|---|---|
-| Text; graphics with GFX | 64 × 25; 512 × 200 | 64 × 32; 512 × 256 |
-| R0–R9 | 94, 64, 76, 8, 31, 6, 25, 28, 0, 7 | 80, 64, 68, 10, 45, 2, 32, 39, 0, 7 |
+| Text; graphics with GFX | 64 × 25; 512 × 200 | 64 × 31; 512 × 248 shown |
+| R0–R9 | 94, 64, 76, 8, 31, 6, 25, 28, 0, 7 | 80, 64, 68, 10, 45, 2, 31, 39, 0, 7 |
+| Line, frame | 15.79 kHz, 60.3 Hz | 18.52 kHz (the 5151's 18.432 + 0.47 %), 50.05 Hz |
 
-The NTSC values are a first cut: R2 and R3 are to be set on the bench. R12/R13 stay 0, since the graphics layer assumes MA = 64 × row + column.
+The NTSC values are a first cut: R2 and R3 are to be set on the bench. R12/R13 stay 0, since the graphics layer assumes MA = 64 × row + column. The VIDEO-G HBIOS loads the 5151's table when MONITOR says so (since 2026-12-01). It is 64 × 31, not 32, so that row 31, where HBIOS keeps its cursor (77FE), is not shown. The card gates its dots with the 6845's DE, so the graphics show 248 of the page's 256 lines. Whether a 5151 locks to it is not yet tried (`hardware/video-g/DESIGN.md` section 2).
 
 ## The keyboard
 
@@ -106,6 +114,8 @@ The codes are those the old PAK-VI keyboard sent: ASCII with Enter 0D, Backspace
 | JP3 | `KBD FLAG`, `-EF1 -EF2 -EF3 -EF` | one shunt, set to **-EF3** (Ken, 2026-11-28: "EF3, as on the 2005"; with CPU Rev D straight across that is EF3); none leaves all four alone |
 | LED1 | `PWR` | +5 V through R6 |
 
+**JP1 and JP2 for a 5151:** only once the VIDEO-G HBIOS with the 5151 table (2026-12-01) is burned (the warning at the top). Until then J3 runs at NTSC rates whatever JP1 says.
+
 J2, J3 (the DE-9) and J4 (KEYBOARD) are on the front edge. J6 is on the side edge, 78–138 mm from the bus edge (its pins 83.6–131.9 mm), level with GFX's J4.
 
 ## The ribbon
@@ -124,7 +134,7 @@ J6 joins GFX's J4 pin for pin by a 40-way IDC ribbon with its two sockets on **o
 
 ## Firmware
 
-The character ROM is `firmware/video-g-chargen/video-g-chargen.bin`: the 6845 card's 5 × 7 font with lower case, centred in 8-dot cells (its README has the T48 command). The keyboard sketch, `embedded/video-g-ps2`, serves both boards; it compiles with arduino-cli, `sim/run.sh` runs its host simulation, and an FTDI cable on J5 loads it. The VIDEO-G HBIOS, `firmware/hbios/video-g` (on v1.0.8, built by its `build.py`, not burned), loads the NTSC table, writes 00 to the control register and reads keys at 7802; the 5151 table is not written.
+The character ROM is `firmware/video-g-chargen/video-g-chargen.bin`: the 6845 card's 5 × 7 font with lower case, centred in 8-dot cells (its README has the T48 command). The keyboard sketch, `embedded/video-g-ps2`, serves both boards; it compiles with arduino-cli, `sim/run.sh` runs its host simulation, and an FTDI cable on J5 loads it. The VIDEO-G HBIOS, `firmware/hbios/video-g` (on v1.0.8, built by its `build.py`, not burned), loads the NTSC table, or the 5151's (64 × 31) when MONITOR says so (since 2026-12-01), writes 00 to the control register and reads keys at 7802. HBIOS does not wrap: a line longer than 64 columns stops in the hidden cell just past the bottom row (7640, or 77C0 on the 5151's table) and goes no further.
 
 ## Testing
 

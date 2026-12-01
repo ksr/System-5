@@ -163,32 +163,130 @@ class HBIOS(unittest.TestCase):
         for a in list(range(0xFBC1, 0xFBC4)) + list(range(0xFBDF, 0xFBE2)) + list(range(0xFC31, 0xFC45)):
             self.assertEqual(vg[a - 0xF000], v106[a - 0xF000], "%04X" % a)
 
-    def test_line_feed(self):
-        """HBIOS's type routine (F203) with a line feed, on a bare 1802: rows 1-24 move up, row 24 is blanked,
-        row 25 (not on the screen) is left alone; about 45 ms at 1.76 MHz (8 clocks a machine cycle)"""
+    @staticmethod
+    def type_char(ch, rows=25, fill=None, cursor=(0x76, 0x00)):
+        """HBIOS's type routine (F203) with ch, on a bare 1802 with the ROM, as the monitor and Elf/OS call it: through
+        the BIOS's SCRT (R4 = its call at FA7B, R5 = its return at FA8D, as f_initcall sets them), from a stub at 0100
+        (SEP R4; DW F203; IDL). rows: 25 (NTSC, MONITOR 0 at 7804) or 31 (the IBM 5151's table, MONITOR 1).
+        -> (memory, machine cycles)"""
         from s5emu.cpu import CPU1802
         with open(VG_ROM, "rb") as f: rom = f.read()
         class Bus:
             def __init__(s): s.m = bytearray(65536); s.m[0xF000:] = rom
             def read(s, a): return s.m[a]
             def write(s, a, v):
-                if a < 0xF000: s.m[a] = v
+                if a < 0xF000 and a != 0x7804: s.m[a] = v
             def out(s, n, v): pass
             def inp(s, n): return 0
             def ef(s, n): return False
         b = Bus()
-        for r in range(25): b.m[0x7000 + 64 * r:0x7000 + 64 * r + 64] = bytes([ord("A") + r]) * 64
-        b.m[0x7000 + 64 * 25] = ord("!")
-        b.m[0x77FE], b.m[0x77FF] = 0x76, 0x00     # the cursor: row 24
-        c = CPU1802(b); c.P = 3; c.X = 2; c.R[2] = 0x6FF0; c.R[3] = 0xF203; c.D = 10
+        b.m[0x7804] = 0x80 | (0x10 if rows == 31 else 0)         # the status register: MONITOR in bit 4
+        for r in range(32): b.m[0x7000 + 64 * r:0x7000 + 64 * r + 64] = bytes([ord("A") + r]) * 64
+        if fill: fill(b.m)
+        b.m[0x77FE], b.m[0x77FF] = cursor
+        b.m[0x0100:0x0104] = bytes([0xD4, 0xF2, 0x03, 0x00])
+        c = CPU1802(b); c.P = 3; c.X = 2; c.R[2] = 0x6FF0; c.R[3] = 0x0100; c.R[4] = 0xFA7B; c.R[5] = 0xFA8D; c.D = ch
         n = 0
-        while b.m[c.R[3]] != 0xD5 and n < 100000: c.step(); n += 1         # up to its SEP R5
-        for r in range(24): self.assertEqual(b.m[0x7000 + 64 * r], ord("A") + r + 1)
-        self.assertEqual(bytes(b.m[0x7600:0x7640]), b" " * 64)
-        self.assertEqual(b.m[0x7000 + 64 * 25], ord("!"))
-        self.assertEqual((b.m[0x77FE], b.m[0x77FF]), (0x76, 0x00))
-        ms = c.cycles * 8 / 1.76e3
-        self.assertLess(ms, 50.0); self.assertGreater(ms, 35.0)
+        while not (c.P == 3 and c.R[3] == 0x0103) and n < 200000: c.step(); n += 1
+        assert c.R[3] == 0x0103 and c.R[2] == 0x6FF0, "the type routine did not come back to its caller as it was"
+        return b.m, c.cycles
+
+    def test_line_feed(self):
+        """NTSC (MONITOR 0): rows 1-24 move up, row 24 is blanked, rows 25-31 (not on the screen) and the cursor kept
+        at 77FE / 77FF are left alone; about 45 ms at 1.76 MHz (8 clocks a machine cycle). Unchanged by the 5151
+        table but for the end test, which now asks vend for the bottom row (2026-12-01)"""
+        m, cycles = self.type_char(10)
+        for r in range(24): self.assertEqual(m[0x7000 + 64 * r], ord("A") + r + 1)
+        self.assertEqual(bytes(m[0x7600:0x7640]), b" " * 64)
+        for r in range(25, 31): self.assertEqual(m[0x7000 + 64 * r], ord("A") + r)
+        self.assertEqual((m[0x77FE], m[0x77FF]), (0x76, 0x00))
+        ms = cycles * 8 / 1.76e3
+        self.assertLess(ms, 55.0); self.assertGreater(ms, 35.0)
+
+    def test_line_feed_on_the_5151_table(self):
+        """MDA (MONITOR 1, the IBM 5151's table, 64 x 31): rows 1-30 move up, row 30 (7780) is blanked, row 31 (77C0,
+        not shown) and the cursor kept at 77FE / 77FF are left alone"""
+        m, cycles = self.type_char(10, rows=31, cursor=(0x77, 0x80))
+        for r in range(30): self.assertEqual(m[0x7000 + 64 * r], ord("A") + r + 1)
+        self.assertEqual(bytes(m[0x7780:0x77C0]), b" " * 64)
+        self.assertEqual(m[0x77C0], ord("A") + 31)
+        self.assertEqual((m[0x77FE], m[0x77FF]), (0x77, 0x80))
+        self.assertLess(cycles * 8 / 1.76e3, 70.0)
+
+    def test_carriage_return_goes_to_the_bottom_row(self):
+        """CR puts the cursor at the bottom row's start: 7600 on NTSC, 7780 on the 5151's table"""
+        m, _ = self.type_char(13, cursor=(0x76, 0x05))
+        self.assertEqual((m[0x77FE], m[0x77FF]), (0x76, 0x00))
+        m, _ = self.type_char(13, rows=31, cursor=(0x77, 0x85))
+        self.assertEqual((m[0x77FE], m[0x77FF]), (0x77, 0x80))
+
+
+class Monitor5151(unittest.TestCase):
+    """The IBM 5151 table (2026-12-01, Ken: "Add table and warning", "A: 64 x 31"): HBIOS reads MONITOR (7804 bit 4)
+    at start and loads the NTSC table or the 5151's (hardware/video-g/DESIGN.md section 2)"""
+    NTSC = [94, 64, 76, 8, 31, 6, 25, 28, 0, 7]
+    MDA = [80, 64, 68, 10, 45, 2, 31, 39, 0, 7]
+
+    def boot(self, monitor):
+        m = VideoGMachine(cpu_rom=VG_ROM, monitor=monitor)
+        for _ in range(300_000): m.step()
+        return m
+
+    def test_ntsc_jumper_loads_the_ntsc_table(self):
+        m = self.boot("ntsc")
+        self.assertEqual(m.video.reg[0:10], self.NTSC)
+        self.assertEqual(m.video.geometry(), (64, 25))
+        self.assertEqual(m.video.lines()[24].rstrip(), "test>")
+        self.assertEqual(m.video.cursor(), (24, 5))
+        self.assertEqual((m.video.reg[14], m.video.reg[15]), (0x06, 0x05))
+
+    def test_mda_jumper_loads_the_5151_table(self):
+        m = self.boot("mda")
+        self.assertEqual(m.video.reg[0:10], self.MDA)
+        self.assertEqual(m.video.geometry(), (64, 31))
+        self.assertEqual(len(m.video.lines()), 31)
+        self.assertEqual(m.video.lines()[30].rstrip(), "test>")
+        self.assertEqual(m.video.cursor(), (30, 5))
+        self.assertEqual((m.video.reg[14], m.video.reg[15]), (0x07, 0x85))
+        self.assertEqual(bytes(m.video.vram[0x7FE:0x800]), bytes([0x77, 0x85]))     # the cursor kept, row 31 (not shown)
+
+    def test_31_rows_scroll(self):
+        """forty commands at the monitor on the 5151's table: the screen scrolls, the prompt stays on row 30"""
+        m = self.boot("mda")
+        for _ in range(40):
+            m.kbd.queue.append(13)
+            for _ in range(60_000): m.step()
+        lines = m.video.lines()
+        self.assertEqual(lines[30].rstrip(), "test>")
+        self.assertEqual(sum(1 for l in lines if l.startswith("test>")), 31)
+
+    def test_a_long_line_stops_past_the_bottom_rows_end(self):
+        """HBIOS does not wrap: a line longer than the screen's 64 columns reaches the cell just past the bottom row, as
+        before, and stays there (Ken, 2026-12-01: "Clamp and fix docs", after QA found that 123 characters at test> on
+        the 5151's table reach VIDEO-G's registers at 7800: a Y at 7804 turned the text off). 130 characters: the
+        control register stays 00, the 6845's table stays the 5151's, the cursor stays at 77C0 (row 31, not shown),
+        the rest of row 31 and 77FE / 77FF hold only what HBIOS put there"""
+        m = self.boot("mda")
+        hidden = bytes(m.video.vram[0x7C0:0x800])
+        for _ in range(130): m.kbd.queue.append(ord("Y"))
+        for _ in range(400_000): m.step()
+        self.assertEqual(m.video.ctrl, 0)                                   # text on, graphics off: 7804 untouched
+        self.assertEqual(m.video.reg[0:10], self.MDA)
+        self.assertEqual((m.video.reg[14], m.video.reg[15]), (0x07, 0xC0))
+        self.assertEqual(bytes(m.video.vram[0x7FE:0x800]), bytes([0x77, 0xC0]))
+        self.assertEqual(m.video.vram[0x7C0], ord("Y"))                     # the one cell past the row takes the rest
+        self.assertEqual(bytes(m.video.vram[0x7C1:0x7FE]), hidden[1:0x3E])
+        self.assertEqual(m.video.lines()[30], "test>" + "Y" * 59)
+
+    def test_the_5151_picture_ends_at_248_lines(self):
+        """TEXT gates the combined dots with the 6845's DE: at R6 = 31 the picture is 248 lines, the graphics page's
+        last 8 lines are kept but not shown (DESIGN.md section 2)"""
+        m = self.boot("mda")
+        m.video.ctrl = 0x02                                  # graphics on
+        m.video.pages[0][:] = bytes([0xFF]) * len(m.video.pages[0])
+        pic = m.video.picture("screen")
+        self.assertTrue(all(pic[247]) and not any(pic[248]) and not any(pic[255]))
+        self.assertTrue(all(m.video.picture("gfx")[255]))
 
 
 if __name__ == "__main__":

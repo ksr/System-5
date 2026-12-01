@@ -59,7 +59,13 @@ def main():
     sym = a.symbols
     # no piece of sec1.asm may run into the next: (the label after a piece's last byte, the address it must not pass)
     for end, limit in (("E_F0", 0xF100), ("E_F1", 0xF1C0), ("E_PDEMO", 0xF1E0), ("E_MONQ", 0xF200), ("E_MONEXT", 0xF7CD),
-                       ("E_RTCSET", 0xF800), ("E_SCROLL", 0xFC92), ("E_RTC", 0xFD00)):
+                       ("E_RTCSET", 0xF800), ("E_SCROLL", 0xFC92), ("E_RTC", 0xFD00),
+                       # the IBM 5151 table's pieces (2026-12-01): vend after the clock driver, the line feed's
+                       # prologue after the panel demo, the start-up's MDA step and its table in the BIOS's free bytes
+                       ("E_VEND", 0xFD00), ("E_LFPRO", 0xF1E0), ("E_VINIT", 0xFE00), ("E_VINIT2", 0xFF00),
+                       ("E_VMDA", 0xFA00),
+                       # the cursor's clamp at the row's last cell (2026-12-01), in the BIOS's free bytes
+                       ("E_NCLAMP", 0xFC00), ("E_NCLAMP2", 0xFADA)):
         if sym[end] > limit:
             print("sec1.asm: the piece ending at %s runs to %04X, past %04X" % (end.lower(), sym[end] - 1, limit - 1)); return 1
     monext = sym["MONEXT"]; get, put = sym["RTCGET"], sym["RTCSET"]

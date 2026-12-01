@@ -5,13 +5,17 @@
 ; For VIDEO-G (hardware/video-g/DESIGN.md sections 2, 3 and 8), in place of v1.0.4's 6845-card driver:
 ;   - VIDEO-G is memory-mapped (2026-11-17, hardware/video-g/DESIGN.md section 3): the 6845 at 7800 (address
 ;     register) and 7801 (data), as on the 6845 card; the key at 7802; status / control at 7804 (KEY-READY = bit 0)
-;   - the 64 x 25 NTSC table (R0-R9 = 94,64,76,8,31,6,25,28,0,7; 8 x 8 cells), cursor rows 0-7
-;   - the bottom row is row 24 (7600); the cursor is kept in 77FE/77FF as before (not displayed at 25 rows)
+;   - the 64 x 25 NTSC table (R0-R9 = 94,64,76,8,31,6,25,28,0,7; 8 x 8 cells), cursor rows 0-7; and since
+;     2026-12-01 the IBM 5151's (MDA) when JP1 MONITOR (7804 bit 4) says so: R0-R9 = 80,64,68,10,45,2,31,39,0,7,
+;     64 x 31 (vinit, vmda, vend at the end of this file)
+;   - the bottom row is row 24 (7600), or row 30 (7780) on the 5151's table; the cursor is kept in 77FE/77FF as
+;     before (not displayed: row 31 is not shown at R6 = 31)
 ;   - the control register (7804) = 00 at start: text on, graphics, XOR and mouse off, page 0
 ;   - inchar and brk poll KEY-READY in the status register instead of EF3 (any CPU card: CPU Rev D takes the bus
 ;     -EF on EF4), read the key at 7802 and keep every register but D
 ;   - a line feed scrolls only the 24 visible rows (1536 bytes, twelve to a pass of the loop) and blanks row 24:
-;     about 50 ms at 1.76 MHz, against 168 ms for the v1.0.4 copy of all of 7040-77FF
+;     about 50 ms at 1.76 MHz, against 168 ms for the v1.0.4 copy of all of 7040-77FF (52.9 ms since 2026-12-01,
+;     its end asked of vend; on the 5151's table 30 rows, 64.9 ms)
 ;   - the cursor address sent to R14/R15 is the 6845 address (RC - 7000), not the high byte of RC AND 3F
 ;   - a key of 80h or more (the VIDEO-G keyboard: F1-F12 80-8B, Home Up PgUp Left 5 Right End Down PgDn Ins Del
 ;     90-9A, with Shift C0-DA) is returned by inchar but not echoed (outchar strips bit 7: it would print junk)
@@ -131,7 +135,7 @@ clear:          ldi space        ; Load D  space character
 ;
 ; Initialization complete jump to real start
 ;
-		lbr  cold_entry      ; Long branch
+		lbr  vinit      ; Long branch: the MDA step (IBM 5151, 2026-12-01), then cold_entry
 ;
 ; Video Paramters: (register, value) pairs, 64 x 25 NTSC (hardware/video-g/DESIGN.md section 2)
 ;
@@ -219,15 +223,14 @@ cont1:        	sex 2
 ;
 ; Process a carriage return
 ;
-cr:		ldi high line24  ; Set Register C to start of the bottom row
-		phi rc         	 ;
-		ldi low line24   ;
-		plo rc           ;
+cr:		sep r4           ; RC = the bottom row's start: 7600, or 7780 at 64 x 31 (vend, 2026-12-01)
+		dw  vend
 		br  update       ; Update cursor position
+		db  0f8h,00h,0ach ; (unused: three bytes of the old code, left so that nothing after it moves)
 ;
 ; Process a line feed: scroll the visible rows (at F300)
 ;
-lf:		lbr scroll
+lf:		lbr lfpro      ; the prologue (save RC, the bottom row from vend), then the scroll
 ;
 ; Process Back Space
 ;
@@ -238,9 +241,7 @@ bs:             dec rc         ; Register C is character pointer
 ;
 ; Process Normal Character
 ;
-normal:         glo re         ; Register F.1 contains character
-		str rc         ; Store at register C, Character pointer
-                inc rc         ;
+normal:         lbr nclamp     ; store it and step on, but not beyond the cell past the bottom row (nclamp, 2026-12-01)
 ;
 ; Update Cursor position: R14/R15 = RC - 7000, through 7800 / 7801 (RF is saved above and restored at outdn)
 ;
@@ -1172,19 +1173,141 @@ sloop:
 		lda rf
 		str re
 		inc re
-		glo rf           ; source at xx40?
-		xri vis_end.0
+		glo rc           ; destination at the bottom row (RC, from vend: 7600 or 7780)?
+		str r2
+		glo re
+		xor
 		bnz sloop
-		ghi rf           ; and past row 24 (RF = 7640)?
-		xri high vis_end
+		ghi rc
+		str r2
+		ghi re
+		xor
 		bnz sloop
-; Blank row 24: Register E now points to its first character
+; Blank the bottom row: RE points to its first character, RF to the end of the visible text (7640 or 77C0)
+		glo rf           ; up to where the source stopped (on the stack once, for the loop's XOR)
+		str r2
 erl:		ldi space        ; Space Character
 		str re
 		inc re
-		glo re           ; up to 7640
-		xri vis_end.0
+		glo re
+		xor
 		bnz erl          ; Continue erasing line
+		irx              ; RC (the cursor) back, as lfpro saved it
+		ldxa
+		phi rc
+		ldx
+		plo rc
 		lbr update       ; and set the cursor (RC is unchanged)
 e_scroll:			; (build.py: must not pass FC92)
+;
+; ---- The IBM 5151 (MDA) table, 2026-12-01 (Ken: "Add table and warning"; "A: 64 x 31"). hardware/video-g/DESIGN.md
+; section 2. JP1 MONITOR is status bit 4 at 7804: 0 NTSC (or open; and on the 6845 Rev B-Clean-Keyboard card, whose
+; bit 4 is always 0), 1 MDA. MDA: R0-R9 = 80, 64, 68, 10, 45, 2, 31, 39, 0, 7: 18.52 kHz, 50.05 Hz, 64 x 31 text
+; (R6 = 31, not 32: row 31, 77C0-77FF, is not shown, so the cursor kept at 77FE / 77FF stays hidden, as at 64 x 25).
+; The bottom row is row 30, 7780. Nothing in NTSC changes but the time a line feed takes (its end found as below).
+;
+; vend (a subroutine, SCRT): RC = the start of the bottom row: 7600 (NTSC) or 7780 (MDA), from MONITOR. Uses RF.
+		org 0fcech
+vend:		ldi high vstat	; RF = 7804, the status register
+		phi rf
+		ldi low vstat
+		plo rf
+		ldn rf
+		ani 10h		; MONITOR: 00 or 10h
+		shl
+		shl
+		shl		; 00 or 80h
+		plo rc
+		shl		; DF = 1 for MDA
+		ldi 76h
+		adci 0		; 76h or 77h
+		phi rc
+		sep r5
+e_vend:				; (build.py: must not pass FD00)
+;
+; lfpro: the line feed's prologue: RC (the cursor) on the stack, RC = the bottom row (vend), then the scroll.
+		org 0f1d2h
+lfpro:		glo rc
+		stxd
+		ghi rc
+		stxd
+		sep r4
+		dw vend
+		lbr scroll
+e_lfpro:			; (build.py: must not pass F1E0)
+;
+; vinit: the start-up's MDA step, after the NTSC table is loaded, the text RAM cleared and the cursor set to 7600
+; (RF = 77FF). With MONITOR on MDA: the cursor in memory to 7780 and R0 and R2-R7 again from vmda; then cold_entry.
+; In the BIOS's free bytes before FE00 and FF00 (bios.asm's org 0fe00h, org 0ff00h), as the monitor hook at F9EB is.
+		org 0fde7h
+vinit:		ldi high vstat	; RD = 7804, the status register
+		phi rd
+		ldi low vstat
+		plo rd
+		ldn rd
+		ani 10h		; MONITOR
+		lbz vgo		; NTSC: nothing more
+		dec rf		; RF = 77FE
+		ghi rf		; 77h
+		str rf
+		inc rf
+		ldi 80h
+		str rf		; the cursor in memory: 7780
+		inc rf		; RF = 7800, the 6845's address register
+		lbr vinit2
+e_vinit:			; (build.py: must not pass FE00)
+		org 0feech
+vinit2:		ldi high vmda
+		phi rd
+		ldi low vmda
+		plo rd
+vml:		lda rd		; register number to 7800, its value to 7801
+		str rf
+		inc rf
+		lda rd
+		str rf
+		dec rf
+		glo rd
+		xri vmda_end.0
+		bnz vml
+vgo:		lbr cold_entry
+e_vinit2:			; (build.py: must not pass FF00)
+;
+; vmda: the registers the MDA table changes (R1, R8 and R9 are NTSC's; R10-R15 as the NTSC table sets them; the first
+; character typed sets R14 / R15). In the BIOS's free bytes before FA00, after the monitor hook (F9EB-F9ED).
+		org 0f9eeh
+vmda:		db 0,80		; R0 total, 81 characters a line: 1.5 MHz / 81 = 18.52 kHz
+		db 2,68		; R2 HSYNC position
+		db 3,10		; R3 HSYNC 10 characters (6.67 us); VSYNC 16 lines (the high half 0: 16 on the HD6845S, fixed on the MC6845)
+		db 4,45		; R4 vertical total, 46 rows
+		db 5,2		; R5 + 2 lines: 46 x 8 + 2 = 370 lines, 50.05 Hz
+		db 6,31		; R6 31 rows shown (64 x 31: Ken's "A")
+		db 7,39		; R7 VSYNC at row 39 (line 312)
+vmda_end:
+e_vmda:				; (build.py: must not pass FA00)
+
+;
+;
+; nclamp: a character stored at RC and the cursor stepped on, as before, except in the cell just past the bottom row
+; (7640 on NTSC, 77C0 on the 5151's table), where it stays. HBIOS does not wrap: a line still reaches that one cell past
+; the row's end as before (so a line that fits, even one of exactly 64 columns followed by backspaces, does what it
+; did), and goes no further. On the 5151's table a line over 123 characters used to go on through row 31, the
+; cursor's two bytes and into VIDEO-G's registers at 7800 (a Y at 7804 turned the text off: QA, 2026-12-01).
+; Ken: "Clamp and fix docs". The test: RC's low byte, bit 7 dropped, = 40h; near the bottom row only the cell past it
+; has that (7600-763F are 00-3F and 7640 is 40; 7780-77BF are 80-BF and 77C0 is C0). In the BIOS's free bytes before
+; FC00 and FADA (bios.asm's org 0fc00h and org 0fadah), as the monitor hook at F9EB is.
+		org 0fbf7h
+nclamp:		glo re         ; the character
+		str rc         ; at RC
+		glo rc
+		shl            ; the low byte, bit 7 dropped, x 2
+		xri 80h        ; 0: RC is the cell past the bottom row
+		lbr nclamp2
+e_nclamp:			; (build.py: must not pass FC00)
+		org 0fad3h
+nclamp2:	lbz update     ; there: the cursor stays
+		inc rc         ; elsewhere: the next cell, as before
+		lbr update
+e_nclamp2:			; (build.py: must not pass FADA)
+
 #endif

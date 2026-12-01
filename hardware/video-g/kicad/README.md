@@ -4,6 +4,13 @@ The two boards of VIDEO-G (design: [`../DESIGN.md`](../DESIGN.md)). **Generated,
 circuit is `gen/netlist.py`, its placement `gen/place.py`; `common/build.sh` makes everything else from them. Not
 ordered; not built.
 
+> **Warning: do not connect an IBM 5151, or any MDA monitor, to J3 (the DE-9) until an HBIOS with the 5151 table is
+> burned.** The VIDEO-G HBIOS (`firmware/hbios/video-g`) has had the table since 2026-12-01, but it is not burned: with
+> any ROM before it J3 runs at NTSC rates (15.79 kHz, 60.3 Hz) whatever JP1 says, and a wrong line rate can damage an
+> MDA monitor. With that ROM in the CPU card: set **JP1 to 5151 and JP2 to -, both,** before connecting a 5151. Whether
+> a 5151 locks to the table is not yet tried (`hardware/video-g/DESIGN.md` section 2). (Ken, 2026-12-01: "Add table
+> and warning", after YACC1 V1.4's X2, which could not drive a 5151.)
+
 | Folder | Board | Size | ICs | Parts list |
 |---|---|---|---|---|
 | `text-1.0/` | VIDEO-G 1.0 TEXT: 6845 + IDT7134 text, status register, PS/2 keyboard, RCA + DE-9, every decode (all memory-mapped, 7000-7FFF) | **188 x 106.6 mm** (47 mm longer than a standard card: Ken keeps it, 2026-11-17; and since 2026-11-18 10.4 mm more at the +5V end, for the 36-pin bus connector) | 24 | [`text-1.0/BOM.md`](text-1.0/BOM.md) |

@@ -109,7 +109,7 @@ class VideoG:
         if self.m.kbd.ready(): s |= 0x01
         if self.mouse and self.gfx: s |= 0x02                     # a byte in the mouse latch (even with MOUSE-ON off)
         if f["vs"] <= line < f["vs"] + f["vsl"]: s |= 0x04
-        if line < f["shown"] and ch < 64: s |= 0x08
+        if line < min(f["shown"], self.geometry()[1] * 8) and ch < 64: s |= 0x08     # DE: the rows R6 shows
         if self.monitor == "mda": s |= 0x10
         if self.gfx: s |= 0x20
         return s
@@ -179,7 +179,8 @@ class VideoG:
                 if mode == "text": row.append(t); continue
                 t = t if self.text_on() else 0
                 g = g if self.gfx_on() else 0
-                row.append(t ^ g if self.xor_mode() else t | g)
+                if y >= rows * 8: t = g = 0                         # TEXT gates the combined dot with DE (IC21B): the
+                row.append(t ^ g if self.xor_mode() else t | g)    # rows R6 shows, 248 lines at the 5151's R6 = 31
             out.append(row)
         return out
 

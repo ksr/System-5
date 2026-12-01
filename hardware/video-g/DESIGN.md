@@ -99,12 +99,45 @@ the 74LS244 first drawn it would have read 1 (the review of 2026-11-28, VG-S1; `
 
 | | NTSC (RCA composite, or DE-9 at TV rates) | MDA (DE-9 to an IBM 5151) |
 |---|---|---|
-| Text | **64 x 25** | **64 x 32** |
-| Graphics | **512 x 200** | **512 x 256** |
+| Text | **64 x 25** | **64 x 31** (Ken, 2026-12-01; 64 x 32 first planned: below) |
+| Graphics | **512 x 200** | **512 x 248** shown (the page holds 512 x 256: below) |
 | Lines / frame | 15.79 kHz, 262 lines, 60.3 Hz | 18.52 kHz, 370 lines, 50.05 Hz |
-| R0-R9 | 94, 64, 76, 8, 31, 6, 25, 28, 0, 7 | 80, 64, 68, 10, 45, 2, 32, 39, 0, 7 (YACC1's, passes its vidsim for the 5151) |
+| R0-R9 | 94, 64, 76, 8, 31, 6, 25, 28, 0, 7 | 80, 64, 68, 10, 45, 2, 31, 39, 0, 7 (YACC1's, which passes its vidsim for the 5151, with R6 = 31) |
 | Text RAM used | 1,600 bytes | 2,048 bytes |
 | Graphics page | 12,800 bytes | 16,384 bytes |
+
+> **Warning: do not connect an IBM 5151, or any MDA monitor, to J3 (the DE-9) until an HBIOS with the 5151 table is
+> burned.** The VIDEO-G HBIOS (`firmware/hbios/video-g`) has had the table since 2026-12-01, but it is not burned: with
+> any ROM before it J3 runs at NTSC rates (15.79 kHz, 60.3 Hz) whatever JP1 says, and a wrong line rate can damage an
+> MDA monitor. With that ROM in the CPU card: set **JP1 to 5151 and JP2 to -, both,** before connecting a 5151. Whether
+> a 5151 locks to the table is not yet tried (`hardware/video-g/DESIGN.md` section 2). (Ken, 2026-12-01: "Add table
+> and warning", after YACC1 V1.4's X2, which could not drive a 5151.)
+
+**The 5151's table against the 5151** (checked 2026-12-01; the 6845's two data sheets in
+`../private-resources/shared/datasheets/`): 12 MHz / 8 = 1.5 MHz character clock.
+- Line: 1.5 MHz / 81 = **18.519 kHz**, against the 5151's 18.432 kHz: 87 Hz, **+0.47 %** high.
+- Frame: (45 + 1) x 8 + 2 = 370 lines, **50.05 Hz**, against 50 Hz: **+0.10 %**.
+- HSYNC: R3's low half, 10 characters = **6.67 us**, starting 4 characters (2.67 us) after the 64 shown and ending 3
+  characters (2.0 us) before the line's end; positive from the 6845, as the 5151 wants it (+H).
+- VSYNC: **16 lines = 864 us** on either part: the Hitachi HD6845S takes R3's high half, and 0 there is 16 (its data
+  sheet: "1 to 16"); the Motorola MC6845's is fixed at 16. It starts at row 39 (line 312), 64 lines after the 248 shown
+  at R6 = 31, and leaves 42 lines to the frame's end. Positive from the 6845; JP2 on - makes it the 5151's -V.
+- Shown: 64 characters, 42.7 us of the 54.0 us line; 248 of 370 lines (R6 = 31; 256 at the 32 rows first planned: the
+  timing is the same).
+
+**What is not known (not guessed):** no source here gives the 5151's tolerance or lock range, its sync-width needs, or
+IBM's own MDA register values to compare HSYNC with: private-resources has the 6845's data sheets, nothing on the 5151.
+The 5151's figures above (18.432 kHz / 50 Hz, -V, +H) are from YACC1-D's documents (`docs/procedures/VIDEO-BRINGUP.md`).
+YACC1-D's `tools/vidsim.py` calls a table a 5151 match within 2 % of the line rate and 8 % of the frame rate, but those
+windows are its own working figures, with no source given; this table is inside them. So +0.47 % is close, and **a real
+5151 on the bench is the only proof** (`BACKLOG.md`).
+
+**64 x 31, not 64 x 32** (Ken, 2026-12-01: "A: 64 x 31 (Recommended)"): HBIOS has no RAM of its own and keeps its cursor
+in the text RAM's last two bytes, 77FE / 77FF. At 64 x 32 the whole 2K is on the screen and those two bytes would show
+at the bottom row's end; the 6845 is write-only and the RAM below 7000 is Elf/OS's. With R6 = 31 row 31 (77C0-77FF) is
+not shown, so the cursor stays hidden, as at 64 x 25. TEXT gates its combined dots with the 6845's DE (IC21B), so the
+graphics end with the text: **512 x 248** shown; the page's last 8 lines (row 31's MA, 7C0-7FF) are kept in its RAM but
+not shown.
 
 The NTSC values are a first cut (R2/R3 to centre the picture on the bench). Cells are 8 x 8: the 28C64 character ROM
 holds a 128-character font: `firmware/video-g-chargen/` (System-5's 6845-card font, 5 x 7 glyphs with lower case,
@@ -225,7 +258,8 @@ because HBIOS writes lower case - V2.0's font has 64), 28C64 (a 128-character 8 
 delays, 74LS86 cursor/reverse XORs (bit 7 = reverse, as now), combine gates, 7416 open-collector outputs.
 
 **Outputs, front edge:** RCA composite (video + composite sync through R11/R12, as now); DE-9 TTL (1, 2 GND, 7 video,
-8 HSYNC, 9 VSYNC through the **VSYNC +/-** jumper: + for TV-rate monitors, - for the 5151).
+8 HSYNC, 9 VSYNC through the **VSYNC +/-** jumper: + for TV-rate monitors, - for the 5151). **No 5151 on the DE-9
+until an HBIOS with the 5151 table is burned** (section 2's warning).
 
 **Keyboard.** An ATmega328P (16 MHz, Arduino Uno bootloader; firmware `embedded/video-g-ps2`, one sketch for both
 boards, keyboard mode with PD7 open) loads a 74HCT374 (read at 7802) and sets **KEY-READY** (74HCT74 half). A read
@@ -338,7 +372,8 @@ With GFX absent, TEXT's RN2/RN3 hold TEXT-ON high and GDOT, XOR, MOUSE-READY, GF
   6845 at 7800/7801, the 64 x 25 NTSC table, the bottom row at row 24, the control register (7804) = 00 at start, a
   24-row scroll (a line feed 47 ms instead of 168 ms at 1.76 MHz), and no echo for the special keys ($80 and up) - and
   (2026-11-17) the key read at 7802 with KEY-READY polled at 7804 (any CPU card), and v1.0.6's disk fix.
-  Still to do: the IBM 5151 table (64 x 32; MONITOR is status bit 4, read at 7804, since 2026-11-17). Built with `tools/asm1802.py` (a Python 1802 assembler that
+  Since 2026-12-01 the IBM 5151's table too, 64 x 31, loaded when MONITOR (status bit 4 at 7804) says MDA (section
+  2; `firmware/hbios/video-g/README.md`); not burned, so no 5151 on J3 yet (section 2's warning). Built with `tools/asm1802.py` (a Python 1802 assembler that
   rebuilds the original HBIOS byte for byte).
 - **s5emu:** `python3 -m s5emu --video g` models VIDEO-G behaviourally (text, the registers at 7800-7807, the 7C00
   window and the Y register, two pages, VSYNC/DE, `--monitor mda`, `--no-gfx`; no port answers; shell commands `png`,

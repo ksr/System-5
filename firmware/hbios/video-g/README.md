@@ -50,9 +50,9 @@ Only the video driver in `sec1.asm`; Mike Riley's BIOS is v1.0.4's `orig_bios/bi
 | | v1.0.4 (6845 card) | VIDEO-G |
 |---|---|---|
 | 6845 registers | memory 7800 (address) / 7801 (data) | the same (memory-mapped VIDEO-G, 2026-11-17; from 2026-11-01 to 11-17 it used OUT 5 / OUT 6) |
-| Table (R0-R9) | 94, 64, 77, 8, 28, 2, 16, 22, 0, 8 (64 x 16, 9 lines) | **94, 64, 76, 8, 31, 6, 25, 28, 0, 7** (64 x 25 NTSC, 8 x 8 cells; DESIGN.md section 2) |
+| Table (R0-R9) | 94, 64, 77, 8, 28, 2, 16, 22, 0, 8 (64 x 16, 9 lines) | **94, 64, 76, 8, 31, 6, 25, 28, 0, 7** (64 x 25 NTSC, 8 x 8 cells; DESIGN.md section 2); with MONITOR on MDA since 2026-12-01 **80, 64, 68, 10, 45, 2, 31, 39, 0, 7** (64 x 31, the IBM 5151) |
 | Cursor (R10/R11) | rows 0-8, blinking | rows 0-7, blinking |
-| Bottom row (CR goes there) | row 15, 73C0 | **row 24, 7600** |
+| Bottom row (CR goes there) | row 15, 73C0 | **row 24, 7600** (row 30, 7780, on the 5151's table) |
 | Control register | - | **7804 = 00** at start: text on, graphics, XOR and mouse off, page 0 (the register is on the GFX board since 2026-11-02) |
 | Keyboard | INP 1, waiting on EF3 | the key at **7802**, waiting on **KEY-READY (7804 bit 0)**; RF kept on the stack (2026-11-17) |
 | Disk calls | LBA mode only when the caller asks | **always LBA mode**: v1.0.6's fix (2026-11-17) |
@@ -64,10 +64,52 @@ Unchanged: the break check (Esc; it reads the key at 7802 now), the jump table a
 the cursor kept in text RAM at 77FE/77FF (not on the screen at 25 rows), the minimon prompt `test>`.
 The scroll is new (at FC45 since 2026-11-20; at F300-F3E1 before).
 
-Not done: the IBM 5151 table (64 x 32, MONITOR jumper = 1). At 32 rows the text fills all of 7000-77FF, so the cursor
-would have to move out of 77FE/77FF first, to another place still to be chosen: **not into the 6845's R14/R15, which cannot
-be read back** (VIDEO-G TEXT's 6845 is write-only since 2026-11-24, as Rev B-Clean-Keyboard's is). And, as in v1.0.4, a
-character typed past column 63 goes off the screen (HBIOS does not wrap; GBASIC wraps its own output).
+As in v1.0.4, a character typed past column 63 goes off the screen (HBIOS does not wrap; GBASIC wraps its own output).
+**Since 2026-12-01 it goes no further than the one cell just past the bottom row** (7640, or 77C0 on the 5151's table),
+where the cursor then stays and further characters land (Ken: "Clamp and fix docs"). Before, on the 5151's table a line
+over 123 characters ran through row 31, the cursor's two bytes and into VIDEO-G's registers at 7800: a `Y` at 7804
+turned the text off (QA, 2026-12-01). On NTSC the monitor's 256-character line kept it inside the hidden rows. A line
+that fits, even one of exactly 64 columns followed by backspaces, does what it did: `normal` (F0A6) is `LBR nclamp`,
+the clamp is at FBF7-FBFF and FAD3-FAD9, in the BIOS's free bytes.
+
+## The IBM 5151 table (2026-12-01)
+
+Ken: "Add table and warning"; then "A: 64 x 31 (Recommended)". **Not burned**, and until it is, no 5151 on VIDEO-G
+TEXT's J3 (`hardware/video-g/DESIGN.md` section 2, its warning and the figures against the 5151).
+
+- **At start** the NTSC table is loaded as before; then `vinit` reads MONITOR (status bit 4 at 7804). On MDA (JP1 2-3)
+  it loads R0 and R2-R7 again from `vmda`, so the table is **80, 64, 68, 10, 45, 2, 31, 39, 0, 7**: 18.52 kHz,
+  50.05 Hz, **64 x 31** text. It sets the cursor HBIOS keeps in 77FE / 77FF to the bottom row, **row 30 (7780)**.
+  With MONITOR at 0, or open, nothing more happens. The 6845 Rev B-Clean-Keyboard card's bit 4 is always 0, so it
+  gets the NTSC table as before.
+- **31 rows, not 32:** at 32 the text would fill all of 7000-77FF and the cursor's two bytes would show at the bottom
+  row's end. HBIOS has no other RAM (the 6845's R14 / R15 cannot be read back: it is write-only). At R6 = 31 row 31
+  (77C0-77FF) is not shown.
+- **A carriage return and a line feed ask `vend`** (a subroutine, through the BIOS's SCRT) for the bottom row: 7600 or
+  7780. The scroll copies up to it (rows 1-24, or 1-30) and blanks it. A line feed takes **52.9 ms** at 1.76 MHz on
+  NTSC (50.0 before: two more instructions a pass, and the call) and **64.9 ms** on the 5151's table.
+- **What changed in the ROM: 129 bytes, nothing moved** (148 with the clamp above: `normal` F0A6-F0A8 and its two pieces). Changed in place:
+  - the start-up's last jump (F03D-F03E);
+  - the carriage return (F095-F09C; three of its old bytes are left where they were);
+  - `lf`'s jump (F09E-F09F);
+  - the scroll's end tests (FC74-FC91: the piece now reaches its limit).
+
+  New, in free bytes:
+  - `lfpro` F1D2-F1DB, after the panel demo;
+  - `vend` FCEC-FCFF, after the clock driver;
+  - `vinit` FDE7-FDFD and `vinit2` FEEC-FEFF, and the table `vmda` F9EE-F9FB, in the BIOS's free bytes before FE00,
+    FF00 and FA00 (as the monitor hook at F9EB is).
+
+  `build.py` checks each new piece's limit. 172 bytes were still FF (md5 `4302a92fc7b49d540857e44a94e2f230`); with the
+  clamp 156 (md5 `44eb04ad551fd90d895dc2b9d0f749bf`).
+- **Tried in the emulator:** `software/s5emu/tests/test_videog.py`, classes `HBIOS` and `Monitor5151`:
+  - each jumper setting loads its whole table;
+  - 31 rows show, with the prompt on row 30;
+  - forty commands scroll;
+  - a line feed and a carriage return on each table;
+  - the picture ends at 248 lines.
+
+  VIDEO-G TEXT's `pcb-check` tests line runs these tests.
 
 ## Building
 

@@ -89,7 +89,7 @@ monitor's `B` boots ELF/OS and the IO panel's clock has its driver). **VIDEO-G i
 | Ports | none answer VIDEO-G; the IDE card keeps 2/3, and `--panel A` puts the IO panel on port 4 beside it |
 | Keys | ASCII; F1-F12 = 80-8B; Home, Up, PgUp, Left, keypad 5, Right, End, Down, PgDn, Ins, Del = 90-9A, Shift + 40h (`videog.KEYS`) |
 | Mouse | `video.mouse_packet(dx, dy, buttons)` queues a PS/2 packet, only while MOUSE-ON; the latch keeps its byte after MOUSE-ON goes off (read 7806 once before turning it back on) |
-| Options | `--monitor mda` (IBM 5151: 512 x 256, MONITOR = 1), `--no-gfx` (the TEXT board alone: the window and the mouse float) |
+| Options | `--monitor mda` (IBM 5151: MONITOR = 1; the VIDEO-G HBIOS then loads the 5151's table, 64 x 31, and the picture ends with its 31 rows, 248 lines, as the card's DE does since 2026-12-01), `--no-gfx` (the TEXT board alone: the window and the mouse float) |
 
 With `--hw` (2026-11-20) TEXT and GFX are read from their KiCad netlists (`s5emu/hwvideog.py`: every decode, the
 6845's E, the READY flip-flops and the graphics write slot through the cards' own gates; the RAMs, the 6845, the

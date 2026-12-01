@@ -174,7 +174,8 @@ Examples:
 ## Graphics
 
 VIDEO-G's graphics layer is **512 x 200** pixels on an NTSC monitor or TV (**512 x 256** on an IBM 5151, set by the
-MONITOR jumper), one bit a pixel, **x from 0 (left) to 511, y from 0 (top) to 199** (or 255). There are two pages;
+MONITOR jumper, of which 248 lines are shown: the 5151's table has 31 text rows since 2026-12-01, and the card blanks
+the picture after them; lines 248-255 are drawn and kept, but not seen), one bit a pixel, **x from 0 (left) to 511, y from 0 (top) to 199** (or 255). There are two pages;
 one is shown, one is drawn on (they may be the same). Text and graphics show together: their dots are combined by OR,
 or by XOR (`MIX XOR`).
 
@@ -413,8 +414,10 @@ moved if need be, use GBASIC under ELF/OS 0.2.6.
   as it is; on CPU Rev A, -EF reaches EF3 through JP1 row 3. **With KBD FLAG on any other line GBASIC takes no key,
   and Ctrl-C / Esc cannot stop a program.** (Until 2026-11-28 KBD FLAG was set to -EF, which CPU Rev D takes to EF4,
   and this note said GBASIC would need a change there; the -EF3 setting made it unnecessary.)
-- HBIOS on VIDEO-G uses the NTSC table (64 x 25) even with the 5151 jumper; GBASIC's graphics follow the jumper
-  (256 lines), and LOCATE keeps to the 25 text rows HBIOS uses.
+- With the 5151 jumper, HBIOS on VIDEO-G uses the 5151's table since 2026-12-01: 64 x 31 text, and 248 of the
+  graphics' 256 lines shown. GBASIC is unchanged: its graphics take 256 lines (the last 8 not shown), its start line
+  says `512 x 256`, and LOCATE still keeps to rows 0-24. (Until 2026-12-01 HBIOS used the NTSC table, 64 x 25, with
+  either jumper.)
 - The mouse is not used by GBASIC (`PEEK(&H7806)` and `PEEK(&H7804)` reach it).
 - `FOR` bodies run at least once; `IF ... ELSE` on one line pairs the ELSE with the first IF.
 - Lines far off the screen are drawn pixel by pixel (they are clipped per pixel): `LINE -30000,-30000,30000,30000`

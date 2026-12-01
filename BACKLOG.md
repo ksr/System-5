@@ -151,9 +151,12 @@ From `hardware/TIMING-REVIEW.md` unless noted.
   the boards exist (the timings are the emulated 1802's); string variables (not done: the code is 12,473 bytes and leaves
   6,210 for programs); SAVE/LOAD at about 280 bytes a second, most of it the ELF/OS 0.2.6 kernel's byte-by-byte
   read/write (reading whole sectors through the lump chain would be much faster); the mouse is not used.
-- **HBIOS for VIDEO-G: the IBM 5151 table (64 x 32) is not done** (`firmware/hbios/video-g`). At 32 rows the text
-  fills 7000-77FF, so HBIOS's cursor must move out of 77FE/77FF first, to another place: the 6845's R14/R15 cannot be read
-  back (VIDEO-G TEXT's 6845 is write-only since 2026-11-24, DESIGN.md section 4).
+- **VIDEO-G: the IBM 5151 table on a real 5151** (Ken, 2026-12-01: "Add table and warning"; the table is in the
+  VIDEO-G HBIOS since then, 64 x 31, in the emulator only). Nothing here gives the 5151's lock range: the table is
+  +0.47 % on the line rate (18.519 kHz against 18.432) and +0.10 % on the frame (50.05 Hz), HSYNC 6.67 us, VSYNC 16
+  lines (`hardware/video-g/DESIGN.md` section 2). Burn the ROM, fit JP1 on 5151 and JP2 on -, then connect a 5151 and
+  see that it locks. Until then no 5151 on J3. Also open for Ken: GBASIC on the 5151 still says `512 x 256` and keeps
+  LOCATE to 25 rows (`software/gbasic/README.md`).
 
 - **HBIOS 64-column line wrap:** the first character after a wrap is lost, so ELF/OS `DIR` drops every 5th name. Found with the emulator; not fixed.
 - **`EDIT` with no file name hangs ELF/OS** (found 2026-10-07, same in the fast and `--hw` emulators). EDIT passes an empty name to the kernel's open (`CALL 0306`); the kernel returns the error, but its return chain pops 6413 instead of EDIT's 20E6, and the 1802 stops on `IDL` in empty RAM. Most likely kernel 0.2.6 build 135's empty-path handling. Workaround: always give a name (`EDIT TEST.TXT`). To do: trace the kernel's open error path, or check a later release in `../private-resources/elf/reference/mike-riley/elfos-releases/`.

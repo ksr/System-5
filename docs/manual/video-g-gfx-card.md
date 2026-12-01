@@ -1,6 +1,6 @@
 # VIDEO-G GFX card: theory of operation
 
-The GFX board is the graphics half of VIDEO-G: a one-bit graphics layer of 512 × 200 (NTSC) or 512 × 256 (IBM 5151) in two pages, the control register that mixes it with the text, and a PS/2 mouse.
+The GFX board is the graphics half of VIDEO-G: a one-bit graphics layer of 512 × 200 (NTSC) or 512 × 256 (IBM 5151; 248 lines of it shown, the text's 31 rows) in two pages, the control register that mixes it with the text, and a PS/2 mouse.
 It does not work alone. It stands in the slot next to the TEXT board and takes the display timing and every address decode from it over the 40-way ribbon.
 The TEXT chapter, [video-g-text-card.md](video-g-text-card.md), has what the two boards share: the address map, the status register, the display formats and the ribbon's pin map.
 The circuit is the graphics layer of YACC1's Video V2.0, without its direct mode and with its plane register replaced by a Y register.
