@@ -2,7 +2,8 @@
 
 The two boards of VIDEO-G (design: [`../DESIGN.md`](../DESIGN.md)). **Generated, not hand-edited:** each board's
 circuit is `gen/netlist.py`, its placement `gen/place.py`; `common/build.sh` makes everything else from them. Not
-ordered; not built.
+ordered; not built. On the next order until 2026-12-02, then **held** (Ken, 2026-12-02), when six other System-5
+boards were ordered (`hardware/FABRICATED.md`).
 
 > **Warning: do not connect an IBM 5151, or any MDA monitor, to J3 (the DE-9) until an HBIOS with the 5151 table is
 > burned.** The VIDEO-G HBIOS (`firmware/hbios/video-g`) has had the table since 2026-12-01, but it is not burned: with
@@ -177,7 +178,7 @@ older check that `build.sh` ends with (DRC 0 errors and 0 warnings). Their earli
 `fb6ef67` and `0341f8a`, GFX after its power LED; 2026-11-18 at `e4d2fd5`, the silkscreen at 270) were of the 30-pin
 TEXT, and of boards with `J1 BUS` partly under the bus header, which `pcb-check` could not see then.
 
-Still Ken's, before an order (settled 2026-11-17: TEXT stays 188 mm, the DE-9 stays, every part's value on the
+Still Ken's, before an order, now that the boards are held (2026-12-02) (settled 2026-11-17: TEXT stays 188 mm, the DE-9 stays, every part's value on the
 silkscreen, and the card is memory-mapped, which settles the ELF/OS boot loader's `OUT 4`): a look at the renders and
 at `check-*.png`, the fab's gerber viewer, and **4 layers** on the order form; then `pcb-check ... --archive --fab F
 --order NUMBER` (it stores what was sent beside the board) and the order in `hardware/FABRICATED.md`. The firmware is

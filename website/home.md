@@ -83,7 +83,9 @@ Which revisions were made, ordered or only drawn: [Boards fabricated](hardware/F
 
 The six spare pins of the 36-pin slots are being given jobs: the three extra 1802 flags (-EF1 to -EF3), -PAUSE and
 -DMAIN for front-panel control, and SC0 to show instruction fetches ([the 36-pin extension](docs/manual/bus.md)).
-New cards for it, all drawn in KiCad, none ordered yet, so the pictures are KiCad renders:
+New cards for it, all drawn in KiCad. Six were ordered on 2026-12-02 (the backplane Rev D, CPU Rev D, the IO panel, the
+front panel, the 6845 Rev B-Clean-Keyboard and the bus driver Rev C) and are not built yet; VIDEO-G is held, not
+ordered. So the pictures are KiCad renders:
 
 <div class="grid cards" markdown>
 
@@ -114,7 +116,7 @@ New cards for it, all drawn in KiCad, none ordered yet, so the pictures are KiCa
 -   ![VIDEO-G TEXT board, KiCad render](hardware/video-g/kicad/text-1.0/video-g-text-populated-render-top.png){ width="48%" } ![VIDEO-G GFX board, KiCad render](hardware/video-g/kicad/gfx-1.0/video-g-gfx-populated-render-top.png){ width="48%" }
 
     **[VIDEO-G](docs/manual/video-g-text-card.md)** — the next video card, two boards joined by a ribbon cable: TEXT, a 6845
-    text display of 64 × 25 or 64 × 32 with a PS/2 keyboard, and GFX, graphics of 512 × 200 or 512 × 256 with a PS/2
+    text display of 64 × 25 (or 64 × 31 on an IBM 5151) with a PS/2 keyboard, and GFX, graphics of 512 × 200 or 512 × 256 with a PS/2
     mouse. Everything is memory-mapped; it takes the place of the 6845 card and of the IO card's keyboard.
 
 -   ![6845 video Rev B-Clean-Keyboard, KiCad render](hardware/video-6845/kicad/rev-b-clean-keyboard/video-6845-rev-b-clean-keyboard-populated-render-top.png)

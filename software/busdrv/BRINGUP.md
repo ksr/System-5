@@ -183,7 +183,7 @@ on sound backplanes and with each kind of short.
 
 ## BUSDRV-C: the 36-pin bus, and the CPU card in place
 
-BUSDRV-C (`hardware/bus-driver/kicad/rev-c`, drawn, not built) runs the same firmware; it finds its third expander and says `BUSDRV-C` in its banner.
+BUSDRV-C (`hardware/bus-driver/kicad/rev-c`, ordered 2026-12-02, not built yet) runs the same firmware; it finds its third expander and says `BUSDRV-C` in its banner.
 Everything above works on it as on BUSDRV-B. It has two plans of its own. **Neither has run on hardware: there is no BUSDRV-C, bus Rev D or CPU Rev D yet.** Both pass on the simulator, and that is all that is known.
 
 | Step | Cards in the backplane | Command |

@@ -2,7 +2,8 @@
 
 The next System-5 video card (Ken, 2026-11-01): 64-column text plus a one-bit graphics layer, a PS/2 keyboard and
 mouse, on **two boards** joined by a short ribbon. It replaces the 6845 card (Rev B) and the IO card (its keyboard; the
-1861 comes out). Status: **both boards drawn, reworked to the memory map and routed (2026-11-17), not ordered**;
+1861 comes out). Status: **both boards drawn, reworked to the memory map and routed (2026-11-17), not ordered**; on the next order
+until 2026-12-02, then **held, not ordered** (Ken, 2026-12-02: the other six System-5 boards were ordered that day);
 **TEXT's 6845 is write-only since 2026-11-24** (Ken; sections 4 and 9) and TEXT was routed again;
 both pass `pcb-check`, Ken's check before an order on every system since 2026-11-06 (TEXT no failures, 0 warnings;
 GFX the same since it got its own power LED that evening; [`kicad/README.md`](kicad/README.md#before-ordering),
@@ -373,7 +374,9 @@ With GFX absent, TEXT's RN2/RN3 hold TEXT-ON high and GDOT, XOR, MOUSE-READY, GF
   24-row scroll (a line feed 47 ms instead of 168 ms at 1.76 MHz), and no echo for the special keys ($80 and up) - and
   (2026-11-17) the key read at 7802 with KEY-READY polled at 7804 (any CPU card), and v1.0.6's disk fix.
   Since 2026-12-01 the IBM 5151's table too, 64 x 31, loaded when MONITOR (status bit 4 at 7804) says MDA (section
-  2; `firmware/hbios/video-g/README.md`); not burned, so no 5151 on J3 yet (section 2's warning). Built with `tools/asm1802.py` (a Python 1802 assembler that
+  2; `firmware/hbios/video-g/README.md`); not burned, so no 5151 on J3 yet (section 2's warning). HBIOS does not wrap: a line longer than 64 columns
+  stops in the one hidden cell just past the bottom row (7640, or 77C0 on the 5151's table), the whole cursor address
+  compared with it (2026-12-01, `b625978`; `firmware/hbios/video-g/README.md`). Built with `tools/asm1802.py` (a Python 1802 assembler that
   rebuilds the original HBIOS byte for byte).
 - **s5emu:** `python3 -m s5emu --video g` models VIDEO-G behaviourally (text, the registers at 7800-7807, the 7C00
   window and the Y register, two pages, VSYNC/DE, `--monitor mda`, `--no-gfx`; no port answers; shell commands `png`,

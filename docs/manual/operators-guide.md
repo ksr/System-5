@@ -32,7 +32,7 @@ or the program's own messages.
 The console is the 6845 screen and the PS/2 keyboard (IO card: `INP 1`, key waiting on `-EF`). There is no serial
 port, so programs that need one (XMODEM, below) do not work. Ports 2 and 3 are the IDE/CF card.
 
-This guide is the machine as built. The 2026 machine on the next order differs at the console: the VIDEO-G HBIOS
+This guide is the machine as built. The 2026 machine (its cards ordered on 2026-12-02 but VIDEO-G, which is held) differs at the console: the VIDEO-G HBIOS
 reads keys at 7802 (64 x 25 on VIDEO-G), and the IO panel brings a serial port and a real-time clock; see
 [system.md](system.md), "The 2026 machine". "No serial port" and "no clock" below are true of the machine today.
 
@@ -75,7 +75,7 @@ Useful addresses:
 |---|---|
 | `@FF00` | boot Elf/OS from the CF card, as `B` *(checked)* |
 | `@8000` | **wipes the card**: the Elf/OS v5 installer in MEM3-E's EPROM formats the card at once, with no question (section 5). With the 0.2.6 install ROM fitted instead, it is that ROM's installer and its menu (section 6) |
-| `@F1C0` | the IO panel demo (v1.0.5 and later): the toggles to the LEDs, INPUT to Q, until Reset. For the IO panel card, which is not built yet |
+| `@F1C0` | the IO panel demo (v1.0.5 and later): the toggles to the LEDs, INPUT to Q, until Reset. For the IO panel card, which is ordered (2026-12-02), not built yet |
 | `?7000` | the first lines of the screen memory |
 | `!7000 48 45 4C 4C 4F` | writes HELLO straight into the top left of the screen |
 

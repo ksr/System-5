@@ -34,7 +34,7 @@ Status, 2026-10-11 (banner `s5-bus-driver blocks-1 io-2 2026-10-11`):
 
 ## BUSDRV-C (2026-11-20): one sketch for both boards
 
-The same sketch now runs BUSDRV-C, the 36-pin card (`hardware/bus-driver/kicad/rev-c`, drawn, not built). **It has never run on a BUSDRV-C: there is none. It compiles, and its bus steps were tried in the simulator; it has not been uploaded to the BUSDRV-B in use either.**
+The same sketch now runs BUSDRV-C, the 36-pin card (`hardware/bus-driver/kicad/rev-c`, ordered 2026-12-02, not built yet). **It has never run on a BUSDRV-C: none is built yet (ordered 2026-12-02). It compiles, and its bus steps were tried in the simulator; it has not been uploaded to the BUSDRV-B in use either.**
 
 - **Which board:** when the bus has power the sketch looks for a third MCP23017 (U3, I²C 0x22). Found: BUSDRV-C. The banner and the power-on note say which:
   - `s5-bus-driver blocks-1 io-2 clk-1 walk-1 2026-11-22 BUSDRV-B`

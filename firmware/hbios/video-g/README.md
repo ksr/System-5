@@ -2,9 +2,9 @@
 
 HBIOS for the VIDEO-G card (`hardware/video-g/DESIGN.md`): made 2026-11-01 from v1.0.4 for the emulator
 (`python3 -m s5emu --video g`), and **on v1.0.8 since 2026-11-20** (Ken: "a VIDEO-G HBIOS built on v1.0.8"), which
-makes it the ROM for the new card set: CPU Rev D, the IO panel and VIDEO-G. **Not burned; VIDEO-G is not built yet.**
+makes it the ROM for the new card set: CPU Rev D, the IO panel and VIDEO-G. **Not burned; VIDEO-G is not built yet (held, not ordered: Ken, 2026-12-02).**
 It is also the ROM for the 6845 card **Rev B-Clean-Keyboard** (`hardware/video-6845/kicad/rev-b-clean-keyboard`,
-2026-11-20, not built), which has its key and status where VIDEO-G has them (7802, 7804) and whose 6845 takes this
+2026-11-20; ordered 2026-12-02, not built yet), which has its key and status where VIDEO-G has them (7802, 7804) and whose 6845 takes this
 ROM's 64 x 25 table as it is (a 1.5 MHz character clock and eight lines a row on both cards): in both emulators the
 monitor and Elf/OS 5.1.1 run on it (`software/s5emu/tests/test_hw_videokbd.py`).
 `firmware/hbios/v1.0.4/` and `v1.0.8/` are unchanged.

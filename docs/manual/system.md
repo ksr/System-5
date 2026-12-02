@@ -18,13 +18,13 @@ The bus itself is in [bus.md](bus.md); each card has its own chapter; programmin
 | IO (1861 + keyboard) | Rev A | PS/2 keyboard through a PAK-VI decoder and a PIC16F84 into a CDP1852 port; a CDP1861 graphics chip (not used) | [io-card.md](io-card.md) |
 | IDE/CF | Rev A | Mike Riley's 8-bit IDE interface: a CompactFlash card in an IDE adapter holds ELF/OS | [ide-cf-card.md](ide-cf-card.md) |
 | Bus driver | Rev B (BUSDRV-B), working since 2026-10-30; plugged in for tests | test card: an Arduino Nano runs bus cycles in place of the CPU, to bring up the other cards, or steps the CPU's clock and traces it | [bus-driver-card.md](bus-driver-card.md) |
-| Breadboard prototype, front panel | Rev A design only (2005) / Rev A design only (2026-11-22) | | [other-cards.md](other-cards.md), [front-panel.md](front-panel.md) |
+| Breadboard prototype, front panel | Rev A design only (2005) / Rev A drawn 2026-11-22, ordered 2026-12-02, not built | | [other-cards.md](other-cards.md), [front-panel.md](front-panel.md) |
 
 Which revisions were ordered, built or only drawn is recorded in `hardware/FABRICATED.md`.
 
 ## The 2026 machine: settings for the next order
 
-The tables above and below describe the machine as it runs today (2005 cards on the 2009 backplane). The next order builds a different machine on the bus Rev D. This section is the one place that gives its settings. Each card's own chapter explains its jumpers; where a chapter gives a different "as set" position, this table is the one to build to. (Written 2026-11-28 after the independent design review, which found no single list and five files that disagreed on CPU Rev D's flags.)
+The tables above and below describe the machine as it runs today (2005 cards on the 2009 backplane). The next order builds a different machine on the bus Rev D. This section is the one place that gives its settings. (2026-12-02: the bus Rev D, CPU Rev D, the IO panel, the front panel, the 6845 Rev B-Clean-Keyboard and BUSDRV-C were ordered that day, not built yet; VIDEO-G TEXT and GFX are held, not ordered, so the 6845 Rev B-Clean-Keyboard is the video card this machine will first be built with.) Each card's own chapter explains its jumpers; where a chapter gives a different "as set" position, this table is the one to build to. (Written 2026-11-28 after the independent design review, which found no single list and five files that disagreed on CPU Rev D's flags.)
 
 **The cards:** backplane Rev D; CPU Rev D; memory Rev E (MEM3-E, the built card); IDE/CF Rev A (the built card); the IO panel Rev A, with or without the front panel Rev A on its ribbon; and **one** video card: either VIDEO-G (TEXT and GFX) or the 6845 card Rev B-Clean-Keyboard, **never both** (both sit in block 7 and both have the key at 7802).
 

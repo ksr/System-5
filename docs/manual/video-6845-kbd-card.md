@@ -2,7 +2,7 @@
 
 This card is the 2005 6845 video card (Rev B, [video-6845-card.md](video-6845-card.md)) with a PS/2 keyboard added, so that one card is the whole console: the text display as Rev B makes it, and the keyboard section of VIDEO-G TEXT ([video-g-text-card.md](video-g-text-card.md)), read the same way. It takes the place of the 2005 IO card's keyboard path (PAK-VI, PIC16F84, CDP1852).
 
-- Board status: **drawn and routed, not ordered, not built.** Four layers since 2026-11-28 (GND and VCC planes inside), 190.5 × 106.565 mm. `pcb-check --layers 4 --tests` at `d188b00` (2026-11-29, the board as it is now): no failures, 0 warnings. It is on the next order (`pcb-check/orders/next-order.md`); its own base, Rev B-Clean, is not (Ken, 2026-11-20: "no version with keyboard only").
+- Board status: **ordered at JLCPCB on 2026-12-02** (Y61-2000765A, 5 pcs), **not built yet** (`hardware/FABRICATED.md`). Four layers since 2026-11-28 (GND and VCC planes inside), 190.5 × 106.565 mm. `pcb-check --layers 4 --tests` at `d188b00` (2026-11-29): no failures, 0 warnings; `pcb-check --archive` on the files sent, at `b625978`: the same (`order-2026-12-02-revB-Clean-Keyboard/`). Its own base, Rev B-Clean, is not ordered (Ken, 2026-11-20: "no version with keyboard only").
 - KiCad: `hardware/video-6845/kicad/rev-b-clean-keyboard/`, made by `gen/build.sh` from Rev B-Clean's files each run (`MASTER`). The full record, with every decision and check, is that folder's `README.md`. The redrawn schematic is `schematic/` there, and in the book `pdf/system5-schematics.pdf`.
 - **Never fitted together with VIDEO-G** (Ken, 2026-11-20): both answer in block 7 and both have the key at 7802.
 

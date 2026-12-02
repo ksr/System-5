@@ -1,6 +1,8 @@
 # System-5 front panel, Rev A
 
-Drawn 2026-11-22. Not ordered, not built.
+Drawn 2026-11-22. **Ordered at JLCPCB on 2026-12-02, Y58-2000765A (5 pcs, 2 layers); not received, not built yet.**
+`pcb-check --archive` checked and stored the files sent, from elf `b625978`, in `order-2026-12-02-revA/` (its report: no
+failures, 0 warnings), and this folder's `FABRICATED.md` records the order.
 
 A board that mounts as the front of a case and carries the machine's hand controls and displays. One 50-way ribbon
 joins it to the IO panel card; nothing goes to the CPU card.
@@ -198,4 +200,5 @@ and Ken must have seen the result.
 
 - How the panel is held in a case, and whether a plate goes in front of it, is not decided. The toggles are the IO
   card's Marquardt M9040P, 0.5 in apart.
-- J1's solder joints on the front, and the logic row on the front: Ken has not seen the board yet.
+- J1's solder joints on the front, and the logic row on the front: Ken has not seen the board yet. **[2026-12-02]**
+  Ordered as drawn, so seen and accepted with the order.

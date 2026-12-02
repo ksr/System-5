@@ -5,7 +5,7 @@ It does not work alone. It stands in the slot next to the TEXT board and takes t
 The TEXT chapter, [video-g-text-card.md](video-g-text-card.md), has what the two boards share: the address map, the status register, the display formats and the ribbon's pin map.
 The circuit is the graphics layer of YACC1's Video V2.0, without its direct mode and with its plane register replaced by a Y register.
 
-- **VIDEO-G 1.0 GFX**: drawn 2026-11-01, made memory-mapped and routed 2026-11-17 (with its PWR LED that evening). `pcb-check --tests` passed at `38fc4d0` (2026-11-25: no failures, 0 warnings). Since then the design review's HCT parts and R8-R11, routed again (2026-11-28), and the FTDI marks (2026-11-29/30): `pcb-check --layers 4 --tests` at `87b8e1b`, the board as it is now: no failures, 0 warnings. **Not ordered, not built** (`hardware/FABRICATED.md`).
+- **VIDEO-G 1.0 GFX**: drawn 2026-11-01, made memory-mapped and routed 2026-11-17 (with its PWR LED that evening). `pcb-check --tests` passed at `38fc4d0` (2026-11-25: no failures, 0 warnings). Since then the design review's HCT parts and R8-R11, routed again (2026-11-28), and the FTDI marks (2026-11-29/30): `pcb-check --layers 4 --tests` at `87b8e1b`, the board as it is now: no failures, 0 warnings. **Held, not ordered** (Ken, 2026-12-02: it was on the next order until then), **not built** (`hardware/FABRICATED.md`).
 - KiCad: `hardware/video-g/kicad/gfx-1.0/`, generated from `gen/netlist.py` and `gen/place.py` by `hardware/video-g/kicad/common/build.sh`; parts list `BOM.md`.
 - The design record: `hardware/video-g/DESIGN.md`, sections 3, 5 and 6.
 - The standard 141 × 96 mm card, 4 layers (In1 GND, In2 +5V), 19 ICs, the **30-pin** bus connector.

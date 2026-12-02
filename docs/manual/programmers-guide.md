@@ -48,7 +48,7 @@ The memory card in the machine, Rev E (MEM3-E, since 2026-10-31), decodes by jum
 | EF1, EF2, EF4 | not connected |
 | interrupt | only the 1861 can interrupt; with it off, interrupts never come |
 
-### The 2026 boards (designed, not built)
+### The 2026 boards (not built: six ordered on 2026-12-02, VIDEO-G held)
 
 The maps above are the machine as built. The boards designed in 2026 change two parts of them; each has its own chapter. The 2026 machine's EPROM holds the **VIDEO-G HBIOS** (`firmware/hbios/video-g`), which reads the keyboard at 7802 / 7804 on either new video card; the v1.0.x ROMs read it on port 1 ([system.md](system.md), "The 2026 machine").
 

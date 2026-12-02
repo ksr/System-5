@@ -2,7 +2,7 @@
 
 HBIOS v1.0.7 (v1.0.6, the machine's ROM since 2026-11-15, plus `@F1E0`) with a driver for the **IO panel card's
 real-time clock** behind the BIOS calls ELF/OS already makes (Ken, 2026-11-18: "rtc as planned"). Built and tried in
-the emulator only; **not burned**: the IO panel card is not built yet (`hardware/io-panel/kicad/rev-a/DESIGN.md`).
+the emulator only; **not burned**: the IO panel card is ordered (2026-12-02), not built yet (`hardware/io-panel/kicad/rev-a/DESIGN.md`).
 
 **For the 2026 machine burn the VIDEO-G HBIOS, not this ROM** (`firmware/hbios/video-g`, built on v1.0.8 with this
 clock driver): v1.0.8 reads the keyboard on port 1, so with either new video card (VIDEO-G TEXT or the 6845 Rev

@@ -1,7 +1,10 @@
 # 6845 video card Rev B-Clean-Keyboard: KiCad master (2026-11-20)
 
 > **Hand-maintained since 2026-11-20** (`MASTER`), made by `gen/build.sh` from Rev B-Clean's files each run.
-> **Not ordered, not built.** Ken, 2026-11-20: "now i want to add keyboard support to Rev B Clean, Call it
+> **Ordered at JLCPCB on 2026-12-02, Y61-2000765A (5 pcs, 4 layers); not received, not built yet.** `pcb-check
+> --archive` checked and stored the files sent, from elf `b625978`, in `order-2026-12-02-revB-Clean-Keyboard/` (its
+> report: no failures, 0 warnings), and this folder's `FABRICATED.md` records the order. (Until then: not ordered.)
+> Ken, 2026-11-20: "now i want to add keyboard support to Rev B Clean, Call it
 > Rev-b-clean-keyboard. Look at video-g for keyboard section only. Expand bus to the 36 pin bus and add jumpers
 > required to access keyboard. Rev-b-clean-keyboard and Video-g will never be used at the same time." Asked how the
 > CPU should read the keyboard: "Memory-mapped, as VIDEO-G". Later the same day: "ok to grow card if needed", and "it
@@ -251,6 +254,7 @@ As Rev B-Clean (`../rev-b-clean/README.md`: IC8 a 74LS163, the character EPROM, 
   this is the result for the board as it is.
 - **Before an order:** Ken's look at that result, at `check-*.png` (four of them now, In1 and In2 too) and at the fab's
   gerber viewer; then 4 layers on the order form, 1.6 mm. (A change to the board means `pcb-check --tests` again.)
+  **[2026-12-02] Done: ordered, 4 layers (Y61-2000765A).**
 
 ## Checks of the two-layer board (2026-11-24; first made 2026-11-20)
 

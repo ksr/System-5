@@ -28,7 +28,7 @@ The next time, use **Code -> Codespaces** and pick the same Codespace.
 - **Clock** sets the emulated CPU clock: as fast as the Codespace can go, 2 MHz, 1.76 MHz, or 500 kHz, the speed of
   the machine as it stands today.
 - **Reset** is the CPU card's reset button.
-- Below the screen is the **IO panel card**, designed for the new 36-pin System-5 but not built: eight LEDs and two hex
+- Below the screen is the **IO panel card**, designed for the new 36-pin System-5, ordered 2026-12-02 but not built yet: eight LEDs and two hex
   displays (the data displays; the card itself also shows the bus address on four more) that show what a program writes with `OUT 4`, eight toggles that `INP 4` reads, an **INPUT** button
   (EF1 while held), **RUN**, **LOAD**, and the Q light.
   To toggle a program in, as on a COSMAC ELF: RUN off, LOAD on; for each byte set the toggles and press INPUT; then

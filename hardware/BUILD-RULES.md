@@ -7,7 +7,7 @@ at the end. When a rule changes, change its source and this page together.
 ## Scope
 
 - **Rules for new boards** (section 1) are for future work only. They do not apply to any board already built or
-  ordered (MEM3-E and BUSDRV-B, ordered 2026-10-20, are built and in use). When it is not clear whether a board counts as future work,
+  ordered (MEM3-E and BUSDRV-B, ordered 2026-10-20, are built and in use; the bus Rev D, CPU Rev D, the IO panel, the front panel, the 6845 Rev B-Clean-Keyboard and BUSDRV-C were ordered on 2026-12-02 and count as ordered from then). When it is not clear whether a board counts as future work,
   ask Ken before applying them. The 6845 Rev B stays the 2005 card; the rules are applied on Rev B-Clean
   (2026-11-20) and on VIDEO-G.
 - **Always ask Ken before changing a board that might be built, ordered or in production**, for any change at all.

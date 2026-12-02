@@ -7,7 +7,7 @@ Its bus side is my own: one dual-port RAM in place of BYTE's multiplexed 21L02s,
 - **In the machine: Rev B**, built 2005 (its chips came from the Rev A card). KiCad master with order files: `hardware/video-6845/kicad/rev-b/` (order on hold since 2026-10-09).
 - Rev A (the first working card, early 2005) is in `hardware/video-6845/eagle/rev-a/`.
 - Comparison with the BYTE article, part by part: `hardware/video-6845/BYTE-COMPARISON.md`.
-- The next revision, **Rev B-Clean-Keyboard** (2026, drawn, not built), adds a PS/2 keyboard and the 36-pin bus: [video-6845-kbd-card.md](video-6845-kbd-card.md).
+- The next revision, **Rev B-Clean-Keyboard** (2026, ordered 2026-12-02, not built), adds a PS/2 keyboard and the 36-pin bus: [video-6845-kbd-card.md](video-6845-kbd-card.md).
 
 ## Parts (Rev B)
 
@@ -45,7 +45,7 @@ Within the block, A11 picks the device:
 **Video RAM.** The IDT7134 is a true dual-port RAM: the bus and the display read it at the same time with no arbitration, so there is no "snow" and no waiting for retrace (System-4's 6116 card had both). The right port's A0–A10 come from the bus; its A11 is tied low, so the bus sees 2K. Its !OE is -MRD and its R/W is -MRW.
 
 **The CRTC.** The 6845's E is TPB, its R/W is -MRW, RS is A0 and its RESET is the bus -RESET. Its data pins are on the bus. E = TPB is why the bus driver card must pulse TPB in its memory cycles.
-(On Rev B-Clean-Keyboard, drawn 2026-11-20 and not built, the 6845 is write-only: R/W is on ground and E is NOT -MRW, so 7800 / 7801 cannot be read.)
+(On Rev B-Clean-Keyboard, drawn 2026-11-20, ordered 2026-12-02 and not built yet, the 6845 is write-only: R/W is on ground and E is NOT -MRW, so 7800 / 7801 cannot be read.)
 
 ## The video side
 

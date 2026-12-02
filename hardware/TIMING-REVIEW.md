@@ -80,7 +80,7 @@ Two things follow:
 
 **Check:** a scope on the 6845's E, R/W and a data line during a CRTC write. (Seen on the real bus, 2026-10-31: `hardware/cpu/eagle/rev-a/bringup/README.md`.)
 **Fix in a new revision:** gate R/W so it cannot rise before E falls, for example by latching -MWR at TPB's rising edge or by qualifying E with -MWR for writes.
-**Fixed on Rev B-Clean-Keyboard (2026-11-24, not built):** its 6845 is write-only, R/W on ground and E = NOT -MWR, the whole strobe. See [below](#rev-b-clean-keyboards-6845-2026-11-24). Rev B (in the machine) and Rev B-Clean keep T2-T5.
+**Fixed on Rev B-Clean-Keyboard (2026-11-24; ordered 2026-12-02, not built):** its 6845 is write-only, R/W on ground and E = NOT -MWR, the whole strobe. See [below](#rev-b-clean-keyboards-6845-2026-11-24). Rev B (in the machine) and Rev B-Clean keep T2-T5.
 
 ### T3-T5: the 6845's margins (Low)
 
@@ -172,7 +172,7 @@ The 1 MHz column is the first 6845 on a System-5 card that holds at 2 MHz with a
 
 ## VIDEO-G TEXT's 6845 (2026-11-24)
 
-`hardware/video-g/kicad/text-1.0`, not built. As first drawn a register write had E = TPB within -MRW, 6.5 T to 7 T, and the
+`hardware/video-g/kicad/text-1.0`, not built (held, not ordered: Ken, 2026-12-02). As first drawn a register write had E = TPB within -MRW, 6.5 T to 7 T, and the
 6845 could be read; with each strobe late or early on its own, E is as short as 109 ns at 1.76 MHz and 75 at 2, against the
 HD68B45's 220. Now it is write-only, as Rev B-Clean-Keyboard's: R/W on ground, E = the whole of -MRW (Ken: "write-only for
 row 1"). Margins in ns, worst case, from the netlist (`python3 -m s5emu.timing_videog`; tests `test_hw_videogbus.py`):

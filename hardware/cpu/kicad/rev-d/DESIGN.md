@@ -2,7 +2,7 @@
 
 A new System-5 CPU card for the 36-pin bus: the CDP1802, its clock, reset and run control, and a 4K boot EPROM with the boot remap.
 Nothing else: no 1861 video, no ribbon to an IO card. Started 2026-10-30 (Ken) and drawn the same day; this file collected the decisions
-and the proposals as they were made. **Status (2026-12-01): drawn and routed, not ordered.** Since 2026-11-21 a sixth LED, RAM, for the LOADED flag; since 2026-11-22 the boot reset on the bus (U11 74HC03, U12 a second DS1813-10, R9, R10; D1 gone; 51 parts); since 2026-11-27 its two dead-end ground pour pieces taken off (`e17035b`). **`pcb-check --tests` at `e17035b`: no failures, 0 warnings**, the board as it is (Board, and the sections at the end). The Rev A card (`../rev-a/`, `docs/manual/cpu-card.md`) is the reference.
+and the proposals as they were made. **Ordered at JLCPCB on 2026-12-02, Y59-2000765A (5 pcs); not received, not built yet.** `pcb-check --archive` checked and stored the files sent, from elf `b625978`, in `order-2026-12-02-revD/` (its report: no failures, 0 warnings), and this folder's `FABRICATED.md` records the order. **Status (2026-12-01): drawn and routed, not ordered.** Since 2026-11-21 a sixth LED, RAM, for the LOADED flag; since 2026-11-22 the boot reset on the bus (U11 74HC03, U12 a second DS1813-10, R9, R10; D1 gone; 51 parts); since 2026-11-27 its two dead-end ground pour pieces taken off (`e17035b`). **`pcb-check --tests` at `e17035b`: no failures, 0 warnings** (Board, and the sections at the end); since 2026-12-01 J2 DEBUG's legend as a table (the last section; silkscreen only, `4d1da59`), the board as ordered. The Rev A card (`../rev-a/`, `docs/manual/cpu-card.md`) is the reference.
 
 ## Decided (Ken, 2026-10-30)
 
@@ -211,6 +211,7 @@ writing it (for Ken to review):
   drawn again. They belong to these two tracks: after a new route, see that INDEPENDENT still passes with no warning.
 - **Still to do before an order:** check the 36-pin card in the card guides (4.00 in); Ken's look at the pictures
   (`check-*.png`, the render) and the fab's gerber viewer; order it with the bus Rev D, whose 36-pin slots it needs.
+  **[2026-12-02]** Ordered with the bus Rev D (Y59, Y60); the card-guide fit is left for the build.
 
 ## What a reset boots, and the RAM LED (Ken, 2026-11-21)
 

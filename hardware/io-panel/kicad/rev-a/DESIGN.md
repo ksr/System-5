@@ -1,5 +1,7 @@
 # IO panel card Rev A: design notes
 
+**Ordered at JLCPCB on 2026-12-02, Y62-2000765A (5 pcs, 4 layers); not received, not built yet.** `pcb-check --archive` checked and stored the files sent, from elf `b625978`, in `order-2026-12-02-revA/` (its report: no failures, 1 warning, J2's LAYOUT, accepted), and this folder's `FABRICATED.md` records the order. "Not ordered" below is each section's state at its date.
+
 **Status (2026-12-01): a four-layer board since 2026-11-28 ("Four layers", the last section), routed afresh with every
 part where it stood; `pcb-check --layers 4 --tests` at `03367bf`: no failures, the J2 warning Ken accepted on
 2026-11-23; not ordered.** The lead of 2026-11-18, kept as the record: **Status (2026-11-18):** the card as Ken set it on 2026-11-17/18 — IN and OUT ports and INPUT's EF line on jumpers, a
@@ -256,7 +258,8 @@ button), and that a debug board's DMA with the button held never makes this card
 - **The 0.1 uF footprint's silkscreen outline** (`s5io.pretty/C025-050X050`, this board's copy) is drawn at the body:
   Eagle's 5 x 5 mm outline stood out of the courtyard, past the board edge at C15.
 - **To check before an order:** the M9040P toggles still to be had; the switch lever direction against a real part;
-  the Keystone 103 and the DS12885+ in stock; Ken's look at the pictures and the fab's viewer.
+  the Keystone 103 and the DS12885+ in stock; Ken's look at the pictures and the fab's viewer. **[2026-12-02]** Ordered;
+  Ken's look done with the order; the parts and the lever direction are left for the build.
 
 ## The bus address on four TIL311s (Ken, 2026-11-18)
 
@@ -928,4 +931,4 @@ helpful and reroute". It was:
 - **`pcb-check --layers 4 --tests`** at `03367bf`: **no failures, 1 warning**, J2's LAYOUT (accepted by Ken on 2026-11-23);
   the tests line (`tests.test_hw.IOPanel`, `tests.test_front_panel`, `tests.test_power_up`) passes. QA found it fit to
   merge (`f1c03bc`).
-- The order: **4 layers** (`pcb-check --layers 4`), at JLCPCB's 4-layer price.
+- The order: **4 layers** (`pcb-check --layers 4`), at JLCPCB's 4-layer price. **Ordered so on 2026-12-02 (Y62-2000765A).**

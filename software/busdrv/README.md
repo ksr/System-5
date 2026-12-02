@@ -60,7 +60,7 @@ python3 test_busdrv_c.py
 
 ## BUSDRV-C: the 36-pin card (2026-11-20)
 
-BUSDRV-C (`hardware/bus-driver/kicad/rev-c`, drawn, not built) runs the same firmware and the same tool. The firmware finds the card's third expander and says `BUSDRV-C` in its banner; on a BUSDRV-B the commands below answer `Error: needs BUSDRV-C`.
+BUSDRV-C (`hardware/bus-driver/kicad/rev-c`, ordered 2026-12-02, not built yet) runs the same firmware and the same tool. The firmware finds the card's third expander and says `BUSDRV-C` in its banner; on a BUSDRV-B the commands below answer `Error: needs BUSDRV-C`.
 **None of this has run on hardware.** It runs on the simulator (`--sim --rev C`, and `bringup.py --sim bus36` / `load`) and in the emulator (`python3 -m s5emu --hw --cpu-rev D --buslink`).
 
 What is new is that it works **with the CPU card in place**: CPU Rev D, the 6-way ribbon between the two DEBUG headers, the CPU card's JP1 on EXT. The bus driver is then the 1802's clock.

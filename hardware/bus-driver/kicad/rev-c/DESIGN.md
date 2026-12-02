@@ -6,7 +6,7 @@ it can pause, step and load memory** (LOAD mode and DMA IN), plus a **clock outp
 own pins. Started 2026-11-17 (Ken: "update bus driver to 36 pin so among other things it can drive load mode"; the
 backlog item of 2026-10-30). **The board is drawn (2026-11-18, section "Board"); the firmware and host tools are
 written (2026-11-20, section "Firmware and tools" at the end) and have run only in the simulator: there is no
-BUSDRV-C, bus Rev D or CPU Rev D to run them on.** This file collects the decisions and the proposals still to agree.
+BUSDRV-C, bus Rev D or CPU Rev D to run them on.** **Ordered at JLCPCB on 2026-12-02, Y57-2000765A (5 pcs); not received, not built yet.** `pcb-check --archive` checked and stored the files sent, from elf `b625978`, in `order-2026-12-02-revC/` (its report: no failures, 1 warning, the Nano's unused AREF and -RESET inputs), and this folder's `FABRICATED.md` records the order. The bus Rev D and CPU Rev D were ordered with it (Y60, Y59). This file collects the decisions and the proposals still to agree.
 BUSDRV-B (`../rev-b/README.md`) is the reference: what is not said here stays as there.
 
 ## Decided (Ken)
@@ -145,6 +145,8 @@ header on debug card going to non bus 32017 pins?"); nothing here is ordered or 
 
 ## On the next order (2026-12-01): the PWR LED in the corner, the pin names under their pins
 
+**[2026-12-02]** Ordered as this section leaves it (Y57-2000765A; above).
+
 Ken, 2026-12-01: **"Add BUSDRV-C"** (row 16 of `pcb-check/orders/next-order.md`). The review for the order (the board
 as it was at elf `54ad811`, against Ken's layout rules, the bus Rev D's 36 positions, CPU Rev D's DEBUG header and the
 sketch) found nothing to change but one question, the power LED's place; his answers changed the board as follows, on
@@ -182,7 +184,9 @@ the branch `fix/busdrv-c-led-corner`.
   J4" (`exempt_labels` in `pcb-check.ini`: every pin is named, and the title stands just past them; no silk change);
   the 23 texts at 0, "QA adds an exemption" (a per-text silk-angle setting in pcb-check, to be named in
   `pcb-check.ini` when it exists); DAMAGE, "Yes, fix pcb-check" (the pcb-check session). The final `pcb-check` run
-  waits for both.
+  waits for both. **[2026-12-01]** Both done (`silk_angle_exempt` for J2, J3 and J4 in `pcb-check.ini`, `f4e14e9`):
+  QA's `pcb-check --layers 2 --tests` at `f4e14e9`: no failures, 1 warning (DESIGN, AREF and RESET), DAMAGE 14 of 14;
+  and `--archive` at `b625978` the same.
 
 ## Firmware and tools (2026-11-20)
 
