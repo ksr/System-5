@@ -1,0 +1,46 @@
+PASS  LAYERS      ordering 2, board has 2 copper layers ['F.Cu', 'B.Cu'], zip has 2 copper files
+PASS  ERC         0 errors, 0 warnings 
+PASS  DRC         0 errors , 0 warnings (silkscreen notes are warnings)
+PASS  UNCONNECTED 0
+PASS  PARITY      0 board/schematic differences in nets or parts
+PASS  FRESH ZIP   every file matches the board
+PASS  ZIP CONTENT copper layers, nets per layer, routed nets and holes read back from the zip
+PASS  BYPASS CAPS all 0.1 uF at 2.54 mm
+PASS  NETLIST     identical net groups: 72 of 72; RESULT: MATCH
+PASS  PICTURES    look at each by eye: check-front-panel-rev-a-B_Cu.png, check-front-panel-rev-a-F_Cu.png
+
+RESULT: PASS - now look at the pictures, check the fab's gerber viewer and order 2 layers
+PASS  COPPER       2 layers, 330 plated holes and 301 pads rebuilt from the gerbers: 72 nets, no shorts or opens, against the schematic
+PASS  DESIGN       62 parts, 100 nets: rails fed, every power pin on a rail, no inputs floating, no output fights, 10 caps for 10 ICs
+NOTE  DESIGN       open-collector lines pulled up on another board, to confirm: -DMAIN, -RESET
+PASS  SUPPLY       one name for each rail
+PASS  ONE-PIN NETS none
+PASS  NAME + REV   'System-5 front panel  Rev A  2026', 1.40 mm tall
+PASS  URL          cottageworker.com
+PASS  POWER LED    LED9 through R1
+PASS  LABELS       every reference and value on the silk, and every text clear of the parts
+PASS  BODIES       every part drawn with its body
+PASS  POLARITY     LEDs and polarised capacitors the right way round
+PASS  THERMALS     reliefs on the planes
+PASS  POWER TRACKS planes, or tracks of 0.50 mm or more
+PASS  FAB LIMITS   track 0.200, hole 0.300, ring 0.150
+PASS  COMMITTED    the board, its zip and the files beside it are as committed, b625978
+PASS  ONE REV      A, in pcb-check.ini, the schematic, the zip's name
+PASS  PARTS LIST   58 parts of 39 kinds, and 5 sockets
+PASS  ORDERED      not ordered before
+PASS  FOOTPRINTS   every chip's pins and width as the real part's
+PASS  FIT          190.6 x 89.0 mm, 4 mounting holes
+PASS  PLUG EDGE    no right-angle DIN 41612 connector
+NOTE  SOURCING     obsolete: TIL311 x6 (U1 U2 U3 U4 U5 U6): TI's hex display with its own latch and decoder, made by no one for decades: new-old stock only, at a high price (as of 2026-11-22)
+PASS  LAYOUT       no bus connector along one edge, so no front edge to check
+PASS  DRAWING      landscape sheet, as the board
+PASS  BUS PINS     no bus connector to check
+PASS  SCHEMATIC    this board's, pad for pad: reports/netlist.net, 72 of 72 net groups; the redrawn front-panel-rev-a-schematic, 72 of 72 (read only: nothing is redrawn here)
+PASS  LAYER ORDER  2 copper layers in order, by name, by content and in the job file
+PASS  OUTLINE      closed, 190.5 x 88.9 mm
+PASS  DRILL FILES  330 plated holes, 4 not plated, in a file of their own, all on the board
+PASS  INDEPENDENT  2 layers, 330 plated and 4 unplated holes, 301 pads, 72 nets: no shorts or opens, as COPPER; two methods agree
+PASS  DAMAGE       13 faults in copies of the zip: the independent check noticed 13 of 13, COPPER 9 of the 9 that change a connection; 4 seen by the independent check only: swap, swap-relabelled, no-pad-copper-F_Cu, no-pad-copper-B_Cu; 1 not applicable: plane-open; 36 s
+NOTE  DAMAGE       not applicable: a pad's joint to its plane cut: every pad of an area's net also has a track, a via or a neighbour of its net beside it
+
+RESULT: no failures, 0 warning(s). Work files: /var/folders/mv/xrgd0shx1rv1b5k3fb8dkcfc0000gp/T/pcb-check-6wse4vym

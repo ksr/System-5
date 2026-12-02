@@ -1,0 +1,46 @@
+PASS  LAYERS      ordering 2, board has 2 copper layers ['F.Cu', 'B.Cu'], zip has 2 copper files
+PASS  ERC         0 errors, 0 warnings 
+PASS  DRC         0 errors , 0 warnings (silkscreen notes are warnings)
+PASS  UNCONNECTED 0
+PASS  PARITY      0 board/schematic differences in nets or parts
+PASS  FRESH ZIP   every file matches the board
+PASS  ZIP CONTENT copper layers, nets per layer, routed nets and holes read back from the zip
+PASS  BYPASS CAPS all 0.1 uF at 2.54 mm
+PASS  NETLIST     identical net groups: 42 of 42; RESULT: MATCH
+PASS  PICTURES    look at each by eye: check-s5bus-d-B_Cu.png, check-s5bus-d-F_Cu.png
+
+RESULT: PASS - now look at the pictures, check the fab's gerber viewer and order 2 layers
+PASS  COPPER       2 layers, 362 plated holes and 357 pads rebuilt from the gerbers: 42 nets, no shorts or opens, against the schematic
+PASS  DESIGN       38 parts, 43 nets: rails fed, every power pin on a rail, no inputs floating, no output fights, 8 caps for 1 ICs
+PASS  SUPPLY       one name for each rail
+PASS  ONE-PIN NETS none
+PASS  NAME + REV   'System-5 bus  Rev D  2026', 1.50 mm tall
+PASS  URL          cottageworker.com
+PASS  POWER LED    D1 through R1
+PASS  LABELS       every reference and value on the silk, and every text clear of the parts
+PASS  BODIES       every part drawn with its body
+PASS  POLARITY     LEDs and polarised capacitors the right way round
+PASS  THERMALS     reliefs on the planes
+PASS  POWER TRACKS planes, or tracks of 0.50 mm or more
+PASS  FAB LIMITS   track 0.400, hole 0.400, ring 0.200
+PASS  COMMITTED    the board, its zip and the files beside it are as committed, b625978
+PASS  ONE REV      D, in pcb-check.ini, the schematic
+PASS  PARTS LIST   30 parts of 22 kinds, and 0 sockets
+PASS  ORDERED      not ordered before
+PASS  FOOTPRINTS   every chip's pins and width as the real part's
+PASS  FIT          244.5 x 116.1 mm, 8 mounting holes
+PASS  PLUG EDGE    no right-angle DIN 41612 connector
+PASS  SOURCING     no part in the table of 12 obsolete or hard-to-find kinds (as of 2026-11-22)
+PASS  LAYOUT       no bus connector along one edge, so no front edge to check
+PASS  DRAWING      landscape sheet, as the board
+PASS  BUS PINS     288 pins on J1 J2 J3 J4 J5 J6 J7 J8 as the bus definition has them
+PASS  SCHEMATIC    this board's, pad for pad: reports/netlist.net, 42 of 42 net groups; the redrawn s5bus-d-schematic, 42 of 42 (read only: nothing is redrawn here)
+PASS  LAYER ORDER  2 copper layers in order, by name, by content and in the job file
+PASS  OUTLINE      closed, 244.3 x 116.0 mm
+PASS  DRILL FILES  362 plated holes, 9 not plated, in a file of their own, all on the board
+PASS  INDEPENDENT  2 layers, 362 plated and 9 unplated holes, 357 pads, 42 nets: no shorts or opens, as COPPER; two methods agree
+PASS  DAMAGE       12 faults in copies of the zip: the independent check noticed 12 of 12, COPPER 8 of the 8 that change a connection; 4 seen by the independent check only: swap, swap-relabelled, no-pad-copper-F_Cu, no-pad-copper-B_Cu; 2 not applicable: plane-short-B_Cu, plane-open; 30 s
+NOTE  DAMAGE       not applicable: the copper area on B.Cu shorted at an antipad: no copper area on this layer
+NOTE  DAMAGE       not applicable: a pad's joint to its plane cut: every pad of an area's net also has a track, a via or a neighbour of its net beside it
+
+RESULT: no failures, 0 warning(s). Work files: /var/folders/mv/xrgd0shx1rv1b5k3fb8dkcfc0000gp/T/pcb-check-a_7qw5gq

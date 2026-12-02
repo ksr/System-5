@@ -1,0 +1,46 @@
+PASS  LAYERS      ordering 2, board has 2 copper layers ['F.Cu', 'B.Cu'], zip has 2 copper files
+PASS  ERC         0 errors, 0 warnings 
+PASS  DRC         0 errors , 0 warnings (silkscreen notes are warnings)
+PASS  UNCONNECTED 0
+PASS  PARITY      0 board/schematic differences in nets or parts
+PASS  FRESH ZIP   every file matches the board
+PASS  ZIP CONTENT copper layers, nets per layer, routed nets and holes read back from the zip
+PASS  BYPASS CAPS all 0.1 uF at 2.54 mm
+PASS  NETLIST     identical net groups: 64 of 64; RESULT: MATCH
+PASS  PICTURES    look at each by eye: check-busdrv-c-B_Cu.png, check-busdrv-c-F_Cu.png
+
+RESULT: PASS - now look at the pictures, check the fab's gerber viewer and order 2 layers
+PASS  COPPER       2 layers, 213 plated holes and 201 pads rebuilt from the gerbers: 64 nets, no shorts or opens, against the schematic
+WARN  DESIGN       3 inputs left floating: U4: 18(AREF_18),3(~{RESET}_3),28(~{RESET}_28)
+PASS  SUPPLY       one name for each rail
+PASS  ONE-PIN NETS none
+PASS  NAME + REV   'System-5 bus driver  Rev C  2026', 1.20 mm tall
+PASS  URL          cottageworker.com
+PASS  POWER LED    LED1 through R6
+PASS  LABELS       every reference and value on the silk, and every text clear of the parts
+NOTE  LABELS       3 parts labelled by function, without their reference or value, as pcb-check.ini allows: LED1, J2, J4 (Ken 2026-11-18, the LEDs labelled by their function alone (PWR); Ken 2026-12-01, "Exempt J2 and J4": every pin is named, and the title stands just past them)
+NOTE  LABELS       23 silk texts not at the reading angle 270, as pcb-check.ini's silk_angle_exempt allows: J2 9, J3 8, J4 6 (Ken 2026-12-01, the pin names upright, one under each pin ("lets have the text fir j2 and j3 rb veritcally such that each label is 'under' each pin"; J4 "close for debug how about the numbers line up on top of each other. 2 over 1, 4 over 3, etc", "Option A, route it"))
+PASS  BODIES       every part drawn with its body
+PASS  POLARITY     LEDs and polarised capacitors the right way round
+PASS  THERMALS     reliefs on the planes
+PASS  POWER TRACKS planes, or tracks of 0.50 mm or more
+PASS  FAB LIMITS   track 0.200, hole 0.300, ring 0.150
+PASS  COMMITTED    the board, its zip and the files beside it are as committed, b625978
+PASS  ONE REV      C, in pcb-check.ini, the schematic
+PASS  PARTS LIST   22 parts of 15 kinds, and 3 sockets
+PASS  ORDERED      not ordered before
+PASS  FOOTPRINTS   every chip's pins and width as the real part's
+PASS  FIT          139.8 x 101.7 mm, 0 mounting holes
+PASS  PLUG EDGE    no right-angle DIN 41612 connector
+PASS  SOURCING     no part in the table of 12 obsolete or hard-to-find kinds (as of 2026-11-22)
+PASS  LAYOUT       the panel parts at the right edge, the bus at the left
+PASS  DRAWING      landscape sheet, as the board
+PASS  BUS PINS     36 pins on J1 as the bus definition has them
+PASS  SCHEMATIC    this board's, pad for pad: reports/netlist.net, 64 of 64 net groups; the redrawn busdrv-c-schematic, 64 of 64 (read only: nothing is redrawn here)
+PASS  LAYER ORDER  2 copper layers in order, by name, by content and in the job file
+PASS  OUTLINE      closed, 139.7 x 101.6 mm
+PASS  DRILL FILES  213 plated holes, all on the board
+PASS  INDEPENDENT  2 layers, 213 plated and 0 unplated holes, 201 pads, 64 nets: no shorts or opens, as COPPER; two methods agree
+PASS  DAMAGE       14 faults in copies of the zip: the independent check noticed 14 of 14, COPPER 10 of the 10 that change a connection; 4 seen by the independent check only: swap, swap-relabelled, no-pad-copper-F_Cu, no-pad-copper-B_Cu; 28 s
+
+RESULT: no failures, 1 warning(s). Work files: /var/folders/mv/xrgd0shx1rv1b5k3fb8dkcfc0000gp/T/pcb-check-sc5r9sn4
