@@ -191,6 +191,40 @@ class HBIOS(unittest.TestCase):
         assert c.R[3] == 0x0103 and c.R[2] == 0x6FF0, "the type routine did not come back to its caller as it was"
         return b.m, c.cycles
 
+    @staticmethod
+    def type_chars(chars, rows=25, cursor=(0x76, 0x00)):
+        """type_char for each of chars in turn, the memory kept between them -> memory"""
+        from s5emu.cpu import CPU1802
+        with open(VG_ROM, "rb") as f: rom = f.read()
+        class Bus:
+            def __init__(s): s.m = bytearray(65536); s.m[0xF000:] = rom
+            def read(s, a): return s.m[a]
+            def write(s, a, v):
+                if a < 0xF000 and a != 0x7804: s.m[a] = v
+            def out(s, n, v): pass
+            def inp(s, n): return 0
+            def ef(s, n): return False
+        b = Bus()
+        b.m[0x7804] = 0x80 | (0x10 if rows == 31 else 0)
+        b.m[0x7000:0x7800] = b"." * 0x800
+        b.m[0x77FE], b.m[0x77FF] = cursor
+        b.m[0x0100:0x0104] = bytes([0xD4, 0xF2, 0x03, 0x00])
+        for ch in chars:
+            c = CPU1802(b); c.P = 3; c.X = 2; c.R[2] = 0x6FF0; c.R[3] = 0x0100; c.R[4] = 0xFA7B; c.R[5] = 0xFA8D
+            c.D = ch; n = 0
+            while not (c.P == 3 and c.R[3] == 0x0103) and n < 200000: c.step(); n += 1
+            assert c.R[3] == 0x0103 and c.R[2] == 0x6FF0, "the type routine did not come back to its caller as it was"
+        return b.m
+
+    def test_backspace_into_the_row_above_then_type(self):
+        """QA, 2026-12-01: GBASIC wraps at column 64 with CR LF and its backspaces then take HBIOS's cursor back into the
+        row above, to column 0 of an odd row (75C0 on NTSC, 7740 on the 5151's table). Letters typed there go on,
+        one cell each: the clamp stops the cursor only at the exact cell past the bottom row (Ken: "Clamp and fix docs")"""
+        for rows, cur, top in ((25, (0x76, 0x00), 0x75C0), (31, (0x77, 0x80), 0x7740)):
+            m = self.type_chars([8] * 64 + [ord("A"), ord("B"), ord("C")], rows=rows, cursor=cur)
+            self.assertEqual(bytes(m[top:top + 3]), b"ABC", "%d rows" % rows)
+            self.assertEqual(m[0x77FE] << 8 | m[0x77FF], top + 3, "%d rows" % rows)
+
     def test_line_feed(self):
         """NTSC (MONITOR 0): rows 1-24 move up, row 24 is blanked, rows 25-31 (not on the screen) and the cursor kept
         at 77FE / 77FF are left alone; about 45 ms at 1.76 MHz (8 clocks a machine cycle). Unchanged by the 5151

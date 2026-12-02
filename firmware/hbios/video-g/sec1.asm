@@ -226,7 +226,9 @@ cont1:        	sex 2
 cr:		sep r4           ; RC = the bottom row's start: 7600, or 7780 at 64 x 31 (vend, 2026-12-01)
 		dw  vend
 		br  update       ; Update cursor position
-		db  0f8h,00h,0ach ; (unused: three bytes of the old code, left so that nothing after it moves)
+; nadv: the clamp's "step on" (in the three bytes the old carriage return left, beside update: a short branch)
+nadv:		inc rc         ; the next cell, as before
+		br  update
 ;
 ; Process a line feed: scroll the visible rows (at F300)
 ;
@@ -241,7 +243,7 @@ bs:             dec rc         ; Register C is character pointer
 ;
 ; Process Normal Character
 ;
-normal:         lbr nclamp     ; store it and step on, but not beyond the cell past the bottom row (nclamp, 2026-12-01)
+normal:         lbr nclamp     ; store it and step on, but not beyond the exact cell past the bottom row (nclamp)
 ;
 ; Update Cursor position: R14/R15 = RC - 7000, through 7800 / 7801 (RF is saved above and restored at outdn)
 ;
@@ -1288,26 +1290,59 @@ e_vmda:				; (build.py: must not pass FA00)
 
 ;
 ;
-; nclamp: a character stored at RC and the cursor stepped on, as before, except in the cell just past the bottom row
-; (7640 on NTSC, 77C0 on the 5151's table), where it stays. HBIOS does not wrap: a line still reaches that one cell past
-; the row's end as before (so a line that fits, even one of exactly 64 columns followed by backspaces, does what it
-; did), and goes no further. On the 5151's table a line over 123 characters used to go on through row 31, the
-; cursor's two bytes and into VIDEO-G's registers at 7800 (a Y at 7804 turned the text off: QA, 2026-12-01).
-; Ken: "Clamp and fix docs". The test: RC's low byte, bit 7 dropped, = 40h; near the bottom row only the cell past it
-; has that (7600-763F are 00-3F and 7640 is 40; 7780-77BF are 80-BF and 77C0 is C0). In the BIOS's free bytes before
-; FC00 and FADA (bios.asm's org 0fc00h and org 0fadah), as the monitor hook at F9EB is.
-		org 0fbf7h
+; nclamp: a character stored at RC and the cursor stepped on, as before, except at the exact cell past the bottom row:
+; the bottom row's start (vend: 7600, or 7780 on the 5151's table) + 64, so 7640 or 77C0, where it stays. HBIOS does
+; not wrap: a line still reaches that one cell as before (a line that fits, even one of exactly 64 columns followed by
+; backspaces, does what it did) and goes no further. On the 5151's table a line over 123 characters used to go on
+; through row 31, the cursor's two bytes and into VIDEO-G's registers at 7800 (a Y at 7804 turned the text off).
+; Ken: "Clamp and fix docs" (2026-12-01). The first clamp (f88b211) tested a low-byte pattern (low byte, bit 7
+; dropped, = 40h), which column 0 of every odd row has too: after GBASIC's wrap its backspaces take the cursor there,
+; and every letter then landed on one cell (QA). This one compares the whole address with the mode's own cell.
+; RC is kept on the stack round the call (vend sets RC and uses RF), the two differences in RF, then RC back.
+; In the BIOS's free bytes: FFE3-FFF0 and FFD5-FFDF (between its SCRT entries at FFE0 / FFF1 and before FFE0), FBF7
+; and FAD3 (before its org 0fc00h and org 0fadah), and F0FC and nadv (page F0, beside update).
+		org 0ffe3h
 nclamp:		glo re         ; the character
 		str rc         ; at RC
-		glo rc
-		shl            ; the low byte, bit 7 dropped, x 2
-		xri 80h        ; 0: RC is the cell past the bottom row
+		glo rc         ; RC on the stack: low at M(S), high at M(S-1)
+		stxd
+		ghi rc
+		stxd
+		sep r4         ; RC = the bottom row's start (7600 or 7780)
+		dw  vend
+		irx            ; R2 at the cursor's high byte
+		ghi rc
 		lbr nclamp2
-e_nclamp:			; (build.py: must not pass FC00)
+e_nclamp:			; (build.py: must not pass FFF1)
+		org 0ffd5h
+nclamp2:	xor            ; the high bytes' difference
+		phi rf
+		irx            ; R2 at the cursor's low byte
+		glo rc
+		adi 40h        ; the cell past the bottom row: start + 64 (40h or C0h, no carry)
+		xor            ; the low bytes' difference
+		plo rf
+		lbr nclamp3
+e_nclamp2:			; (build.py: must not pass FFE0)
+		org 0fbf7h
+nclamp3:	ldx            ; RC back from the stack
+		plo rc
+		dec r2
+		ldx
+		phi rc
+		inc r2         ; R2 where it was
+		lbr nclamp4
+e_nclamp3:			; (build.py: must not pass FC00)
 		org 0fad3h
-nclamp2:	lbz update     ; there: the cursor stays
-		inc rc         ; elsewhere: the next cell, as before
-		lbr update
-e_nclamp2:			; (build.py: must not pass FADA)
+nclamp4:	glo rf         ; both differences 0: RC is that cell
+		str r2
+		ghi rf
+		or
+		lbr nclamp5
+e_nclamp4:			; (build.py: must not pass FADA)
+		org 0f0fch
+nclamp5:	bnz nadv       ; elsewhere: the next cell
+		br  update     ; there: the cursor stays
+e_nclamp5:			; (build.py: must not pass F100)
 
 #endif

@@ -69,8 +69,24 @@ As in v1.0.4, a character typed past column 63 goes off the screen (HBIOS does n
 where the cursor then stays and further characters land (Ken: "Clamp and fix docs"). Before, on the 5151's table a line
 over 123 characters ran through row 31, the cursor's two bytes and into VIDEO-G's registers at 7800: a `Y` at 7804
 turned the text off (QA, 2026-12-01). On NTSC the monitor's 256-character line kept it inside the hidden rows. A line
-that fits, even one of exactly 64 columns followed by backspaces, does what it did: `normal` (F0A6) is `LBR nclamp`,
-the clamp is at FBF7-FBFF and FAD3-FAD9, in the BIOS's free bytes.
+that fits, even one of exactly 64 columns followed by backspaces, does what it did.
+
+The clamp compares the whole cursor address with **that one cell, the bottom row's start (from `vend`) + 64**. The first
+clamp (merged in f88b211) tested a pattern instead: low byte, bit 7 dropped, = 40h. Column 0 of every odd row has that
+pattern too. After GBASIC's wrap at column 64 its backspaces take the cursor up to such a cell (75C0 on NTSC, 7740 on
+the 5151's table), and every letter typed then landed on that one cell: 70 A's, 70 backspaces and `PRINT 7` showed `7`
+(QA). Since 2026-12-01 (`fix/hbios-5151-clamp`), the cursor sits on the cell itself. `normal` (F0A6) is `LBR nclamp`:
+- `nclamp` stores the character and keeps the cursor on the stack round a call to `vend`, which sets RC and uses RF;
+- it puts the two bytes' differences in RF and takes the cursor back;
+- it steps on unless both differences are 0.
+
+It is in the BIOS's free bytes: FFE3-FFF0 and FFD5-FFDF (between its SCRT entries at FFE0 and FFF1, and before FFE0),
+FBF7-FBFF and FAD3-FAD9, and in page F0 at F0FC-F0FF and `nadv` (F09A-F09C, the three bytes the old carriage return
+left). A typed character now costs the call to `vend` too.
+
+After a line past 64 columns, the screen and the monitor's line buffer disagree, as they did before the clamp. With the
+clamp, the characters after column 64 all land on 7640, so 5 backspaces after 70 characters erase visible columns
+63-59. Before the clamp they erased hidden cells, and the screen kept showing 64 characters.
 
 ## The IBM 5151 table (2026-12-01)
 
@@ -88,7 +104,7 @@ TEXT's J3 (`hardware/video-g/DESIGN.md` section 2, its warning and the figures a
 - **A carriage return and a line feed ask `vend`** (a subroutine, through the BIOS's SCRT) for the bottom row: 7600 or
   7780. The scroll copies up to it (rows 1-24, or 1-30) and blanks it. A line feed takes **52.9 ms** at 1.76 MHz on
   NTSC (50.0 before: two more instructions a pass, and the call) and **64.9 ms** on the 5151's table.
-- **What changed in the ROM: 129 bytes, nothing moved** (148 with the clamp above: `normal` F0A6-F0A8 and its two pieces). Changed in place:
+- **What changed in the ROM: 129 bytes, nothing moved** (179 with the clamp above, 50 of them: `normal` F0A6-F0A8, `nadv` F09A-F09C and the five pieces). Changed in place:
   - the start-up's last jump (F03D-F03E);
   - the carriage return (F095-F09C; three of its old bytes are left where they were);
   - `lf`'s jump (F09E-F09F);
@@ -101,7 +117,8 @@ TEXT's J3 (`hardware/video-g/DESIGN.md` section 2, its warning and the figures a
     FF00 and FA00 (as the monitor hook at F9EB is).
 
   `build.py` checks each new piece's limit. 172 bytes were still FF (md5 `4302a92fc7b49d540857e44a94e2f230`); with the
-  clamp 156 (md5 `44eb04ad551fd90d895dc2b9d0f749bf`).
+  first clamp 156 (md5 `44eb04ad551fd90d895dc2b9d0f749bf`); with the exact clamp 129 (md5
+  `ee913ce6795a0f86d4f4e20fa351afbf`).
 - **Tried in the emulator:** `software/s5emu/tests/test_videog.py`, classes `HBIOS` and `Monitor5151`:
   - each jumper setting loads its whole table;
   - 31 rows show, with the prompt on row 30;

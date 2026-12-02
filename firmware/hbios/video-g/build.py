@@ -65,7 +65,8 @@ def main():
                        ("E_VEND", 0xFD00), ("E_LFPRO", 0xF1E0), ("E_VINIT", 0xFE00), ("E_VINIT2", 0xFF00),
                        ("E_VMDA", 0xFA00),
                        # the cursor's clamp at the row's last cell (2026-12-01), in the BIOS's free bytes
-                       ("E_NCLAMP", 0xFC00), ("E_NCLAMP2", 0xFADA)):
+                       ("E_NCLAMP", 0xFFF1), ("E_NCLAMP2", 0xFFE0), ("E_NCLAMP3", 0xFC00), ("E_NCLAMP4", 0xFADA),
+                       ("E_NCLAMP5", 0xF100)):
         if sym[end] > limit:
             print("sec1.asm: the piece ending at %s runs to %04X, past %04X" % (end.lower(), sym[end] - 1, limit - 1)); return 1
     monext = sym["MONEXT"]; get, put = sym["RTCGET"], sym["RTCSET"]

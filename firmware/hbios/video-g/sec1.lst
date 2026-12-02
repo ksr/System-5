@@ -217,148 +217,150 @@
   217 f095: d4           cr:		sep r4           ; RC = the bottom row's start: 7600, or 7780 at 64 x 31 (vend, 2026-12-01)
   218 f096: fc ec        		dw  vend
   219 f098: 30 a9        		br  update       ; Update cursor position
-  220 f09a: f8 00 ac     		db  0f8h,00h,0ach ; (unused: three bytes of the old code, left so that nothing after it moves)
-  221 f09d:              ;
-  222 f09d:              ; Process a line feed: scroll the visible rows (at F300)
+  220 f09a:              ; nadv: the clamp's "step on" (in the three bytes the old carriage return left, beside update: a short branch)
+  221 f09a: 1c           nadv:		inc rc         ; the next cell, as before
+  222 f09b: 30 a9        		br  update
   223 f09d:              ;
-  224 f09d: c0 f1 d2     lf:		lbr lfpro      ; the prologue (save RC, the bottom row from vend), then the scroll
-  225 f0a0:              ;
-  226 f0a0:              ; Process Back Space
+  224 f09d:              ; Process a line feed: scroll the visible rows (at F300)
+  225 f09d:              ;
+  226 f09d: c0 f1 d2     lf:		lbr lfpro      ; the prologue (save RC, the bottom row from vend), then the scroll
   227 f0a0:              ;
-  228 f0a0: 2c           bs:             dec rc         ; Register C is character pointer
-  229 f0a1: f8 20        		ldi space       ; Clear postion with a space character
-  230 f0a3: 5c           		str rc         ;
-  231 f0a4: 30 a9        	        br  update     ; Update Cursor postion
-  232 f0a6:              ;
-  233 f0a6:              ; Process Normal Character
+  228 f0a0:              ; Process Back Space
+  229 f0a0:              ;
+  230 f0a0: 2c           bs:             dec rc         ; Register C is character pointer
+  231 f0a1: f8 20        		ldi space       ; Clear postion with a space character
+  232 f0a3: 5c           		str rc         ;
+  233 f0a4: 30 a9        	        br  update     ; Update Cursor postion
   234 f0a6:              ;
-  235 f0a6: c0 fb f7     normal:         lbr nclamp     ; store it and step on, but not beyond the cell past the bottom row (nclamp, 2026-12-01)
-  236 f0a9:              ;
-  237 f0a9:              ; Update Cursor position: R14/R15 = RC - 7000, through 7800 / 7801 (RF is saved above and restored at outdn)
+  235 f0a6:              ; Process Normal Character
+  236 f0a6:              ;
+  237 f0a6: c0 ff e3     normal:         lbr nclamp     ; store it and step on, but not beyond the exact cell past the bottom row (nclamp)
   238 f0a9:              ;
-  239 f0a9:              update:
-  240 f0a9: f8 78        		ldi high crtca	; RF = 7800, the 6845's address register
-  241 f0ab: bf           		phi rf
-  242 f0ac: f8 00        		ldi low crtca
-  243 f0ae: af           		plo rf
-  244 f0af: f8 0e        		ldi cur_h      ; CRTC High cursor register
-  245 f0b1: 5f           		str rf
-  246 f0b2: 1f           		inc rf
-  247 f0b3: 9c           		ghi rc         ; Get High portion of cursor postion
-  248 f0b4: fa 07        		ani 07h        ; the 6845 address: 64 x row + column, 0-7FF
-  249 f0b6: 5f           		str rf         ; cursor position high (7801)
-  250 f0b7: 2f           		dec rf
-  251 f0b8: f8 0f        		ldi cur_l      ; CRTC low cursor register
-  252 f0ba: 5f           		str rf
-  253 f0bb: 1f           		inc rf
-  254 f0bc: 8c           		glo rc
-  255 f0bd: 5f           		str rf         ; cursor positon low
-  256 f0be:              ;
-  257 f0be:              ; Store cursor position in memory
+  239 f0a9:              ; Update Cursor position: R14/R15 = RC - 7000, through 7800 / 7801 (RF is saved above and restored at outdn)
+  240 f0a9:              ;
+  241 f0a9:              update:
+  242 f0a9: f8 78        		ldi high crtca	; RF = 7800, the 6845's address register
+  243 f0ab: bf           		phi rf
+  244 f0ac: f8 00        		ldi low crtca
+  245 f0ae: af           		plo rf
+  246 f0af: f8 0e        		ldi cur_h      ; CRTC High cursor register
+  247 f0b1: 5f           		str rf
+  248 f0b2: 1f           		inc rf
+  249 f0b3: 9c           		ghi rc         ; Get High portion of cursor postion
+  250 f0b4: fa 07        		ani 07h        ; the 6845 address: 64 x row + column, 0-7FF
+  251 f0b6: 5f           		str rf         ; cursor position high (7801)
+  252 f0b7: 2f           		dec rf
+  253 f0b8: f8 0f        		ldi cur_l      ; CRTC low cursor register
+  254 f0ba: 5f           		str rf
+  255 f0bb: 1f           		inc rf
+  256 f0bc: 8c           		glo rc
+  257 f0bd: 5f           		str rf         ; cursor positon low
   258 f0be:              ;
-  259 f0be: f8 77        		ldi high vmem_ch
-  260 f0c0: bf           		phi rf
-  261 f0c1: f8 fe        		ldi low vmem_ch
-  262 f0c3: af           		plo rf
-  263 f0c4: 9c           		ghi rc
-  264 f0c5: 5f           		str rf
-  265 f0c6: 1f           		inc rf
-  266 f0c7: 8c           		glo rc
-  267 f0c8: 5f           		str rf
-  268 f0c9:              ;
-  269 f0c9:              ;restore registers
+  259 f0be:              ; Store cursor position in memory
+  260 f0be:              ;
+  261 f0be: f8 77        		ldi high vmem_ch
+  262 f0c0: bf           		phi rf
+  263 f0c1: f8 fe        		ldi low vmem_ch
+  264 f0c3: af           		plo rf
+  265 f0c4: 9c           		ghi rc
+  266 f0c5: 5f           		str rf
+  267 f0c6: 1f           		inc rf
+  268 f0c7: 8c           		glo rc
+  269 f0c8: 5f           		str rf
   270 f0c9:              ;
-  271 f0c9:              outdn:
-  272 f0c9: 60           		irx
-  273 f0ca: 72           		ldxa
-  274 f0cb: bc           		phi rc
-  275 f0cc: 72           		ldxa
-  276 f0cd: ac           		plo rc
-  277 f0ce: 72           		ldxa
-  278 f0cf: be           		phi re
-  279 f0d0: 72           		ldxa
-  280 f0d1: ae           		plo re
-  281 f0d2: 72           		ldxa
-  282 f0d3: bf           		phi rf
-  283 f0d4: f0           		ldx
-  284 f0d5: af           		plo rf
-  285 f0d6:              ;
-  286 f0d6: d5           outnochar:		sep r5         ; Return
-  287 f0d7:              ; (brk sits here, in the free bytes after the driver, so that the rest of the H list fits after inchar)
-  288 f0d7:              ;
-  289 f0d7:              ; Check for a break character: DF = 1 if a key waits and it is ESC (a key that waits is read either way, as before)
+  271 f0c9:              ;restore registers
+  272 f0c9:              ;
+  273 f0c9:              outdn:
+  274 f0c9: 60           		irx
+  275 f0ca: 72           		ldxa
+  276 f0cb: bc           		phi rc
+  277 f0cc: 72           		ldxa
+  278 f0cd: ac           		plo rc
+  279 f0ce: 72           		ldxa
+  280 f0cf: be           		phi re
+  281 f0d0: 72           		ldxa
+  282 f0d1: ae           		plo re
+  283 f0d2: 72           		ldxa
+  284 f0d3: bf           		phi rf
+  285 f0d4: f0           		ldx
+  286 f0d5: af           		plo rf
+  287 f0d6:              ;
+  288 f0d6: d5           outnochar:		sep r5         ; Return
+  289 f0d7:              ; (brk sits here, in the free bytes after the driver, so that the rest of the H list fits after inchar)
   290 f0d7:              ;
-  291 f0d7: e2           brk:		sex 2		; keep RF
-  292 f0d8: 8f           		glo rf
-  293 f0d9: 73           		stxd
-  294 f0da: 9f           		ghi rf
-  295 f0db: 73           		stxd
-  296 f0dc: f8 78        		ldi high vstat	; RF = 7804, the status register
-  297 f0de: bf           		phi rf
-  298 f0df: f8 04        		ldi low vstat
-  299 f0e1: af           		plo rf
-  300 f0e2: 0f           		ldn rf		; KEY-READY?
-  301 f0e3: f6           		shr
-  302 f0e4: 3b f6        		bnf bno		; no key: DF = 0 (SHR left it 0)
-  303 f0e6: f8 02        		ldi low kdata	; RF = 7802: the key
-  304 f0e8: af           		plo rf
-  305 f0e9: 0f           		ldn rf
-  306 f0ea: fb 1b        		xri 01bh       ; Check for ESC
-  307 f0ec: 3a f3                        bnz bnoclr     ; Not a break character
-  308 f0ee: f8 ff        		ldi 0ffh       ; Set DF to 1
-  309 f0f0: fe           		shl            ; Shift left D
-  310 f0f1: 30 f6        		br brkdone
-  311 f0f3: f8 00        bnoclr:		ldi 00         ; Clear DF
-  312 f0f5: fe           		shl            ;
-  313 f0f6:              bno:
-  314 f0f6: 60           brkdone:	irx		; RF back (IRX, LDXA, PHI, LDX, PLO leave DF alone)
-  315 f0f7: 72           		ldxa
-  316 f0f8: bf           		phi rf
-  317 f0f9: f0           		ldx
-  318 f0fa: af           		plo rf
-  319 f0fb: d5           		sep r5         ; Return
-  320 f0fc:              e_f0:				; (build.py: must not pass F100)
-  321 f0fc:              ;
-  322 f0fc:              ;
+  291 f0d7:              ; Check for a break character: DF = 1 if a key waits and it is ESC (a key that waits is read either way, as before)
+  292 f0d7:              ;
+  293 f0d7: e2           brk:		sex 2		; keep RF
+  294 f0d8: 8f           		glo rf
+  295 f0d9: 73           		stxd
+  296 f0da: 9f           		ghi rf
+  297 f0db: 73           		stxd
+  298 f0dc: f8 78        		ldi high vstat	; RF = 7804, the status register
+  299 f0de: bf           		phi rf
+  300 f0df: f8 04        		ldi low vstat
+  301 f0e1: af           		plo rf
+  302 f0e2: 0f           		ldn rf		; KEY-READY?
+  303 f0e3: f6           		shr
+  304 f0e4: 3b f6        		bnf bno		; no key: DF = 0 (SHR left it 0)
+  305 f0e6: f8 02        		ldi low kdata	; RF = 7802: the key
+  306 f0e8: af           		plo rf
+  307 f0e9: 0f           		ldn rf
+  308 f0ea: fb 1b        		xri 01bh       ; Check for ESC
+  309 f0ec: 3a f3                        bnz bnoclr     ; Not a break character
+  310 f0ee: f8 ff        		ldi 0ffh       ; Set DF to 1
+  311 f0f0: fe           		shl            ; Shift left D
+  312 f0f1: 30 f6        		br brkdone
+  313 f0f3: f8 00        bnoclr:		ldi 00         ; Clear DF
+  314 f0f5: fe           		shl            ;
+  315 f0f6:              bno:
+  316 f0f6: 60           brkdone:	irx		; RF back (IRX, LDXA, PHI, LDX, PLO leave DF alone)
+  317 f0f7: 72           		ldxa
+  318 f0f8: bf           		phi rf
+  319 f0f9: f0           		ldx
+  320 f0fa: af           		plo rf
+  321 f0fb: d5           		sep r5         ; Return
+  322 f0fc:              e_f0:				; (build.py: must not pass F100)
   323 f0fc:              ;
-  324 f100:              		org 0f100h
-  325 f100: e2           inchar:		sex 2		; keep RF on the stack (R2 = s on return, as on entry)
-  326 f101: 8f           		glo rf
-  327 f102: 73           		stxd
-  328 f103: 9f           		ghi rf
-  329 f104: 73           		stxd
-  330 f105: f8 78        		ldi high vstat	; RF = 7804, the status register
-  331 f107: bf           		phi rf
-  332 f108: f8 04        		ldi low vstat
-  333 f10a: af           		plo rf
-  334 f10b: 0f           inwait:		ldn rf		; Wait for an input character: KEY-READY (bit 0), polled, not EF3 (CPU Rev D has -EF
-  335 f10c: f6           		shr		; on EF4)
-  336 f10d: 3b 0b        		bnf inwait
-  337 f10f: f8 02        		ldi low kdata	; RF = 7802: Read character (the read clears KEY-READY)
-  338 f111: af           		plo rf
-  339 f112: 0f           		ldn rf
-  340 f113: 52           		str r2		; the character, in the free byte below the saved RF
-  341 f114: fa 80        		ani 080h       ; VIDEO-G: F1-F12, arrows etc. send 80h and up: return them, but no echo
-  342 f116: 3a 1e        		bnz innoecho
-  343 f118: 02           		ldn r2         ; the character again
-  344 f119: 22           		dec r2         ; Decrement (R2) Save inputed character across call
-  345 f11a: d4           		sep r4         ; Output the character
-  346 f11b: f2 03        		dw out         ;
-  347 f11d: 12           		inc r2         ; Increment (R2) restore inputed character
-  348 f11e: 60           innoecho:	irx		; RF back
-  349 f11f: 72           		ldxa
-  350 f120: bf           		phi rf
-  351 f121: f0           		ldx
-  352 f122: af           		plo rf
-  353 f123: 22           		dec r2		; the character, two below R2 (nothing has written there since)
-  354 f124: 22           		dec r2
-  355 f125: 02           		ldn r2         ; Get the input Character
-  356 f126: 12           		inc r2
-  357 f127: 12           		inc r2
-  358 f128: d5           		sep r5         ; Return
-  359 f129:              ;
-  360 f129:              ; The rest of the monitor's H list (v1.0.5), typed after montext
-  361 f129: 20 51 31 20  montext2:	db ' Q1 / Q0         turn Q on / off (SEQ / REQ)',10,13
+  324 f0fc:              ;
+  325 f0fc:              ;
+  326 f100:              		org 0f100h
+  327 f100: e2           inchar:		sex 2		; keep RF on the stack (R2 = s on return, as on entry)
+  328 f101: 8f           		glo rf
+  329 f102: 73           		stxd
+  330 f103: 9f           		ghi rf
+  331 f104: 73           		stxd
+  332 f105: f8 78        		ldi high vstat	; RF = 7804, the status register
+  333 f107: bf           		phi rf
+  334 f108: f8 04        		ldi low vstat
+  335 f10a: af           		plo rf
+  336 f10b: 0f           inwait:		ldn rf		; Wait for an input character: KEY-READY (bit 0), polled, not EF3 (CPU Rev D has -EF
+  337 f10c: f6           		shr		; on EF4)
+  338 f10d: 3b 0b        		bnf inwait
+  339 f10f: f8 02        		ldi low kdata	; RF = 7802: Read character (the read clears KEY-READY)
+  340 f111: af           		plo rf
+  341 f112: 0f           		ldn rf
+  342 f113: 52           		str r2		; the character, in the free byte below the saved RF
+  343 f114: fa 80        		ani 080h       ; VIDEO-G: F1-F12, arrows etc. send 80h and up: return them, but no echo
+  344 f116: 3a 1e        		bnz innoecho
+  345 f118: 02           		ldn r2         ; the character again
+  346 f119: 22           		dec r2         ; Decrement (R2) Save inputed character across call
+  347 f11a: d4           		sep r4         ; Output the character
+  348 f11b: f2 03        		dw out         ;
+  349 f11d: 12           		inc r2         ; Increment (R2) restore inputed character
+  350 f11e: 60           innoecho:	irx		; RF back
+  351 f11f: 72           		ldxa
+  352 f120: bf           		phi rf
+  353 f121: f0           		ldx
+  354 f122: af           		plo rf
+  355 f123: 22           		dec r2		; the character, two below R2 (nothing has written there since)
+  356 f124: 22           		dec r2
+  357 f125: 02           		ldn r2         ; Get the input Character
+  358 f126: 12           		inc r2
+  359 f127: 12           		inc r2
+  360 f128: d5           		sep r5         ; Return
+  361 f129:              ;
+  362 f129:              ; The rest of the monitor's H list (v1.0.5), typed after montext
+  363 f129: 20 51 31 20  montext2:	db ' Q1 / Q0         turn Q on / off (SEQ / REQ)',10,13
       f12d: 2f 20 51 30 
       f131: 20 20 20 20 
       f135: 20 20 20 20 
@@ -370,7 +372,7 @@
       f14d: 51 20 2f 20 
       f151: 52 45 51 29 
       f155: 0a 0d       
-  362 f157: 20 40 46 31  		db ' @F1C0           panel demo: toggles to LEDs, INPUT to Q',10,13
+  364 f157: 20 40 46 31  		db ' @F1C0           panel demo: toggles to LEDs, INPUT to Q',10,13
       f15b: 43 30 20 20 
       f15f: 20 20 20 20 
       f163: 20 20 20 20 
@@ -385,7 +387,7 @@
       f187: 50 55 54 20 
       f18b: 74 6f 20 51 
       f18f: 0a 0d       
-  363 f191: 20 48 20 20  		db ' H               this list',10,13,0
+  365 f191: 20 48 20 20  		db ' H               this list',10,13,0
       f195: 20 20 20 20 
       f199: 20 20 20 20 
       f19d: 20 20 20 20 
@@ -393,78 +395,78 @@
       f1a5: 73 20 6c 69 
       f1a9: 73 74 0a 0d 
       f1ad: 00          
-  364 f1ae:              ;
-  365 f1ae:              ; rawkey: D = the next key, waited for and not echoed (the disassembler's -- more --). Called through SCRT.
-  366 f1ae:              ; RF is used and not kept; every other register is left alone.
-  367 f1ae: f8 78        rawkey:		ldi high vstat	; RF = 7804, the status register
-  368 f1b0: bf           		phi rf
-  369 f1b1: f8 04        		ldi low vstat
-  370 f1b3: af           		plo rf
-  371 f1b4: 0f           rkwait:		ldn rf		; KEY-READY (bit 0)?
-  372 f1b5: f6           		shr
-  373 f1b6: 3b b4        		bnf rkwait
-  374 f1b8: f8 02        		ldi low kdata	; RF = 7802: the key (the read clears KEY-READY)
-  375 f1ba: af           		plo rf
-  376 f1bb: 0f           		ldn rf
-  377 f1bc: d5           		sep r5
-  378 f1bd:              e_f1:				; (build.py: must not pass F1C0)
-  379 f1bd:              
-  380 f1bd:              
+  366 f1ae:              ;
+  367 f1ae:              ; rawkey: D = the next key, waited for and not echoed (the disassembler's -- more --). Called through SCRT.
+  368 f1ae:              ; RF is used and not kept; every other register is left alone.
+  369 f1ae: f8 78        rawkey:		ldi high vstat	; RF = 7804, the status register
+  370 f1b0: bf           		phi rf
+  371 f1b1: f8 04        		ldi low vstat
+  372 f1b3: af           		plo rf
+  373 f1b4: 0f           rkwait:		ldn rf		; KEY-READY (bit 0)?
+  374 f1b5: f6           		shr
+  375 f1b6: 3b b4        		bnf rkwait
+  376 f1b8: f8 02        		ldi low kdata	; RF = 7802: the key (the read clears KEY-READY)
+  377 f1ba: af           		plo rf
+  378 f1bb: 0f           		ldn rf
+  379 f1bc: d5           		sep r5
+  380 f1bd:              e_f1:				; (build.py: must not pass F1C0)
   381 f1bd:              
-  382 f200:              		org 0f200h
-  383 f200: c0 f1 00     in:		lbr inchar
-  384 f203: c0 f0 5f     out:		lbr outchar
-  385 f206: c0 f0 d7     break:		lbr brk
-  386 f209: c0 ff 54     cold_entry:	lbr minimon
-  387 f20c:              ;
-  388 f20c:              ; Monitor commands added in HBIOS v1.0.5 (Ken, 2026-11-12): H lists the commands, B boots the OS from the CF card,
-  389 f20c:              ; D start:end disassembles (a screenful at a time, waiting for a key; D start alone shows one screenful), Q1 / Q0
-  390 f20c:              ; turn the 1802's Q output on / off. @F1C0 runs a small IO panel demo.
-  391 f20c:              ; Mike Riley's monitor (F900) goes back to its prompt when it does not know a command. build.py patches that one
-  392 f20c:              ; branch (F940: BNZ F913 becomes BNZ F9EB) and puts LBR monext in the 's free bytes at F9EB, so an unknown
-  393 f20c:              ; command comes here. On entry: RC.1 = the command character, RA = the hex number typed after it, X = 2, P = 3,
-  394 f20c:              ; SCRT set up (R4 call, R5 return). F913 is the monitor's prompt: it types test> and reads the next line.
-  395 f20c:              ;
-  396 f913:             monprompt:	equ 0f913h
-  397 ff09:             f_msg:		equ 0ff09h	; type the zero-terminated text at RF
-  398 ff15:             f_ltrim:	equ 0ff15h	; RF past spaces
-  399 ff45:             f_hexin:	equ 0ff45h	; RD = the hex number at RF; RF after it
-  400 ff48:             f_hexout2:	equ 0ff48h	; two hex digits of RD.0 to RF, RF after them
-  401 ff4b:             f_hexout4:	equ 0ff4bh	; four hex digits of RD to RF, RF after them
-  402 f20c: 9c           monext:		ghi rc		; the command character
-  403 f20d: fa df        		ani 0dfh	; lower case to upper case (b -> B, h -> H)
-  404 f20f: ff 42        		smi 'B'
-  405 f211: c2 f2 26     		lbz monboot	; B: boot the OS
-  406 f214: ff 02        		smi 'D'-'B'
-  407 f216: c2 f3 ec     		lbz mondis	; D: disassemble
-  408 f219: ff 04        		smi 'H'-'D'
-  409 f21b: c2 f2 2e     		lbz monhelp	; H: list the commands
-  410 f21e: ff 09        		smi 'Q'-'H'
-  411 f220: c2 f1 e3     		lbz monq	; Q1 / Q0: Q on / off
-  412 f223: c0 f9 13     		lbr monprompt	; anything else: back to the prompt, as before
-  413 f226:              ;
-  414 f226: f8 ff        monboot:	ldi high 0ff00h	; as @FF00: R0 = FF00, X = P = 0, then f_boot
-  415 f228: b0           		phi r0
-  416 f229: f8 00        		ldi low 0ff00h
-  417 f22b: a0           		plo r0
-  418 f22c: e0           		sex r0
-  419 f22d: d0           		sep r0
-  420 f22e:              ;
-  421 f22e: f8 f2        monhelp:	ldi high montext
-  422 f230: bf           		phi rf
-  423 f231: f8 43        		ldi low montext
-  424 f233: af           		plo rf
-  425 f234: d4           		sep r4		; f_msg types the text at RF
-  426 f235: ff 09        		dw 0ff09h
-  427 f237: f8 f1        		ldi high montext2	; the rest of the list, after the keyboard code
-  428 f239: bf           		phi rf
-  429 f23a: f8 29        		ldi low montext2
-  430 f23c: af           		plo rf
-  431 f23d: d4           		sep r4
-  432 f23e: ff 09        		dw 0ff09h
-  433 f240: c0 f9 13     		lbr monprompt
-  434 f243:              ;
-  435 f243: 4d 6f 6e 69  montext:	db 'Monitor commands (numbers in hex):',10,13
+  382 f1bd:              
+  383 f1bd:              
+  384 f200:              		org 0f200h
+  385 f200: c0 f1 00     in:		lbr inchar
+  386 f203: c0 f0 5f     out:		lbr outchar
+  387 f206: c0 f0 d7     break:		lbr brk
+  388 f209: c0 ff 54     cold_entry:	lbr minimon
+  389 f20c:              ;
+  390 f20c:              ; Monitor commands added in HBIOS v1.0.5 (Ken, 2026-11-12): H lists the commands, B boots the OS from the CF card,
+  391 f20c:              ; D start:end disassembles (a screenful at a time, waiting for a key; D start alone shows one screenful), Q1 / Q0
+  392 f20c:              ; turn the 1802's Q output on / off. @F1C0 runs a small IO panel demo.
+  393 f20c:              ; Mike Riley's monitor (F900) goes back to its prompt when it does not know a command. build.py patches that one
+  394 f20c:              ; branch (F940: BNZ F913 becomes BNZ F9EB) and puts LBR monext in the 's free bytes at F9EB, so an unknown
+  395 f20c:              ; command comes here. On entry: RC.1 = the command character, RA = the hex number typed after it, X = 2, P = 3,
+  396 f20c:              ; SCRT set up (R4 call, R5 return). F913 is the monitor's prompt: it types test> and reads the next line.
+  397 f20c:              ;
+  398 f913:             monprompt:	equ 0f913h
+  399 ff09:             f_msg:		equ 0ff09h	; type the zero-terminated text at RF
+  400 ff15:             f_ltrim:	equ 0ff15h	; RF past spaces
+  401 ff45:             f_hexin:	equ 0ff45h	; RD = the hex number at RF; RF after it
+  402 ff48:             f_hexout2:	equ 0ff48h	; two hex digits of RD.0 to RF, RF after them
+  403 ff4b:             f_hexout4:	equ 0ff4bh	; four hex digits of RD to RF, RF after them
+  404 f20c: 9c           monext:		ghi rc		; the command character
+  405 f20d: fa df        		ani 0dfh	; lower case to upper case (b -> B, h -> H)
+  406 f20f: ff 42        		smi 'B'
+  407 f211: c2 f2 26     		lbz monboot	; B: boot the OS
+  408 f214: ff 02        		smi 'D'-'B'
+  409 f216: c2 f3 ec     		lbz mondis	; D: disassemble
+  410 f219: ff 04        		smi 'H'-'D'
+  411 f21b: c2 f2 2e     		lbz monhelp	; H: list the commands
+  412 f21e: ff 09        		smi 'Q'-'H'
+  413 f220: c2 f1 e3     		lbz monq	; Q1 / Q0: Q on / off
+  414 f223: c0 f9 13     		lbr monprompt	; anything else: back to the prompt, as before
+  415 f226:              ;
+  416 f226: f8 ff        monboot:	ldi high 0ff00h	; as @FF00: R0 = FF00, X = P = 0, then f_boot
+  417 f228: b0           		phi r0
+  418 f229: f8 00        		ldi low 0ff00h
+  419 f22b: a0           		plo r0
+  420 f22c: e0           		sex r0
+  421 f22d: d0           		sep r0
+  422 f22e:              ;
+  423 f22e: f8 f2        monhelp:	ldi high montext
+  424 f230: bf           		phi rf
+  425 f231: f8 43        		ldi low montext
+  426 f233: af           		plo rf
+  427 f234: d4           		sep r4		; f_msg types the text at RF
+  428 f235: ff 09        		dw 0ff09h
+  429 f237: f8 f1        		ldi high montext2	; the rest of the list, after the keyboard code
+  430 f239: bf           		phi rf
+  431 f23a: f8 29        		ldi low montext2
+  432 f23c: af           		plo rf
+  433 f23d: d4           		sep r4
+  434 f23e: ff 09        		dw 0ff09h
+  435 f240: c0 f9 13     		lbr monprompt
+  436 f243:              ;
+  437 f243: 4d 6f 6e 69  montext:	db 'Monitor commands (numbers in hex):',10,13
       f247: 74 6f 72 20 
       f24b: 63 6f 6d 6d 
       f24f: 61 6e 64 73 
@@ -473,7 +475,7 @@
       f25b: 73 20 69 6e 
       f25f: 20 68 65 78 
       f263: 29 3a 0a 0d 
-  436 f267: 20 3f 61 64  		db ' ?addr           show 128 bytes from addr',10,13
+  438 f267: 20 3f 61 64  		db ' ?addr           show 128 bytes from addr',10,13
       f26b: 64 72 20 20 
       f26f: 20 20 20 20 
       f273: 20 20 20 20 
@@ -484,7 +486,7 @@
       f287: 66 72 6f 6d 
       f28b: 20 61 64 64 
       f28f: 72 0a 0d    
-  437 f292: 20 21 61 64  		db ' !addr bb bb ..  store bytes at addr',10,13
+  439 f292: 20 21 61 64  		db ' !addr bb bb ..  store bytes at addr',10,13
       f296: 64 72 20 62 
       f29a: 62 20 62 62 
       f29e: 20 2e 2e 20 
@@ -494,7 +496,7 @@
       f2ae: 20 61 74 20 
       f2b2: 61 64 64 72 
       f2b6: 0a 0d       
-  438 f2b8: 20 3d 73 72  		db ' =src dst count  copy count bytes from src to dst',10,13
+  440 f2b8: 20 3d 73 72  		db ' =src dst count  copy count bytes from src to dst',10,13
       f2bc: 63 20 64 73 
       f2c0: 74 20 63 6f 
       f2c4: 75 6e 74 20 
@@ -507,7 +509,7 @@
       f2e0: 72 63 20 74 
       f2e4: 6f 20 64 73 
       f2e8: 74 0a 0d    
-  439 f2eb: 20 40 61 64  		db ' @addr           run at addr (P = X = 0)',10,13
+  441 f2eb: 20 40 61 64  		db ' @addr           run at addr (P = X = 0)',10,13
       f2ef: 64 72 20 20 
       f2f3: 20 20 20 20 
       f2f7: 20 20 20 20 
@@ -518,7 +520,7 @@
       f30b: 3d 20 58 20 
       f30f: 3d 20 30 29 
       f313: 0a 0d       
-  440 f315: 20 42 20 20  		db ' B               boot the OS from the CF card (@FF00)',10,13
+  442 f315: 20 42 20 20  		db ' B               boot the OS from the CF card (@FF00)',10,13
       f319: 20 20 20 20 
       f31d: 20 20 20 20 
       f321: 20 20 20 20 
@@ -532,7 +534,7 @@
       f341: 64 20 28 40 
       f345: 46 46 30 30 
       f349: 29 0a 0d    
-  441 f34c: 20 44 20 73  		db ' D start:end     disassemble, a screenful at a time',10,13
+  443 f34c: 20 44 20 73  		db ' D start:end     disassemble, a screenful at a time',10,13
       f350: 74 61 72 74 
       f354: 3a 65 6e 64 
       f358: 20 20 20 20 
@@ -546,7 +548,7 @@
       f378: 20 61 20 74 
       f37c: 69 6d 65 0a 
       f380: 0d          
-  442 f381: 20 20 20 20  		db '                 (at -- more --: any key goes on, Esc stops)',10,13
+  444 f381: 20 20 20 20  		db '                 (at -- more --: any key goes on, Esc stops)',10,13
       f385: 20 20 20 20 
       f389: 20 20 20 20 
       f38d: 20 20 20 20 
@@ -562,7 +564,7 @@
       f3b5: 63 20 73 74 
       f3b9: 6f 70 73 29 
       f3bd: 0a 0d       
-  443 f3bf: 20 44 20 73  		db ' D start         disassemble one screenful',10,13
+  445 f3bf: 20 44 20 73  		db ' D start         disassemble one screenful',10,13
       f3c3: 74 61 72 74 
       f3c7: 20 20 20 20 
       f3cb: 20 20 20 20 
@@ -573,478 +575,478 @@
       f3df: 20 73 63 72 
       f3e3: 65 65 6e 66 
       f3e7: 75 6c 0a 0d 
-  444 f3eb: 00           		db 0
-  445 f3ec:              ;
-  446 f3ec:              ; D start:end - disassemble, one instruction a line: the address, the bytes, the mnemonic, as the emulator's
-  447 f3ec:              ; disassembler writes them (so the two can be compared line for line). Every 14 lines it waits for a key: Esc,
-  448 f3ec:              ; Ctrl-C or Q stops, any other key goes on. D start with no end shows 14 lines. Stops at the end address or when the
-  449 f3ec:              ; address passes FFFF. Registers: RA the address, R9 the end, R8.0 lines left before a pause, R8.1 1 = an end was
-  450 f3ec:              ; given, RB.0 the opcode, RB.1 its length, R7 a table or the operands, RC a counter. The line is built in the
-  451 f3ec:              ; monitor's input buffer (0003): the address at 0003, the bytes at 0009, the mnemonic at 0013.
-  452 f3ec:              ;
-  453 0003:             dline_at:	equ 0003h
-  454 0009:             dbytes_at:	equ 0009h
-  455 0013:             dtext_at:	equ 0013h
-  456 000e:             dlines:		equ 14
-  457 f3ec: f8 00        mondis:		ldi high 0004h	; read the line again from after the D: f_hexin does not skip spaces
-  458 f3ee: bf           		phi rf
-  459 f3ef: f8 04        		ldi low 0004h
-  460 f3f1: af           		plo rf
-  461 f3f2: d4           		sep r4
-  462 f3f3: ff 15        		dw f_ltrim
-  463 f3f5: d4           		sep r4
-  464 f3f6: ff 45        		dw f_hexin	; the start address
-  465 f3f8: 9d           		ghi rd
-  466 f3f9: ba           		phi ra
-  467 f3fa: 8d           		glo rd
-  468 f3fb: aa           		plo ra
-  469 f3fc: d4           		sep r4
-  470 f3fd: ff 15        		dw f_ltrim
-  471 f3ff: 0f           		ldn rf		; ':' or '-' between the two addresses
-  472 f400: fb 3a        		xri ':'
-  473 f402: c2 f4 0a     		lbz dskip
-  474 f405: fb 17        		xri ':'^'-'
-  475 f407: ca f4 0e     		lbnz dnosep
-  476 f40a: 1f           dskip:		inc rf
-  477 f40b: d4           		sep r4
-  478 f40c: ff 15        		dw f_ltrim
-  479 f40e: 0f           dnosep:		ldn rf
-  480 f40f: c2 f4 1c     		lbz dnoend	; nothing more on the line: no end address
-  481 f412: d4           		sep r4
-  482 f413: ff 45        		dw f_hexin	; the end address
-  483 f415: 9d           		ghi rd
-  484 f416: b9           		phi r9
-  485 f417: 8d           		glo rd
-  486 f418: a9           		plo r9
-  487 f419: f8 01        		ldi 1
-  488 f41b: c8           		lskp
-  489 f41c: f8 00        dnoend:		ldi 0
-  490 f41e: b8           		phi r8		; R8.1 = 1 when an end address was given
-  491 f41f: f8 0e        dpage:		ldi dlines
-  492 f421: a8           		plo r8
-  493 f422:              ;
-  494 f422:              ; one line
-  495 f422: f8 00        dline:		ldi high dline_at	; the address
-  496 f424: bf           		phi rf
-  497 f425: f8 03        		ldi low dline_at
-  498 f427: af           		plo rf
-  499 f428: 9a           		ghi ra
-  500 f429: bd           		phi rd
-  501 f42a: 8a           		glo ra
-  502 f42b: ad           		plo rd
-  503 f42c: d4           		sep r4
-  504 f42d: ff 4b        		dw f_hexout4
-  505 f42f: f8 20        		ldi ' '
-  506 f431: 5f           		str rf
-  507 f432: 1f           		inc rf
-  508 f433: 5f           		str rf
-  509 f434: f8 00        		ldi high dtext_at	; the mnemonic and its operand (sets RB.1 = the length)
-  510 f436: bf           		phi rf
-  511 f437: f8 13        		ldi low dtext_at
-  512 f439: af           		plo rf
-  513 f43a: 4a           		lda ra		; the opcode (RA moves on; dbytes goes back to it)
-  514 f43b: ab           		plo rb
-  515 f43c: 2a           		dec ra
-  516 f43d: d4           		sep r4
-  517 f43e: f4 f2        		dw ddecode
-  518 f440: f8 0a        		ldi 10		; end of the line
-  519 f442: 5f           		str rf
-  520 f443: 1f           		inc rf
-  521 f444: f8 0d        		ldi 13
-  522 f446: 5f           		str rf
-  523 f447: 1f           		inc rf
-  524 f448: f8 00        		ldi 0
-  525 f44a: 5f           		str rf
-  526 f44b: f8 00        		ldi high dbytes_at	; the bytes, in a field 10 wide
-  527 f44d: bf           		phi rf
-  528 f44e: f8 09        		ldi low dbytes_at
-  529 f450: af           		plo rf
-  530 f451: 9b           		ghi rb
-  531 f452: ac           		plo rc		; RC.0 = bytes to show
-  532 f453: f8 03        		ldi 3
-  533 f455: bc           		phi rc		; RC.1 = slots
-  534 f456: 8c           dbyte:		glo rc
-  535 f457: c2 f4 6f     		lbz dnobyte
-  536 f45a: 2c           		dec rc
-  537 f45b: 4a           		lda ra		; RA moves past the instruction here
-  538 f45c: ad           		plo rd
-  539 f45d: 8a           		glo ra		; RA past FFFF: R8.1 bit 1, to stop after this line
-  540 f45e: ca f4 69     		lbnz dshow
-  541 f461: 9a           		ghi ra
-  542 f462: ca f4 69     		lbnz dshow
-  543 f465: 98           		ghi r8
-  544 f466: f9 02        		ori 2
-  545 f468: b8           		phi r8
-  546 f469: d4           dshow:		sep r4
-  547 f46a: ff 48        		dw f_hexout2
-  548 f46c: c0 f4 75     		lbr dslot
-  549 f46f: f8 20        dnobyte:	ldi ' '
-  550 f471: 5f           		str rf
-  551 f472: 1f           		inc rf
-  552 f473: 5f           		str rf
-  553 f474: 1f           		inc rf
-  554 f475: f8 20        dslot:		ldi ' '
-  555 f477: 5f           		str rf
-  556 f478: 1f           		inc rf
-  557 f479: 9c           		ghi rc
-  558 f47a: ff 01        		smi 1
-  559 f47c: bc           		phi rc
-  560 f47d: ca f4 56     		lbnz dbyte
-  561 f480: f8 20        		ldi ' '
-  562 f482: 5f           		str rf
-  563 f483: f8 00        		ldi high dline_at	; type it
-  564 f485: bf           		phi rf
-  565 f486: f8 03        		ldi low dline_at
-  566 f488: af           		plo rf
-  567 f489: d4           		sep r4
-  568 f48a: ff 09        		dw f_msg
-  569 f48c:              ;
-  570 f48c:              ; the next one, or stop
-  571 f48c: 98           		ghi r8		; past FFFF: stop
-  572 f48d: fa 02        		ani 2
-  573 f48f: ca f4 d7     		lbnz ddone
-  574 f492: 98           		ghi r8
-  575 f493: c2 f4 a2     		lbz dcount	; no end address: just count the lines
-  576 f496: e2           		sex r2		; RA past R9: stop
-  577 f497: 8a           		glo ra
-  578 f498: 52           		str r2
-  579 f499: 89           		glo r9
-  580 f49a: f7           		sm
-  581 f49b: 9a           		ghi ra
-  582 f49c: 52           		str r2
-  583 f49d: 99           		ghi r9
-  584 f49e: 77           		smb
-  585 f49f: cb f4 d7     		lbnf ddone
-  586 f4a2: 28           dcount:		dec r8
-  587 f4a3: 88           		glo r8
-  588 f4a4: ca f4 22     		lbnz dline
-  589 f4a7: 98           		ghi r8
-  590 f4a8: c2 f4 d7     		lbz ddone	; no end address: one screenful
-  591 f4ab: f8 f4        		ldi high dmore	; wait for a key
-  592 f4ad: bf           		phi rf
-  593 f4ae: f8 da        		ldi low dmore
-  594 f4b0: af           		plo rf
-  595 f4b1: d4           		sep r4
-  596 f4b2: ff 09        		dw f_msg
-  597 f4b4: d4           dkey:		sep r4		; the key, not echoed: VIDEO-G's, polled at 7804 and read at 7802 (X stays 2)
-  598 f4b5: f1 ae        		dw rawkey
-  599 f4b7: a7           		plo r7		; (not RC: the screen output uses it)
-  600 f4b8: f8 f4        		ldi high derase
-  601 f4ba: bf           		phi rf
-  602 f4bb: f8 e5        		ldi low derase
-  603 f4bd: af           		plo rf
-  604 f4be: d4           		sep r4
-  605 f4bf: ff 09        		dw f_msg
-  606 f4c1: 87           		glo r7
-  607 f4c2: fb 1b        		xri 1bh		; Esc
-  608 f4c4: c2 f4 d7     		lbz ddone
-  609 f4c7: fb 18        		xri 1bh^03h	; Ctrl-C
-  610 f4c9: c2 f4 d7     		lbz ddone
-  611 f4cc: 87           		glo r7		; Q or q
-  612 f4cd: fa df        		ani 0dfh
-  613 f4cf: fb 51        		xri 'Q'
-  614 f4d1: c2 f4 d7     		lbz ddone
-  615 f4d4: c0 f4 1f     		lbr dpage
-  616 f4d7: c0 f9 13     ddone:		lbr monprompt
-  617 f4da: 2d 2d 20 6d  dmore:		db '-- more --',0
+  446 f3eb: 00           		db 0
+  447 f3ec:              ;
+  448 f3ec:              ; D start:end - disassemble, one instruction a line: the address, the bytes, the mnemonic, as the emulator's
+  449 f3ec:              ; disassembler writes them (so the two can be compared line for line). Every 14 lines it waits for a key: Esc,
+  450 f3ec:              ; Ctrl-C or Q stops, any other key goes on. D start with no end shows 14 lines. Stops at the end address or when the
+  451 f3ec:              ; address passes FFFF. Registers: RA the address, R9 the end, R8.0 lines left before a pause, R8.1 1 = an end was
+  452 f3ec:              ; given, RB.0 the opcode, RB.1 its length, R7 a table or the operands, RC a counter. The line is built in the
+  453 f3ec:              ; monitor's input buffer (0003): the address at 0003, the bytes at 0009, the mnemonic at 0013.
+  454 f3ec:              ;
+  455 0003:             dline_at:	equ 0003h
+  456 0009:             dbytes_at:	equ 0009h
+  457 0013:             dtext_at:	equ 0013h
+  458 000e:             dlines:		equ 14
+  459 f3ec: f8 00        mondis:		ldi high 0004h	; read the line again from after the D: f_hexin does not skip spaces
+  460 f3ee: bf           		phi rf
+  461 f3ef: f8 04        		ldi low 0004h
+  462 f3f1: af           		plo rf
+  463 f3f2: d4           		sep r4
+  464 f3f3: ff 15        		dw f_ltrim
+  465 f3f5: d4           		sep r4
+  466 f3f6: ff 45        		dw f_hexin	; the start address
+  467 f3f8: 9d           		ghi rd
+  468 f3f9: ba           		phi ra
+  469 f3fa: 8d           		glo rd
+  470 f3fb: aa           		plo ra
+  471 f3fc: d4           		sep r4
+  472 f3fd: ff 15        		dw f_ltrim
+  473 f3ff: 0f           		ldn rf		; ':' or '-' between the two addresses
+  474 f400: fb 3a        		xri ':'
+  475 f402: c2 f4 0a     		lbz dskip
+  476 f405: fb 17        		xri ':'^'-'
+  477 f407: ca f4 0e     		lbnz dnosep
+  478 f40a: 1f           dskip:		inc rf
+  479 f40b: d4           		sep r4
+  480 f40c: ff 15        		dw f_ltrim
+  481 f40e: 0f           dnosep:		ldn rf
+  482 f40f: c2 f4 1c     		lbz dnoend	; nothing more on the line: no end address
+  483 f412: d4           		sep r4
+  484 f413: ff 45        		dw f_hexin	; the end address
+  485 f415: 9d           		ghi rd
+  486 f416: b9           		phi r9
+  487 f417: 8d           		glo rd
+  488 f418: a9           		plo r9
+  489 f419: f8 01        		ldi 1
+  490 f41b: c8           		lskp
+  491 f41c: f8 00        dnoend:		ldi 0
+  492 f41e: b8           		phi r8		; R8.1 = 1 when an end address was given
+  493 f41f: f8 0e        dpage:		ldi dlines
+  494 f421: a8           		plo r8
+  495 f422:              ;
+  496 f422:              ; one line
+  497 f422: f8 00        dline:		ldi high dline_at	; the address
+  498 f424: bf           		phi rf
+  499 f425: f8 03        		ldi low dline_at
+  500 f427: af           		plo rf
+  501 f428: 9a           		ghi ra
+  502 f429: bd           		phi rd
+  503 f42a: 8a           		glo ra
+  504 f42b: ad           		plo rd
+  505 f42c: d4           		sep r4
+  506 f42d: ff 4b        		dw f_hexout4
+  507 f42f: f8 20        		ldi ' '
+  508 f431: 5f           		str rf
+  509 f432: 1f           		inc rf
+  510 f433: 5f           		str rf
+  511 f434: f8 00        		ldi high dtext_at	; the mnemonic and its operand (sets RB.1 = the length)
+  512 f436: bf           		phi rf
+  513 f437: f8 13        		ldi low dtext_at
+  514 f439: af           		plo rf
+  515 f43a: 4a           		lda ra		; the opcode (RA moves on; dbytes goes back to it)
+  516 f43b: ab           		plo rb
+  517 f43c: 2a           		dec ra
+  518 f43d: d4           		sep r4
+  519 f43e: f4 f2        		dw ddecode
+  520 f440: f8 0a        		ldi 10		; end of the line
+  521 f442: 5f           		str rf
+  522 f443: 1f           		inc rf
+  523 f444: f8 0d        		ldi 13
+  524 f446: 5f           		str rf
+  525 f447: 1f           		inc rf
+  526 f448: f8 00        		ldi 0
+  527 f44a: 5f           		str rf
+  528 f44b: f8 00        		ldi high dbytes_at	; the bytes, in a field 10 wide
+  529 f44d: bf           		phi rf
+  530 f44e: f8 09        		ldi low dbytes_at
+  531 f450: af           		plo rf
+  532 f451: 9b           		ghi rb
+  533 f452: ac           		plo rc		; RC.0 = bytes to show
+  534 f453: f8 03        		ldi 3
+  535 f455: bc           		phi rc		; RC.1 = slots
+  536 f456: 8c           dbyte:		glo rc
+  537 f457: c2 f4 6f     		lbz dnobyte
+  538 f45a: 2c           		dec rc
+  539 f45b: 4a           		lda ra		; RA moves past the instruction here
+  540 f45c: ad           		plo rd
+  541 f45d: 8a           		glo ra		; RA past FFFF: R8.1 bit 1, to stop after this line
+  542 f45e: ca f4 69     		lbnz dshow
+  543 f461: 9a           		ghi ra
+  544 f462: ca f4 69     		lbnz dshow
+  545 f465: 98           		ghi r8
+  546 f466: f9 02        		ori 2
+  547 f468: b8           		phi r8
+  548 f469: d4           dshow:		sep r4
+  549 f46a: ff 48        		dw f_hexout2
+  550 f46c: c0 f4 75     		lbr dslot
+  551 f46f: f8 20        dnobyte:	ldi ' '
+  552 f471: 5f           		str rf
+  553 f472: 1f           		inc rf
+  554 f473: 5f           		str rf
+  555 f474: 1f           		inc rf
+  556 f475: f8 20        dslot:		ldi ' '
+  557 f477: 5f           		str rf
+  558 f478: 1f           		inc rf
+  559 f479: 9c           		ghi rc
+  560 f47a: ff 01        		smi 1
+  561 f47c: bc           		phi rc
+  562 f47d: ca f4 56     		lbnz dbyte
+  563 f480: f8 20        		ldi ' '
+  564 f482: 5f           		str rf
+  565 f483: f8 00        		ldi high dline_at	; type it
+  566 f485: bf           		phi rf
+  567 f486: f8 03        		ldi low dline_at
+  568 f488: af           		plo rf
+  569 f489: d4           		sep r4
+  570 f48a: ff 09        		dw f_msg
+  571 f48c:              ;
+  572 f48c:              ; the next one, or stop
+  573 f48c: 98           		ghi r8		; past FFFF: stop
+  574 f48d: fa 02        		ani 2
+  575 f48f: ca f4 d7     		lbnz ddone
+  576 f492: 98           		ghi r8
+  577 f493: c2 f4 a2     		lbz dcount	; no end address: just count the lines
+  578 f496: e2           		sex r2		; RA past R9: stop
+  579 f497: 8a           		glo ra
+  580 f498: 52           		str r2
+  581 f499: 89           		glo r9
+  582 f49a: f7           		sm
+  583 f49b: 9a           		ghi ra
+  584 f49c: 52           		str r2
+  585 f49d: 99           		ghi r9
+  586 f49e: 77           		smb
+  587 f49f: cb f4 d7     		lbnf ddone
+  588 f4a2: 28           dcount:		dec r8
+  589 f4a3: 88           		glo r8
+  590 f4a4: ca f4 22     		lbnz dline
+  591 f4a7: 98           		ghi r8
+  592 f4a8: c2 f4 d7     		lbz ddone	; no end address: one screenful
+  593 f4ab: f8 f4        		ldi high dmore	; wait for a key
+  594 f4ad: bf           		phi rf
+  595 f4ae: f8 da        		ldi low dmore
+  596 f4b0: af           		plo rf
+  597 f4b1: d4           		sep r4
+  598 f4b2: ff 09        		dw f_msg
+  599 f4b4: d4           dkey:		sep r4		; the key, not echoed: VIDEO-G's, polled at 7804 and read at 7802 (X stays 2)
+  600 f4b5: f1 ae        		dw rawkey
+  601 f4b7: a7           		plo r7		; (not RC: the screen output uses it)
+  602 f4b8: f8 f4        		ldi high derase
+  603 f4ba: bf           		phi rf
+  604 f4bb: f8 e5        		ldi low derase
+  605 f4bd: af           		plo rf
+  606 f4be: d4           		sep r4
+  607 f4bf: ff 09        		dw f_msg
+  608 f4c1: 87           		glo r7
+  609 f4c2: fb 1b        		xri 1bh		; Esc
+  610 f4c4: c2 f4 d7     		lbz ddone
+  611 f4c7: fb 18        		xri 1bh^03h	; Ctrl-C
+  612 f4c9: c2 f4 d7     		lbz ddone
+  613 f4cc: 87           		glo r7		; Q or q
+  614 f4cd: fa df        		ani 0dfh
+  615 f4cf: fb 51        		xri 'Q'
+  616 f4d1: c2 f4 d7     		lbz ddone
+  617 f4d4: c0 f4 1f     		lbr dpage
+  618 f4d7: c0 f9 13     ddone:		lbr monprompt
+  619 f4da: 2d 2d 20 6d  dmore:		db '-- more --',0
       f4de: 6f 72 65 20 
       f4e2: 2d 2d 00    
-  618 f4e5: 0d 20 20 20  derase:		db 13,'          ',13,0
+  620 f4e5: 0d 20 20 20  derase:		db 13,'          ',13,0
       f4e9: 20 20 20 20 
       f4ed: 20 20 20 0d 
       f4f1: 00          
-  619 f4f2:              ;
-  620 f4f2:              ; ddecode: the mnemonic and operand of the opcode in RB.0 to RF; RB.1 = the instruction's length. RA = its address.
-  621 f4f2: f8 01        ddecode:	ldi 1
-  622 f4f4: bb           		phi rb
-  623 f4f5: 8b           		glo rb
-  624 f4f6: ca f5 02     		lbnz dnotidl
-  625 f4f9: f8 f6        		ldi high tidl
-  626 f4fb: b7           		phi r7
-  627 f4fc: f8 98        		ldi low tidl
-  628 f4fe: a7           		plo r7
-  629 f4ff: c0 f6 69     		lbr dname4
-  630 f502: fb d4        dnotidl:	xri 0d4h	; D4 = SEP R4 + an address: CALL, as SCRT uses it
-  631 f504: ca f5 13     		lbnz dnotcall
-  632 f507: f8 f6        		ldi high tcall
-  633 f509: b7           		phi r7
-  634 f50a: f8 9c        		ldi low tcall
-  635 f50c: a7           		plo r7
-  636 f50d: d4           		sep r4
-  637 f50e: f6 85        		dw dcopy4
-  638 f510: c0 f6 55     		lbr dlong
-  639 f513: fb 01        dnotcall:	xri 0d4h^0d5h	; D5 = SEP R5: RETN
-  640 f515: ca f5 21     		lbnz dnotretn
-  641 f518: f8 f6        		ldi high tretn
-  642 f51a: b7           		phi r7
-  643 f51b: f8 a0        		ldi low tretn
-  644 f51d: a7           		plo r7
-  645 f51e: c0 f6 69     		lbr dname4
-  646 f521: f8 f6        dnotretn:	ldi high treg	; the groups with a register: LDN INC DEC LDA STR GLO GHI PLO PHI SEP SEX
-  647 f523: b7           		phi r7
-  648 f524: f8 bc        		ldi low treg
-  649 f526: a7           		plo r7
-  650 f527: 8b           		glo rb
-  651 f528: f6           		shr
-  652 f529: f6           		shr
-  653 f52a: f6           		shr
-  654 f52b: f6           		shr
-  655 f52c: d4           		sep r4
-  656 f52d: f6 6d        		dw dindex3
-  657 f52f: 07           		ldn r7
-  658 f530: fb 20        		xri ' '
-  659 f532: c2 f5 4d     		lbz dnotreg
-  660 f535: d4           		sep r4
-  661 f536: f6 82        		dw dcopy3
-  662 f538: f8 20        		ldi ' '
-  663 f53a: 5f           		str rf
-  664 f53b: 1f           		inc rf
-  665 f53c: f8 52        		ldi 'R'
-  666 f53e: 5f           		str rf
-  667 f53f: 1f           		inc rf
-  668 f540: 8b           		glo rb		; the register, one hex digit
-  669 f541: fa 0f        		ani 0fh
-  670 f543: ad           		plo rd
-  671 f544: d4           		sep r4
-  672 f545: ff 48        		dw f_hexout2	; writes 0N: keep the N
-  673 f547: 2f           		dec rf
-  674 f548: 0f           		ldn rf
-  675 f549: 2f           		dec rf
-  676 f54a: 5f           		str rf
-  677 f54b: 1f           		inc rf
-  678 f54c: d5           		sep r5
-  679 f54d: 8b           dnotreg:	glo rb
-  680 f54e: fa f0        		ani 0f0h
-  681 f550: fb 30        		xri 30h
-  682 f552: ca f5 85     		lbnz dnot3
-  683 f555: 8b           		glo rb		; 3N: the short branches (38 is SKP, no operand)
-  684 f556: fb 38        		xri 38h
-  685 f558: ca f5 64     		lbnz dshort
-  686 f55b: f8 f6        		ldi high tskp
-  687 f55d: b7           		phi r7
-  688 f55e: f8 a4        		ldi low tskp
-  689 f560: a7           		plo r7
-  690 f561: c0 f6 69     		lbr dname4
-  691 f564: f8 f6        dshort:		ldi high tsb
-  692 f566: b7           		phi r7
-  693 f567: f8 ec        		ldi low tsb
-  694 f569: a7           		plo r7
-  695 f56a: 8b           		glo rb
-  696 f56b: d4           		sep r4
-  697 f56c: f6 6d        		dw dindex3
-  698 f56e: d4           		sep r4
-  699 f56f: f6 82        		dw dcopy3
-  700 f571: f8 20        		ldi ' '
-  701 f573: 5f           		str rf
-  702 f574: 1f           		inc rf
-  703 f575: 9a           		ghi ra		; the target: the operand's page, the operand
-  704 f576: b7           		phi r7
-  705 f577: 8a           		glo ra
-  706 f578: a7           		plo r7
-  707 f579: 17           		inc r7
-  708 f57a: 97           		ghi r7
-  709 f57b: bd           		phi rd
-  710 f57c: 07           		ldn r7
-  711 f57d: ad           		plo rd
-  712 f57e: d4           		sep r4
-  713 f57f: ff 4b        		dw f_hexout4
-  714 f581: f8 02        		ldi 2
-  715 f583: bb           		phi rb
-  716 f584: d5           		sep r5
-  717 f585: 8b           dnot3:		glo rb
-  718 f586: fa f0        		ani 0f0h
-  719 f588: fb 60        		xri 60h
-  720 f58a: ca f5 d8     		lbnz dnot6
-  721 f58d: 8b           		glo rb		; 6N: IRX, OUT 1-7, 68, INP 1-7
-  722 f58e: fa 0f        		ani 0fh
-  723 f590: ca f5 9c     		lbnz dnotirx
-  724 f593: f8 f6        		ldi high tirx
-  725 f595: b7           		phi r7
-  726 f596: f8 a8        		ldi low tirx
-  727 f598: a7           		plo r7
-  728 f599: c0 f6 69     		lbr dname4
-  729 f59c: fb 08        dnotirx:	xri 08h
-  730 f59e: ca f5 b7     		lbnz dio
-  731 f5a1: f8 f6        		ldi high t68	; 68 (the 1804/1806 prefix): DB 68H
-  732 f5a3: b7           		phi r7
-  733 f5a4: f8 b4        		ldi low t68
-  734 f5a6: a7           		plo r7
-  735 f5a7: d4           		sep r4
-  736 f5a8: f6 85        		dw dcopy4
-  737 f5aa: f8 20        		ldi ' '
-  738 f5ac: 5f           		str rf
-  739 f5ad: 1f           		inc rf
-  740 f5ae: f8 f6        		ldi high t68b
-  741 f5b0: b7           		phi r7
-  742 f5b1: f8 b8        		ldi low t68b
-  743 f5b3: a7           		plo r7
-  744 f5b4: c0 f6 69     		lbr dname4
-  745 f5b7: f8 f6        dio:		ldi high tout
-  746 f5b9: b7           		phi r7
-  747 f5ba: f8 ac        		ldi low tout
-  748 f5bc: a7           		plo r7
-  749 f5bd: 8b           		glo rb
-  750 f5be: fa 08        		ani 08h
-  751 f5c0: c2 f5 c9     		lbz dio1
-  752 f5c3: f8 f6        		ldi high tinp
-  753 f5c5: b7           		phi r7
-  754 f5c6: f8 b0        		ldi low tinp
-  755 f5c8: a7           		plo r7
-  756 f5c9: d4           dio1:		sep r4
-  757 f5ca: f6 85        		dw dcopy4
-  758 f5cc: f8 20        		ldi ' '
-  759 f5ce: 5f           		str rf
-  760 f5cf: 1f           		inc rf
-  761 f5d0: 8b           		glo rb
-  762 f5d1: fa 07        		ani 07h
-  763 f5d3: fc 30        		adi '0'
-  764 f5d5: 5f           		str rf
-  765 f5d6: 1f           		inc rf
-  766 f5d7: d5           		sep r5
-  767 f5d8: 8b           dnot6:		glo rb
-  768 f5d9: fa f0        		ani 0f0h
-  769 f5db: fb 70        		xri 70h
-  770 f5dd: ca f5 fe     		lbnz dnot7
-  771 f5e0: f8 f7        		ldi high t7	; 7N: ADCI SDBI SMBI (7C 7D 7F) take a byte
-  772 f5e2: b7           		phi r7
-  773 f5e3: f8 1c        		ldi low t7
-  774 f5e5: a7           		plo r7
-  775 f5e6: 8b           		glo rb
-  776 f5e7: d4           		sep r4
-  777 f5e8: f6 75        		dw dindex4
-  778 f5ea: d4           		sep r4
-  779 f5eb: f6 85        		dw dcopy4
-  780 f5ed: 8b           		glo rb
-  781 f5ee: fb 7c        		xri 7ch
-  782 f5f0: c2 f6 3f     		lbz dimm
-  783 f5f3: fb 01        		xri 7ch^7dh
-  784 f5f5: c2 f6 3f     		lbz dimm
-  785 f5f8: fb 02        		xri 7dh^7fh
-  786 f5fa: c2 f6 3f     		lbz dimm
-  787 f5fd: d5           		sep r5
-  788 f5fe: 8b           dnot7:		glo rb
-  789 f5ff: fa f0        		ani 0f0h
-  790 f601: fb c0        		xri 0c0h
-  791 f603: ca f6 21     		lbnz dnotc
-  792 f606: f8 f7        		ldi high tc	; CN: long branches take an address; C4-C8 and CC-CF are one byte
-  793 f608: b7           		phi r7
-  794 f609: f8 5c        		ldi low tc
-  795 f60b: a7           		plo r7
-  796 f60c: 8b           		glo rb
-  797 f60d: d4           		sep r4
-  798 f60e: f6 75        		dw dindex4
-  799 f610: d4           		sep r4
-  800 f611: f6 85        		dw dcopy4
-  801 f613: 8b           		glo rb
-  802 f614: fa 04        		ani 04h
-  803 f616: c2 f6 1a     		lbz dc1
-  804 f619: d5           		sep r5
-  805 f61a: 8b           dc1:		glo rb
-  806 f61b: fb c8        		xri 0c8h
-  807 f61d: ca f6 55     		lbnz dlong
-  808 f620: d5           		sep r5
-  809 f621: f8 f7        dnotc:		ldi high tf	; FN: LDI ORI ANI XRI ADI SDI SMI (F8-FD, FF) take a byte
-  810 f623: b7           		phi r7
-  811 f624: f8 9c        		ldi low tf
-  812 f626: a7           		plo r7
-  813 f627: 8b           		glo rb
-  814 f628: d4           		sep r4
-  815 f629: f6 6d        		dw dindex3
-  816 f62b: d4           		sep r4
-  817 f62c: f6 82        		dw dcopy3
-  818 f62e: 8b           		glo rb
-  819 f62f: fa 0f        		ani 0fh
-  820 f631: ff 08        		smi 8
-  821 f633: cb f6 3e     		lbnf dnoimm
-  822 f636: fb 06        		xri 6		; FE = SHL
-  823 f638: c2 f6 3e     		lbz dnoimm
-  824 f63b: c0 f6 3f     		lbr dimm
-  825 f63e: d5           dnoimm:		sep r5
-  826 f63f:              ;
-  827 f63f:              ; operands
-  828 f63f: f8 20        dimm:		ldi ' '		; one byte: 2 hex digits and H
-  829 f641: 5f           		str rf
-  830 f642: 1f           		inc rf
-  831 f643: 9a           		ghi ra
-  832 f644: b7           		phi r7
-  833 f645: 8a           		glo ra
-  834 f646: a7           		plo r7
-  835 f647: 17           		inc r7
-  836 f648: 07           		ldn r7
-  837 f649: ad           		plo rd
-  838 f64a: d4           		sep r4
-  839 f64b: ff 48        		dw f_hexout2
-  840 f64d: f8 48        		ldi 'H'
-  841 f64f: 5f           		str rf
-  842 f650: 1f           		inc rf
-  843 f651: f8 02        		ldi 2
-  844 f653: bb           		phi rb
-  845 f654: d5           		sep r5
-  846 f655: f8 20        dlong:		ldi ' '		; two bytes: an address
-  847 f657: 5f           		str rf
-  848 f658: 1f           		inc rf
-  849 f659: 9a           		ghi ra
-  850 f65a: b7           		phi r7
-  851 f65b: 8a           		glo ra
-  852 f65c: a7           		plo r7
-  853 f65d: 17           		inc r7
-  854 f65e: 47           		lda r7
-  855 f65f: bd           		phi rd
-  856 f660: 07           		ldn r7
-  857 f661: ad           		plo rd
-  858 f662: d4           		sep r4
-  859 f663: ff 4b        		dw f_hexout4
-  860 f665: f8 03        		ldi 3
-  861 f667: bb           		phi rb
-  862 f668: d5           		sep r5
-  863 f669: d4           dname4:		sep r4		; a name alone, up to 4 characters
-  864 f66a: f6 85        		dw dcopy4
-  865 f66c: d5           		sep r5
-  866 f66d:              ;
-  867 f66d:              ; R7 = the table + entry D, entries 3 or 4 wide
-  868 f66d: fa 0f        dindex3:	ani 0fh
-  869 f66f: 52           		str r2
-  870 f670: fe           		shl
-  871 f671: f4           		add		; 3 x
-  872 f672: c0 f6 79     		lbr dindex
-  873 f675: fa 0f        dindex4:	ani 0fh
-  874 f677: fe           		shl
-  875 f678: fe           		shl		; 4 x
-  876 f679: 52           dindex:		str r2
-  877 f67a: 87           		glo r7
-  878 f67b: f4           		add
-  879 f67c: a7           		plo r7
-  880 f67d: 97           		ghi r7
-  881 f67e: 7c 00        		adci 0
-  882 f680: b7           		phi r7
-  883 f681: d5           		sep r5
-  884 f682:              ;
-  885 f682:              ; copy a name from R7 to RF: up to 3 or 4 characters, stopping at a space
-  886 f682: f8 03        dcopy3:		ldi 3
-  887 f684: c8           		lskp
-  888 f685: f8 04        dcopy4:		ldi 4
-  889 f687: ac           		plo rc
-  890 f688: 47           dcopy:		lda r7
-  891 f689: fb 20        		xri ' '
-  892 f68b: c2 f6 97     		lbz dcopied
-  893 f68e: fb 20        		xri ' '
-  894 f690: 5f           		str rf
-  895 f691: 1f           		inc rf
-  896 f692: 2c           		dec rc
-  897 f693: 8c           		glo rc
-  898 f694: ca f6 88     		lbnz dcopy
-  899 f697: d5           dcopied:	sep r5
-  900 f698:              ;
-  901 f698: 49 44 4c 20  tidl:		db 'IDL '
-  902 f69c: 43 41 4c 4c  tcall:		db 'CALL'
-  903 f6a0: 52 45 54 4e  tretn:		db 'RETN'
-  904 f6a4: 53 4b 50 20  tskp:		db 'SKP '
-  905 f6a8: 49 52 58 20  tirx:		db 'IRX '
-  906 f6ac: 4f 55 54 20  tout:		db 'OUT '
-  907 f6b0: 49 4e 50 20  tinp:		db 'INP '
-  908 f6b4: 44 42 20 20  t68:		db 'DB  '
-  909 f6b8: 36 38 48 20  t68b:		db '68H '
-  910 f6bc: 4c 44 4e 49  treg:		db 'LDNINCDEC   LDASTR      GLOGHIPLOPHI   SEPSEX   '
+  621 f4f2:              ;
+  622 f4f2:              ; ddecode: the mnemonic and operand of the opcode in RB.0 to RF; RB.1 = the instruction's length. RA = its address.
+  623 f4f2: f8 01        ddecode:	ldi 1
+  624 f4f4: bb           		phi rb
+  625 f4f5: 8b           		glo rb
+  626 f4f6: ca f5 02     		lbnz dnotidl
+  627 f4f9: f8 f6        		ldi high tidl
+  628 f4fb: b7           		phi r7
+  629 f4fc: f8 98        		ldi low tidl
+  630 f4fe: a7           		plo r7
+  631 f4ff: c0 f6 69     		lbr dname4
+  632 f502: fb d4        dnotidl:	xri 0d4h	; D4 = SEP R4 + an address: CALL, as SCRT uses it
+  633 f504: ca f5 13     		lbnz dnotcall
+  634 f507: f8 f6        		ldi high tcall
+  635 f509: b7           		phi r7
+  636 f50a: f8 9c        		ldi low tcall
+  637 f50c: a7           		plo r7
+  638 f50d: d4           		sep r4
+  639 f50e: f6 85        		dw dcopy4
+  640 f510: c0 f6 55     		lbr dlong
+  641 f513: fb 01        dnotcall:	xri 0d4h^0d5h	; D5 = SEP R5: RETN
+  642 f515: ca f5 21     		lbnz dnotretn
+  643 f518: f8 f6        		ldi high tretn
+  644 f51a: b7           		phi r7
+  645 f51b: f8 a0        		ldi low tretn
+  646 f51d: a7           		plo r7
+  647 f51e: c0 f6 69     		lbr dname4
+  648 f521: f8 f6        dnotretn:	ldi high treg	; the groups with a register: LDN INC DEC LDA STR GLO GHI PLO PHI SEP SEX
+  649 f523: b7           		phi r7
+  650 f524: f8 bc        		ldi low treg
+  651 f526: a7           		plo r7
+  652 f527: 8b           		glo rb
+  653 f528: f6           		shr
+  654 f529: f6           		shr
+  655 f52a: f6           		shr
+  656 f52b: f6           		shr
+  657 f52c: d4           		sep r4
+  658 f52d: f6 6d        		dw dindex3
+  659 f52f: 07           		ldn r7
+  660 f530: fb 20        		xri ' '
+  661 f532: c2 f5 4d     		lbz dnotreg
+  662 f535: d4           		sep r4
+  663 f536: f6 82        		dw dcopy3
+  664 f538: f8 20        		ldi ' '
+  665 f53a: 5f           		str rf
+  666 f53b: 1f           		inc rf
+  667 f53c: f8 52        		ldi 'R'
+  668 f53e: 5f           		str rf
+  669 f53f: 1f           		inc rf
+  670 f540: 8b           		glo rb		; the register, one hex digit
+  671 f541: fa 0f        		ani 0fh
+  672 f543: ad           		plo rd
+  673 f544: d4           		sep r4
+  674 f545: ff 48        		dw f_hexout2	; writes 0N: keep the N
+  675 f547: 2f           		dec rf
+  676 f548: 0f           		ldn rf
+  677 f549: 2f           		dec rf
+  678 f54a: 5f           		str rf
+  679 f54b: 1f           		inc rf
+  680 f54c: d5           		sep r5
+  681 f54d: 8b           dnotreg:	glo rb
+  682 f54e: fa f0        		ani 0f0h
+  683 f550: fb 30        		xri 30h
+  684 f552: ca f5 85     		lbnz dnot3
+  685 f555: 8b           		glo rb		; 3N: the short branches (38 is SKP, no operand)
+  686 f556: fb 38        		xri 38h
+  687 f558: ca f5 64     		lbnz dshort
+  688 f55b: f8 f6        		ldi high tskp
+  689 f55d: b7           		phi r7
+  690 f55e: f8 a4        		ldi low tskp
+  691 f560: a7           		plo r7
+  692 f561: c0 f6 69     		lbr dname4
+  693 f564: f8 f6        dshort:		ldi high tsb
+  694 f566: b7           		phi r7
+  695 f567: f8 ec        		ldi low tsb
+  696 f569: a7           		plo r7
+  697 f56a: 8b           		glo rb
+  698 f56b: d4           		sep r4
+  699 f56c: f6 6d        		dw dindex3
+  700 f56e: d4           		sep r4
+  701 f56f: f6 82        		dw dcopy3
+  702 f571: f8 20        		ldi ' '
+  703 f573: 5f           		str rf
+  704 f574: 1f           		inc rf
+  705 f575: 9a           		ghi ra		; the target: the operand's page, the operand
+  706 f576: b7           		phi r7
+  707 f577: 8a           		glo ra
+  708 f578: a7           		plo r7
+  709 f579: 17           		inc r7
+  710 f57a: 97           		ghi r7
+  711 f57b: bd           		phi rd
+  712 f57c: 07           		ldn r7
+  713 f57d: ad           		plo rd
+  714 f57e: d4           		sep r4
+  715 f57f: ff 4b        		dw f_hexout4
+  716 f581: f8 02        		ldi 2
+  717 f583: bb           		phi rb
+  718 f584: d5           		sep r5
+  719 f585: 8b           dnot3:		glo rb
+  720 f586: fa f0        		ani 0f0h
+  721 f588: fb 60        		xri 60h
+  722 f58a: ca f5 d8     		lbnz dnot6
+  723 f58d: 8b           		glo rb		; 6N: IRX, OUT 1-7, 68, INP 1-7
+  724 f58e: fa 0f        		ani 0fh
+  725 f590: ca f5 9c     		lbnz dnotirx
+  726 f593: f8 f6        		ldi high tirx
+  727 f595: b7           		phi r7
+  728 f596: f8 a8        		ldi low tirx
+  729 f598: a7           		plo r7
+  730 f599: c0 f6 69     		lbr dname4
+  731 f59c: fb 08        dnotirx:	xri 08h
+  732 f59e: ca f5 b7     		lbnz dio
+  733 f5a1: f8 f6        		ldi high t68	; 68 (the 1804/1806 prefix): DB 68H
+  734 f5a3: b7           		phi r7
+  735 f5a4: f8 b4        		ldi low t68
+  736 f5a6: a7           		plo r7
+  737 f5a7: d4           		sep r4
+  738 f5a8: f6 85        		dw dcopy4
+  739 f5aa: f8 20        		ldi ' '
+  740 f5ac: 5f           		str rf
+  741 f5ad: 1f           		inc rf
+  742 f5ae: f8 f6        		ldi high t68b
+  743 f5b0: b7           		phi r7
+  744 f5b1: f8 b8        		ldi low t68b
+  745 f5b3: a7           		plo r7
+  746 f5b4: c0 f6 69     		lbr dname4
+  747 f5b7: f8 f6        dio:		ldi high tout
+  748 f5b9: b7           		phi r7
+  749 f5ba: f8 ac        		ldi low tout
+  750 f5bc: a7           		plo r7
+  751 f5bd: 8b           		glo rb
+  752 f5be: fa 08        		ani 08h
+  753 f5c0: c2 f5 c9     		lbz dio1
+  754 f5c3: f8 f6        		ldi high tinp
+  755 f5c5: b7           		phi r7
+  756 f5c6: f8 b0        		ldi low tinp
+  757 f5c8: a7           		plo r7
+  758 f5c9: d4           dio1:		sep r4
+  759 f5ca: f6 85        		dw dcopy4
+  760 f5cc: f8 20        		ldi ' '
+  761 f5ce: 5f           		str rf
+  762 f5cf: 1f           		inc rf
+  763 f5d0: 8b           		glo rb
+  764 f5d1: fa 07        		ani 07h
+  765 f5d3: fc 30        		adi '0'
+  766 f5d5: 5f           		str rf
+  767 f5d6: 1f           		inc rf
+  768 f5d7: d5           		sep r5
+  769 f5d8: 8b           dnot6:		glo rb
+  770 f5d9: fa f0        		ani 0f0h
+  771 f5db: fb 70        		xri 70h
+  772 f5dd: ca f5 fe     		lbnz dnot7
+  773 f5e0: f8 f7        		ldi high t7	; 7N: ADCI SDBI SMBI (7C 7D 7F) take a byte
+  774 f5e2: b7           		phi r7
+  775 f5e3: f8 1c        		ldi low t7
+  776 f5e5: a7           		plo r7
+  777 f5e6: 8b           		glo rb
+  778 f5e7: d4           		sep r4
+  779 f5e8: f6 75        		dw dindex4
+  780 f5ea: d4           		sep r4
+  781 f5eb: f6 85        		dw dcopy4
+  782 f5ed: 8b           		glo rb
+  783 f5ee: fb 7c        		xri 7ch
+  784 f5f0: c2 f6 3f     		lbz dimm
+  785 f5f3: fb 01        		xri 7ch^7dh
+  786 f5f5: c2 f6 3f     		lbz dimm
+  787 f5f8: fb 02        		xri 7dh^7fh
+  788 f5fa: c2 f6 3f     		lbz dimm
+  789 f5fd: d5           		sep r5
+  790 f5fe: 8b           dnot7:		glo rb
+  791 f5ff: fa f0        		ani 0f0h
+  792 f601: fb c0        		xri 0c0h
+  793 f603: ca f6 21     		lbnz dnotc
+  794 f606: f8 f7        		ldi high tc	; CN: long branches take an address; C4-C8 and CC-CF are one byte
+  795 f608: b7           		phi r7
+  796 f609: f8 5c        		ldi low tc
+  797 f60b: a7           		plo r7
+  798 f60c: 8b           		glo rb
+  799 f60d: d4           		sep r4
+  800 f60e: f6 75        		dw dindex4
+  801 f610: d4           		sep r4
+  802 f611: f6 85        		dw dcopy4
+  803 f613: 8b           		glo rb
+  804 f614: fa 04        		ani 04h
+  805 f616: c2 f6 1a     		lbz dc1
+  806 f619: d5           		sep r5
+  807 f61a: 8b           dc1:		glo rb
+  808 f61b: fb c8        		xri 0c8h
+  809 f61d: ca f6 55     		lbnz dlong
+  810 f620: d5           		sep r5
+  811 f621: f8 f7        dnotc:		ldi high tf	; FN: LDI ORI ANI XRI ADI SDI SMI (F8-FD, FF) take a byte
+  812 f623: b7           		phi r7
+  813 f624: f8 9c        		ldi low tf
+  814 f626: a7           		plo r7
+  815 f627: 8b           		glo rb
+  816 f628: d4           		sep r4
+  817 f629: f6 6d        		dw dindex3
+  818 f62b: d4           		sep r4
+  819 f62c: f6 82        		dw dcopy3
+  820 f62e: 8b           		glo rb
+  821 f62f: fa 0f        		ani 0fh
+  822 f631: ff 08        		smi 8
+  823 f633: cb f6 3e     		lbnf dnoimm
+  824 f636: fb 06        		xri 6		; FE = SHL
+  825 f638: c2 f6 3e     		lbz dnoimm
+  826 f63b: c0 f6 3f     		lbr dimm
+  827 f63e: d5           dnoimm:		sep r5
+  828 f63f:              ;
+  829 f63f:              ; operands
+  830 f63f: f8 20        dimm:		ldi ' '		; one byte: 2 hex digits and H
+  831 f641: 5f           		str rf
+  832 f642: 1f           		inc rf
+  833 f643: 9a           		ghi ra
+  834 f644: b7           		phi r7
+  835 f645: 8a           		glo ra
+  836 f646: a7           		plo r7
+  837 f647: 17           		inc r7
+  838 f648: 07           		ldn r7
+  839 f649: ad           		plo rd
+  840 f64a: d4           		sep r4
+  841 f64b: ff 48        		dw f_hexout2
+  842 f64d: f8 48        		ldi 'H'
+  843 f64f: 5f           		str rf
+  844 f650: 1f           		inc rf
+  845 f651: f8 02        		ldi 2
+  846 f653: bb           		phi rb
+  847 f654: d5           		sep r5
+  848 f655: f8 20        dlong:		ldi ' '		; two bytes: an address
+  849 f657: 5f           		str rf
+  850 f658: 1f           		inc rf
+  851 f659: 9a           		ghi ra
+  852 f65a: b7           		phi r7
+  853 f65b: 8a           		glo ra
+  854 f65c: a7           		plo r7
+  855 f65d: 17           		inc r7
+  856 f65e: 47           		lda r7
+  857 f65f: bd           		phi rd
+  858 f660: 07           		ldn r7
+  859 f661: ad           		plo rd
+  860 f662: d4           		sep r4
+  861 f663: ff 4b        		dw f_hexout4
+  862 f665: f8 03        		ldi 3
+  863 f667: bb           		phi rb
+  864 f668: d5           		sep r5
+  865 f669: d4           dname4:		sep r4		; a name alone, up to 4 characters
+  866 f66a: f6 85        		dw dcopy4
+  867 f66c: d5           		sep r5
+  868 f66d:              ;
+  869 f66d:              ; R7 = the table + entry D, entries 3 or 4 wide
+  870 f66d: fa 0f        dindex3:	ani 0fh
+  871 f66f: 52           		str r2
+  872 f670: fe           		shl
+  873 f671: f4           		add		; 3 x
+  874 f672: c0 f6 79     		lbr dindex
+  875 f675: fa 0f        dindex4:	ani 0fh
+  876 f677: fe           		shl
+  877 f678: fe           		shl		; 4 x
+  878 f679: 52           dindex:		str r2
+  879 f67a: 87           		glo r7
+  880 f67b: f4           		add
+  881 f67c: a7           		plo r7
+  882 f67d: 97           		ghi r7
+  883 f67e: 7c 00        		adci 0
+  884 f680: b7           		phi r7
+  885 f681: d5           		sep r5
+  886 f682:              ;
+  887 f682:              ; copy a name from R7 to RF: up to 3 or 4 characters, stopping at a space
+  888 f682: f8 03        dcopy3:		ldi 3
+  889 f684: c8           		lskp
+  890 f685: f8 04        dcopy4:		ldi 4
+  891 f687: ac           		plo rc
+  892 f688: 47           dcopy:		lda r7
+  893 f689: fb 20        		xri ' '
+  894 f68b: c2 f6 97     		lbz dcopied
+  895 f68e: fb 20        		xri ' '
+  896 f690: 5f           		str rf
+  897 f691: 1f           		inc rf
+  898 f692: 2c           		dec rc
+  899 f693: 8c           		glo rc
+  900 f694: ca f6 88     		lbnz dcopy
+  901 f697: d5           dcopied:	sep r5
+  902 f698:              ;
+  903 f698: 49 44 4c 20  tidl:		db 'IDL '
+  904 f69c: 43 41 4c 4c  tcall:		db 'CALL'
+  905 f6a0: 52 45 54 4e  tretn:		db 'RETN'
+  906 f6a4: 53 4b 50 20  tskp:		db 'SKP '
+  907 f6a8: 49 52 58 20  tirx:		db 'IRX '
+  908 f6ac: 4f 55 54 20  tout:		db 'OUT '
+  909 f6b0: 49 4e 50 20  tinp:		db 'INP '
+  910 f6b4: 44 42 20 20  t68:		db 'DB  '
+  911 f6b8: 36 38 48 20  t68b:		db '68H '
+  912 f6bc: 4c 44 4e 49  treg:		db 'LDNINCDEC   LDASTR      GLOGHIPLOPHI   SEPSEX   '
       f6c0: 4e 43 44 45 
       f6c4: 43 20 20 20 
       f6c8: 4c 44 41 53 
@@ -1056,7 +1058,7 @@
       f6e0: 20 20 20 53 
       f6e4: 45 50 53 45 
       f6e8: 58 20 20 20 
-  911 f6ec: 42 52 20 42  tsb:		db 'BR BQ BZ BDFB1 B2 B3 B4 SKPBNQBNZBNFBN1BN2BN3BN4'
+  913 f6ec: 42 52 20 42  tsb:		db 'BR BQ BZ BDFB1 B2 B3 B4 SKPBNQBNZBNFBN1BN2BN3BN4'
       f6f0: 51 20 42 5a 
       f6f4: 20 42 44 46 
       f6f8: 42 31 20 42 
@@ -1068,7 +1070,7 @@
       f710: 42 4e 31 42 
       f714: 4e 32 42 4e 
       f718: 33 42 4e 34 
-  912 f71c: 52 45 54 20  t7:		db 'RET DIS LDXASTXDADC SDB SHRCSMB SAV MARKREQ SEQ ADCISDBISHLCSMBI'
+  914 f71c: 52 45 54 20  t7:		db 'RET DIS LDXASTXDADC SDB SHRCSMB SAV MARKREQ SEQ ADCISDBISHLCSMBI'
       f720: 44 49 53 20 
       f724: 4c 44 58 41 
       f728: 53 54 58 44 
@@ -1084,7 +1086,7 @@
       f750: 53 44 42 49 
       f754: 53 48 4c 43 
       f758: 53 4d 42 49 
-  913 f75c: 4c 42 52 20  tc:		db 'LBR LBQ LBZ LBDFNOP LSNQLSNZLSNFLSKPLBNQLBNZLBNFLSIELSQ LSZ LSDF'
+  915 f75c: 4c 42 52 20  tc:		db 'LBR LBQ LBZ LBDFNOP LSNQLSNZLSNFLSKPLBNQLBNZLBNFLSIELSQ LSZ LSDF'
       f760: 4c 42 51 20 
       f764: 4c 42 5a 20 
       f768: 4c 42 44 46 
@@ -1100,7 +1102,7 @@
       f790: 4c 53 51 20 
       f794: 4c 53 5a 20 
       f798: 4c 53 44 46 
-  914 f79c: 4c 44 58 4f  tf:		db 'LDXOR ANDXORADDSD SHRSM LDIORIANIXRIADISDISHLSMI'
+  916 f79c: 4c 44 58 4f  tf:		db 'LDXOR ANDXORADDSD SHRSM LDIORIANIXRIADISDISHLSMI'
       f7a0: 52 20 41 4e 
       f7a4: 44 58 4f 52 
       f7a8: 41 44 44 53 
@@ -1112,364 +1114,397 @@
       f7c0: 41 44 49 53 
       f7c4: 44 49 53 48 
       f7c8: 4c 53 4d 49 
-  915 f7cc:              e_monext:			; (build.py: must not pass F7CD)
-  916 f7cc:              ;
-  917 f7cc:              ; The IO panel demo (Ken, 2026-11-12): @F1C0 from the monitor. Over and over: read the toggles (INP 4), show them on
-  918 f7cc:              ; the LEDs (OUT 4), and set Q to match INPUT (EF1: pressed = Q on). Reset ends it. The monitor's @ starts it with
-  919 f7cc:              ; P = 0 and X = 0, so R0 is its program counter; INP and OUT need X on a byte of RAM, so R1 points at 00F0 (the
-  920 f7cc:              ; monitor's workspace: nothing else runs meanwhile).
-  921 f1c0:              		org 0f1c0h
-  922 f1c0: f8 00        pdemo:		ldi 00h		; R1 = 00F0, a byte of RAM for INP and OUT
-  923 f1c2: b1           		phi r1
-  924 f1c3: f8 f0        		ldi 0f0h
-  925 f1c5: a1           		plo r1
-  926 f1c6: e1           		sex r1
-  927 f1c7: 6c           ploop:		inp 4		; the toggles to M(R1) and D
-  928 f1c8: 64           		out 4		; M(R1) to the LEDs; R1 + 1
-  929 f1c9: 21           		dec r1
-  930 f1ca: 34 cf        		b1 pqon		; INPUT pressed (EF1): Q on
-  931 f1cc: 7a           		req
-  932 f1cd: 30 c7        		br ploop
-  933 f1cf: 7b           pqon:		seq
-  934 f1d0: 30 c7        		br ploop
-  935 f1d2:              e_pdemo:			; (build.py: must not pass F1E0)
-  936 f1d2:              ;
-  937 f1d2:              ; @F1E0 is v1.0.7's key-code display on the 6845-card ROMs. It is not in this ROM: here it restarts HBIOS.
-  938 f1e0:              		org 0f1e0h
-  939 f1e0: c0 f0 00     		lbr boot
-  940 f1e3:              ;
-  941 f1e3:              ; Q1 / Q0: the 1802's Q output on (SEQ, 7B) or off (REQ, 7A). Any number but 0 turns it on.
-  942 f1e3: f8 00        monq:		ldi high 0004h	; read the number again from after the Q: f_hexin does not skip spaces
-  943 f1e5: bf           		phi rf
-  944 f1e6: f8 04        		ldi low 0004h
-  945 f1e8: af           		plo rf
-  946 f1e9: d4           		sep r4
-  947 f1ea: ff 15        		dw f_ltrim
-  948 f1ec: d4           		sep r4
-  949 f1ed: ff 45        		dw f_hexin
-  950 f1ef: 8d           		glo rd
-  951 f1f0: c2 f1 f7     		lbz monq0
-  952 f1f3: 7b           		seq
-  953 f1f4: c0 f9 13     		lbr monprompt
-  954 f1f7: 7a           monq0:		req
-  955 f1f8: c0 f9 13     		lbr monprompt
-  956 f1fb:              e_monq:				; (build.py: must not pass F200)
-  957 f1fb:              ;
-  958 f1fb:              ; The IO panel card's real-time clock (Ken, 2026-11-18; v1.0.8): a DS12885 on two ports, as the card's JP4 is set: OUT 6
-  959 f1fb:              ; latches a register number, OUT 7 writes that register, INP 7 reads it. f_gettod (F815) and f_settod (F818) jump here
-  960 f1fb:              ; (in v1.0.4-v1.0.7 they jump to the 's error return), and f_getdev's answer has bit 4 (an RTC) set. The calls are
-  961 f1fb:              ; Mike Riley's, as his BIOS answers them for the ELF2000's DS1287 (orig_bios/bios.asm, e2k_gtod / e2k_stod): RF points
-  962 f1fb:              ; at six bytes, month, day, year, hour, minute, second; the year is ELF/OS's (years since 1972), kept in the clock's
-  963 f1fb:              ; year register as it is (28 years is a whole number of leap cycles, so the clock's leap years stay right). Binary,
-  964 f1fb:              ; 24-hour mode, daylight saving off. DF = 0: done; f_gettod returns DF = 1 (D = 1) when the clock is not running in
-  965 f1fb:              ; binary 24-hour mode: never set, or no clock at all (an INP of a port nobody drives reads FF, which is not 010 in DV).
-  966 f1fb:              ; Called through SCRT (R4 / R5), so X = 2 and R2 is the stack: a byte goes out from M(R2) (STR R2, OUT n, DEC R2).
-  967 f1fb:              ; Nothing but D, DF and RF changes.
-  968 f1fb:              ;
-  969 fc92:              		org 0fc92h
-  970 fc92: d4           rtcget:		sep r4		; register A: is the oscillator running (DV = 010)?
-  971 fc93: fc dd        		dw rtcrd
-  972 fc95: 0a           		db 0ah
-  973 fc96: fa 70        		ani 70h
-  974 fc98: fb 20        		xri 20h
-  975 fc9a: ca fc d8     		lbnz rtcbad
-  976 fc9d: d4           		sep r4		; register B: binary (DM) and 24-hour?
-  977 fc9e: fc dd        		dw rtcrd
-  978 fca0: 0b           		db 0bh
-  979 fca1: fa 06        		ani 06h
-  980 fca3: fb 06        		xri 06h
-  981 fca5: ca fc d8     		lbnz rtcbad
-  982 fca8: d4           rtcuip:		sep r4		; wait while an update is in progress (UIP, register A bit 7): then
-  983 fca9: fc dd        		dw rtcrd	; the registers stay put for 244 us at least
-  984 fcab: 0a           		db 0ah
-  985 fcac: fa 80        		ani 80h
-  986 fcae: ca fc a8     		lbnz rtcuip
-  987 fcb1: d4           		sep r4		; month
-  988 fcb2: fc dd        		dw rtcrd
-  989 fcb4: 08           		db 08h
-  990 fcb5: 5f           		str rf
-  991 fcb6: 1f           		inc rf
-  992 fcb7: d4           		sep r4		; day
-  993 fcb8: fc dd        		dw rtcrd
-  994 fcba: 07           		db 07h
-  995 fcbb: 5f           		str rf
-  996 fcbc: 1f           		inc rf
-  997 fcbd: d4           		sep r4		; year
-  998 fcbe: fc dd        		dw rtcrd
-  999 fcc0: 09           		db 09h
- 1000 fcc1: 5f           		str rf
- 1001 fcc2: 1f           		inc rf
- 1002 fcc3: d4           		sep r4		; hour
- 1003 fcc4: fc dd        		dw rtcrd
- 1004 fcc6: 04           		db 04h
- 1005 fcc7: 5f           		str rf
- 1006 fcc8: 1f           		inc rf
- 1007 fcc9: d4           		sep r4		; minute
- 1008 fcca: fc dd        		dw rtcrd
- 1009 fccc: 02           		db 02h
- 1010 fccd: 5f           		str rf
- 1011 fcce: 1f           		inc rf
- 1012 fccf: d4           		sep r4		; second
- 1013 fcd0: fc dd        		dw rtcrd
- 1014 fcd2: 00           		db 00h
- 1015 fcd3: 5f           		str rf
- 1016 fcd4: 1f           		inc rf
- 1017 fcd5: fc 00        		adi 0		; DF = 0: done
- 1018 fcd7: d5           		sep r5
- 1019 fcd8: f8 01        rtcbad:		ldi 1		; DF = 1, D = 1: the clock is not set (or not there)
- 1020 fcda: ff 00        		smi 0
- 1021 fcdc: d5           		sep r5
- 1022 fcdd:              ;
- 1023 fcdd:              ; rtcrd: D = the clock's register named by the byte after the call. rtcwr: D into it.
- 1024 fcdd: 46           rtcrd:		lda r6		; the register number
- 1025 fcde: 52           		str r2
- 1026 fcdf: 66           		out 6		; latch it (AS)
- 1027 fce0: 22           		dec r2
- 1028 fce1: 6f           		inp 7		; read the register (DS): to M(R2) and D
- 1029 fce2: d5           		sep r5
- 1030 fce3: 73           rtcwr:		stxd		; the value, kept below the free byte
- 1031 fce4: 46           		lda r6		; the register number
- 1032 fce5: 52           		str r2
- 1033 fce6: 66           		out 6		; latch it (AS)
- 1034 fce7: 22           		dec r2
- 1035 fce8: 60           		irx		; R2 at the value
- 1036 fce9: 67           		out 7		; write it (R/W)
- 1037 fcea: 22           		dec r2		; R2 back where it was
- 1038 fceb: d5           		sep r5
- 1039 fcec:              e_rtc:				; (build.py: must not pass FD00)
- 1040 fcec:              ;
- 1041 fcec:              ; f_settod: start the oscillator (register A = 20h: DV = 010, no square wave), stop the count (SET) in binary 24-hour
- 1042 fcec:              ; mode, write the six registers, then let it count (register B = 06h), as Mike's e2k_stod does but daylight saving off.
- 1043 f7cd:              		org 0f7cdh
- 1044 f7cd: f8 20        rtcset:		ldi 20h
- 1045 f7cf: d4           		sep r4
- 1046 f7d0: fc e3        		dw rtcwr
- 1047 f7d2: 0a           		db 0ah
- 1048 f7d3: f8 86        		ldi 86h		; SET, binary (DM), 24-hour
- 1049 f7d5: d4           		sep r4
- 1050 f7d6: fc e3        		dw rtcwr
- 1051 f7d8: 0b           		db 0bh
- 1052 f7d9: 4f           		lda rf		; month
- 1053 f7da: d4           		sep r4
- 1054 f7db: fc e3        		dw rtcwr
- 1055 f7dd: 08           		db 08h
- 1056 f7de: 4f           		lda rf		; day
- 1057 f7df: d4           		sep r4
- 1058 f7e0: fc e3        		dw rtcwr
- 1059 f7e2: 07           		db 07h
- 1060 f7e3: 4f           		lda rf		; year
- 1061 f7e4: d4           		sep r4
- 1062 f7e5: fc e3        		dw rtcwr
- 1063 f7e7: 09           		db 09h
- 1064 f7e8: 4f           		lda rf		; hour
- 1065 f7e9: d4           		sep r4
- 1066 f7ea: fc e3        		dw rtcwr
- 1067 f7ec: 04           		db 04h
- 1068 f7ed: 4f           		lda rf		; minute
- 1069 f7ee: d4           		sep r4
- 1070 f7ef: fc e3        		dw rtcwr
- 1071 f7f1: 02           		db 02h
- 1072 f7f2: 4f           		lda rf		; second
- 1073 f7f3: d4           		sep r4
- 1074 f7f4: fc e3        		dw rtcwr
- 1075 f7f6: 00           		db 00h
- 1076 f7f7: f8 06        		ldi 06h		; count: binary, 24-hour, SET off
- 1077 f7f9: d4           		sep r4
- 1078 f7fa: fc e3        		dw rtcwr
- 1079 f7fc: 0b           		db 0bh
- 1080 f7fd: fc 00        		adi 0		; DF = 0
- 1081 f7ff: d5           		sep r5
- 1082 f800:              e_rtcset:			; (build.py: must not pass F800)
- 1083 f800:              ;
- 1084 f800:              ; Line feed: copy rows 1-24 to rows 0-23, twelve bytes a pass (1536 = 128 passes), then blank row 24.
- 1085 f800:              ; RE = destination, RF = source; RC (the cursor) does not change. The source's low byte is 40h again only after
- 1086 f800:              ; a whole 768 bytes (64 passes), at 7340 and at 7640, so the end test costs three instructions a pass.
- 1087 f800:              ; At FC45, after the disk fix's code (FC31-FC44, put there by build.py).
- 1088 f800:              ;
- 1089 fc45:              		org 0fc45h
- 1090 fc45: f8 70        scroll:		ldi high vmem    ; Register E = row 0
- 1091 fc47: be           		phi re
- 1092 fc48: f8 00        		ldi low vmem
- 1093 fc4a: ae           		plo re
- 1094 fc4b: 9e           		ghi re           ; Register F = row 1 (7040)
- 1095 fc4c: bf           		phi rf
- 1096 fc4d: f8 40        		ldi low vmem+64
- 1097 fc4f: af           		plo rf
- 1098 fc50:              sloop:
- 1099 fc50: 4f           		lda rf		; twelve bytes of the row
- 1100 fc51: 5e           		str re
- 1101 fc52: 1e           		inc re
- 1102 fc53: 4f           		lda rf
- 1103 fc54: 5e           		str re
- 1104 fc55: 1e           		inc re
- 1105 fc56: 4f           		lda rf
- 1106 fc57: 5e           		str re
- 1107 fc58: 1e           		inc re
- 1108 fc59: 4f           		lda rf
- 1109 fc5a: 5e           		str re
- 1110 fc5b: 1e           		inc re
- 1111 fc5c: 4f           		lda rf
- 1112 fc5d: 5e           		str re
- 1113 fc5e: 1e           		inc re
- 1114 fc5f: 4f           		lda rf
- 1115 fc60: 5e           		str re
- 1116 fc61: 1e           		inc re
- 1117 fc62: 4f           		lda rf
- 1118 fc63: 5e           		str re
- 1119 fc64: 1e           		inc re
- 1120 fc65: 4f           		lda rf
- 1121 fc66: 5e           		str re
- 1122 fc67: 1e           		inc re
- 1123 fc68: 4f           		lda rf
- 1124 fc69: 5e           		str re
- 1125 fc6a: 1e           		inc re
- 1126 fc6b: 4f           		lda rf
- 1127 fc6c: 5e           		str re
- 1128 fc6d: 1e           		inc re
- 1129 fc6e: 4f           		lda rf
- 1130 fc6f: 5e           		str re
- 1131 fc70: 1e           		inc re
- 1132 fc71: 4f           		lda rf
- 1133 fc72: 5e           		str re
- 1134 fc73: 1e           		inc re
- 1135 fc74: 8c           		glo rc           ; destination at the bottom row (RC, from vend: 7600 or 7780)?
- 1136 fc75: 52           		str r2
- 1137 fc76: 8e           		glo re
- 1138 fc77: f3           		xor
- 1139 fc78: 3a 50        		bnz sloop
- 1140 fc7a: 9c           		ghi rc
- 1141 fc7b: 52           		str r2
- 1142 fc7c: 9e           		ghi re
- 1143 fc7d: f3           		xor
- 1144 fc7e: 3a 50        		bnz sloop
- 1145 fc80:              ; Blank the bottom row: RE points to its first character, RF to the end of the visible text (7640 or 77C0)
- 1146 fc80: 8f           		glo rf           ; up to where the source stopped (on the stack once, for the loop's XOR)
- 1147 fc81: 52           		str r2
- 1148 fc82: f8 20        erl:		ldi space        ; Space Character
- 1149 fc84: 5e           		str re
- 1150 fc85: 1e           		inc re
- 1151 fc86: 8e           		glo re
- 1152 fc87: f3           		xor
- 1153 fc88: 3a 82        		bnz erl          ; Continue erasing line
- 1154 fc8a: 60           		irx              ; RC (the cursor) back, as lfpro saved it
- 1155 fc8b: 72           		ldxa
- 1156 fc8c: bc           		phi rc
- 1157 fc8d: f0           		ldx
- 1158 fc8e: ac           		plo rc
- 1159 fc8f: c0 f0 a9     		lbr update       ; and set the cursor (RC is unchanged)
- 1160 fc92:              e_scroll:			; (build.py: must not pass FC92)
- 1161 fc92:              ;
- 1162 fc92:              ; ---- The IBM 5151 (MDA) table, 2026-12-01 (Ken: "Add table and warning"; "A: 64 x 31"). hardware/video-g/DESIGN.md
- 1163 fc92:              ; section 2. JP1 MONITOR is status bit 4 at 7804: 0 NTSC (or open; and on the 6845 Rev B-Clean-Keyboard card, whose
- 1164 fc92:              ; bit 4 is always 0), 1 MDA. MDA: R0-R9 = 80, 64, 68, 10, 45, 2, 31, 39, 0, 7: 18.52 kHz, 50.05 Hz, 64 x 31 text
- 1165 fc92:              ; (R6 = 31, not 32: row 31, 77C0-77FF, is not shown, so the cursor kept at 77FE / 77FF stays hidden, as at 64 x 25).
- 1166 fc92:              ; The bottom row is row 30, 7780. Nothing in NTSC changes but the time a line feed takes (its end found as below).
- 1167 fc92:              ;
- 1168 fc92:              ; vend (a subroutine, SCRT): RC = the start of the bottom row: 7600 (NTSC) or 7780 (MDA), from MONITOR. Uses RF.
- 1169 fcec:              		org 0fcech
- 1170 fcec: f8 78        vend:		ldi high vstat	; RF = 7804, the status register
- 1171 fcee: bf           		phi rf
- 1172 fcef: f8 04        		ldi low vstat
- 1173 fcf1: af           		plo rf
- 1174 fcf2: 0f           		ldn rf
- 1175 fcf3: fa 10        		ani 10h		; MONITOR: 00 or 10h
- 1176 fcf5: fe           		shl
- 1177 fcf6: fe           		shl
- 1178 fcf7: fe           		shl		; 00 or 80h
- 1179 fcf8: ac           		plo rc
- 1180 fcf9: fe           		shl		; DF = 1 for MDA
- 1181 fcfa: f8 76        		ldi 76h
- 1182 fcfc: 7c 00        		adci 0		; 76h or 77h
- 1183 fcfe: bc           		phi rc
- 1184 fcff: d5           		sep r5
- 1185 fd00:              e_vend:				; (build.py: must not pass FD00)
- 1186 fd00:              ;
- 1187 fd00:              ; lfpro: the line feed's prologue: RC (the cursor) on the stack, RC = the bottom row (vend), then the scroll.
- 1188 f1d2:              		org 0f1d2h
- 1189 f1d2: 8c           lfpro:		glo rc
- 1190 f1d3: 73           		stxd
- 1191 f1d4: 9c           		ghi rc
- 1192 f1d5: 73           		stxd
- 1193 f1d6: d4           		sep r4
- 1194 f1d7: fc ec        		dw vend
- 1195 f1d9: c0 fc 45     		lbr scroll
- 1196 f1dc:              e_lfpro:			; (build.py: must not pass F1E0)
- 1197 f1dc:              ;
- 1198 f1dc:              ; vinit: the start-up's MDA step, after the NTSC table is loaded, the text RAM cleared and the cursor set to 7600
- 1199 f1dc:              ; (RF = 77FF). With MONITOR on MDA: the cursor in memory to 7780 and R0 and R2-R7 again from vmda; then cold_entry.
- 1200 f1dc:              ; In the 's free bytes before FE00 and FF00 (bios.asm's org 0fe00h, org 0ff00h), as the monitor hook at F9EB is.
- 1201 fde7:              		org 0fde7h
- 1202 fde7: f8 78        vinit:		ldi high vstat	; RD = 7804, the status register
- 1203 fde9: bd           		phi rd
- 1204 fdea: f8 04        		ldi low vstat
- 1205 fdec: ad           		plo rd
- 1206 fded: 0d           		ldn rd
- 1207 fdee: fa 10        		ani 10h		; MONITOR
- 1208 fdf0: c2 fe fd     		lbz vgo		; NTSC: nothing more
- 1209 fdf3: 2f           		dec rf		; RF = 77FE
- 1210 fdf4: 9f           		ghi rf		; 77h
- 1211 fdf5: 5f           		str rf
- 1212 fdf6: 1f           		inc rf
- 1213 fdf7: f8 80        		ldi 80h
- 1214 fdf9: 5f           		str rf		; the cursor in memory: 7780
- 1215 fdfa: 1f           		inc rf		; RF = 7800, the 6845's address register
- 1216 fdfb: c0 fe ec     		lbr vinit2
- 1217 fdfe:              e_vinit:			; (build.py: must not pass FE00)
- 1218 feec:              		org 0feech
- 1219 feec: f8 f9        vinit2:		ldi high vmda
- 1220 feee: bd           		phi rd
- 1221 feef: f8 ee        		ldi low vmda
- 1222 fef1: ad           		plo rd
- 1223 fef2: 4d           vml:		lda rd		; register number to 7800, its value to 7801
- 1224 fef3: 5f           		str rf
- 1225 fef4: 1f           		inc rf
- 1226 fef5: 4d           		lda rd
- 1227 fef6: 5f           		str rf
- 1228 fef7: 2f           		dec rf
- 1229 fef8: 8d           		glo rd
- 1230 fef9: fb fc        		xri vmda_end.0
- 1231 fefb: 3a f2        		bnz vml
- 1232 fefd: c0 f2 09     vgo:		lbr cold_entry
- 1233 ff00:              e_vinit2:			; (build.py: must not pass FF00)
- 1234 ff00:              ;
- 1235 ff00:              ; vmda: the registers the MDA table changes (R1, R8 and R9 are NTSC's; R10-R15 as the NTSC table sets them; the first
- 1236 ff00:              ; character typed sets R14 / R15). In the 's free bytes before FA00, after the monitor hook (F9EB-F9ED).
- 1237 f9ee:              		org 0f9eeh
- 1238 f9ee: 00 50        vmda:		db 0,80		; R0 total, 81 characters a line: 1.5 MHz / 81 = 18.52 kHz
- 1239 f9f0: 02 44        		db 2,68		; R2 HSYNC position
- 1240 f9f2: 03 0a        		db 3,10		; R3 HSYNC 10 characters (6.67 us); VSYNC 16 lines (the high half 0: 16 on the HD6845S, fixed on the MC6845)
- 1241 f9f4: 04 2d        		db 4,45		; R4 vertical total, 46 rows
- 1242 f9f6: 05 02        		db 5,2		; R5 + 2 lines: 46 x 8 + 2 = 370 lines, 50.05 Hz
- 1243 f9f8: 06 1f        		db 6,31		; R6 31 rows shown (64 x 31: Ken's "A")
- 1244 f9fa: 07 27        		db 7,39		; R7 VSYNC at row 39 (line 312)
- 1245 f9fc:              vmda_end:
- 1246 f9fc:              e_vmda:				; (build.py: must not pass FA00)
- 1247 f9fc:              
- 1248 f9fc:              ;
- 1249 f9fc:              ;
- 1250 f9fc:              ; nclamp: a character stored at RC and the cursor stepped on, as before, except in the cell just past the bottom row
- 1251 f9fc:              ; (7640 on NTSC, 77C0 on the 5151's table), where it stays. HBIOS does not wrap: a line still reaches that one cell past
- 1252 f9fc:              ; the row's end as before (so a line that fits, even one of exactly 64 columns followed by backspaces, does what it
- 1253 f9fc:              ; did), and goes no further. On the 5151's table a line over 123 characters used to go on through row 31, the
- 1254 f9fc:              ; cursor's two bytes and into VIDEO-G's registers at 7800 (a Y at 7804 turned the text off: QA, 2026-12-01).
- 1255 f9fc:              ; Ken: "Clamp and fix docs". The test: RC's low byte, bit 7 dropped, = 40h; near the bottom row only the cell past it
- 1256 f9fc:              ; has that (7600-763F are 00-3F and 7640 is 40; 7780-77BF are 80-BF and 77C0 is C0). In the 's free bytes before
- 1257 f9fc:              ; FC00 and FADA (bios.asm's org 0fc00h and org 0fadah), as the monitor hook at F9EB is.
- 1258 fbf7:              		org 0fbf7h
- 1259 fbf7: 8e           nclamp:		glo re         ; the character
- 1260 fbf8: 5c           		str rc         ; at RC
- 1261 fbf9: 8c           		glo rc
- 1262 fbfa: fe           		shl            ; the low byte, bit 7 dropped, x 2
- 1263 fbfb: fb 80        		xri 80h        ; 0: RC is the cell past the bottom row
- 1264 fbfd: c0 fa d3     		lbr nclamp2
- 1265 fc00:              e_nclamp:			; (build.py: must not pass FC00)
- 1266 fad3:              		org 0fad3h
- 1267 fad3: c2 f0 a9     nclamp2:	lbz update     ; there: the cursor stays
- 1268 fad6: 1c           		inc rc         ; elsewhere: the next cell, as before
- 1269 fad7: c0 f0 a9     		lbr update
- 1270 fada:              e_nclamp2:			; (build.py: must not pass FADA)
- 1271 fada:              
- 1272 fada:              
+  917 f7cc:              e_monext:			; (build.py: must not pass F7CD)
+  918 f7cc:              ;
+  919 f7cc:              ; The IO panel demo (Ken, 2026-11-12): @F1C0 from the monitor. Over and over: read the toggles (INP 4), show them on
+  920 f7cc:              ; the LEDs (OUT 4), and set Q to match INPUT (EF1: pressed = Q on). Reset ends it. The monitor's @ starts it with
+  921 f7cc:              ; P = 0 and X = 0, so R0 is its program counter; INP and OUT need X on a byte of RAM, so R1 points at 00F0 (the
+  922 f7cc:              ; monitor's workspace: nothing else runs meanwhile).
+  923 f1c0:              		org 0f1c0h
+  924 f1c0: f8 00        pdemo:		ldi 00h		; R1 = 00F0, a byte of RAM for INP and OUT
+  925 f1c2: b1           		phi r1
+  926 f1c3: f8 f0        		ldi 0f0h
+  927 f1c5: a1           		plo r1
+  928 f1c6: e1           		sex r1
+  929 f1c7: 6c           ploop:		inp 4		; the toggles to M(R1) and D
+  930 f1c8: 64           		out 4		; M(R1) to the LEDs; R1 + 1
+  931 f1c9: 21           		dec r1
+  932 f1ca: 34 cf        		b1 pqon		; INPUT pressed (EF1): Q on
+  933 f1cc: 7a           		req
+  934 f1cd: 30 c7        		br ploop
+  935 f1cf: 7b           pqon:		seq
+  936 f1d0: 30 c7        		br ploop
+  937 f1d2:              e_pdemo:			; (build.py: must not pass F1E0)
+  938 f1d2:              ;
+  939 f1d2:              ; @F1E0 is v1.0.7's key-code display on the 6845-card ROMs. It is not in this ROM: here it restarts HBIOS.
+  940 f1e0:              		org 0f1e0h
+  941 f1e0: c0 f0 00     		lbr boot
+  942 f1e3:              ;
+  943 f1e3:              ; Q1 / Q0: the 1802's Q output on (SEQ, 7B) or off (REQ, 7A). Any number but 0 turns it on.
+  944 f1e3: f8 00        monq:		ldi high 0004h	; read the number again from after the Q: f_hexin does not skip spaces
+  945 f1e5: bf           		phi rf
+  946 f1e6: f8 04        		ldi low 0004h
+  947 f1e8: af           		plo rf
+  948 f1e9: d4           		sep r4
+  949 f1ea: ff 15        		dw f_ltrim
+  950 f1ec: d4           		sep r4
+  951 f1ed: ff 45        		dw f_hexin
+  952 f1ef: 8d           		glo rd
+  953 f1f0: c2 f1 f7     		lbz monq0
+  954 f1f3: 7b           		seq
+  955 f1f4: c0 f9 13     		lbr monprompt
+  956 f1f7: 7a           monq0:		req
+  957 f1f8: c0 f9 13     		lbr monprompt
+  958 f1fb:              e_monq:				; (build.py: must not pass F200)
+  959 f1fb:              ;
+  960 f1fb:              ; The IO panel card's real-time clock (Ken, 2026-11-18; v1.0.8): a DS12885 on two ports, as the card's JP4 is set: OUT 6
+  961 f1fb:              ; latches a register number, OUT 7 writes that register, INP 7 reads it. f_gettod (F815) and f_settod (F818) jump here
+  962 f1fb:              ; (in v1.0.4-v1.0.7 they jump to the 's error return), and f_getdev's answer has bit 4 (an RTC) set. The calls are
+  963 f1fb:              ; Mike Riley's, as his BIOS answers them for the ELF2000's DS1287 (orig_bios/bios.asm, e2k_gtod / e2k_stod): RF points
+  964 f1fb:              ; at six bytes, month, day, year, hour, minute, second; the year is ELF/OS's (years since 1972), kept in the clock's
+  965 f1fb:              ; year register as it is (28 years is a whole number of leap cycles, so the clock's leap years stay right). Binary,
+  966 f1fb:              ; 24-hour mode, daylight saving off. DF = 0: done; f_gettod returns DF = 1 (D = 1) when the clock is not running in
+  967 f1fb:              ; binary 24-hour mode: never set, or no clock at all (an INP of a port nobody drives reads FF, which is not 010 in DV).
+  968 f1fb:              ; Called through SCRT (R4 / R5), so X = 2 and R2 is the stack: a byte goes out from M(R2) (STR R2, OUT n, DEC R2).
+  969 f1fb:              ; Nothing but D, DF and RF changes.
+  970 f1fb:              ;
+  971 fc92:              		org 0fc92h
+  972 fc92: d4           rtcget:		sep r4		; register A: is the oscillator running (DV = 010)?
+  973 fc93: fc dd        		dw rtcrd
+  974 fc95: 0a           		db 0ah
+  975 fc96: fa 70        		ani 70h
+  976 fc98: fb 20        		xri 20h
+  977 fc9a: ca fc d8     		lbnz rtcbad
+  978 fc9d: d4           		sep r4		; register B: binary (DM) and 24-hour?
+  979 fc9e: fc dd        		dw rtcrd
+  980 fca0: 0b           		db 0bh
+  981 fca1: fa 06        		ani 06h
+  982 fca3: fb 06        		xri 06h
+  983 fca5: ca fc d8     		lbnz rtcbad
+  984 fca8: d4           rtcuip:		sep r4		; wait while an update is in progress (UIP, register A bit 7): then
+  985 fca9: fc dd        		dw rtcrd	; the registers stay put for 244 us at least
+  986 fcab: 0a           		db 0ah
+  987 fcac: fa 80        		ani 80h
+  988 fcae: ca fc a8     		lbnz rtcuip
+  989 fcb1: d4           		sep r4		; month
+  990 fcb2: fc dd        		dw rtcrd
+  991 fcb4: 08           		db 08h
+  992 fcb5: 5f           		str rf
+  993 fcb6: 1f           		inc rf
+  994 fcb7: d4           		sep r4		; day
+  995 fcb8: fc dd        		dw rtcrd
+  996 fcba: 07           		db 07h
+  997 fcbb: 5f           		str rf
+  998 fcbc: 1f           		inc rf
+  999 fcbd: d4           		sep r4		; year
+ 1000 fcbe: fc dd        		dw rtcrd
+ 1001 fcc0: 09           		db 09h
+ 1002 fcc1: 5f           		str rf
+ 1003 fcc2: 1f           		inc rf
+ 1004 fcc3: d4           		sep r4		; hour
+ 1005 fcc4: fc dd        		dw rtcrd
+ 1006 fcc6: 04           		db 04h
+ 1007 fcc7: 5f           		str rf
+ 1008 fcc8: 1f           		inc rf
+ 1009 fcc9: d4           		sep r4		; minute
+ 1010 fcca: fc dd        		dw rtcrd
+ 1011 fccc: 02           		db 02h
+ 1012 fccd: 5f           		str rf
+ 1013 fcce: 1f           		inc rf
+ 1014 fccf: d4           		sep r4		; second
+ 1015 fcd0: fc dd        		dw rtcrd
+ 1016 fcd2: 00           		db 00h
+ 1017 fcd3: 5f           		str rf
+ 1018 fcd4: 1f           		inc rf
+ 1019 fcd5: fc 00        		adi 0		; DF = 0: done
+ 1020 fcd7: d5           		sep r5
+ 1021 fcd8: f8 01        rtcbad:		ldi 1		; DF = 1, D = 1: the clock is not set (or not there)
+ 1022 fcda: ff 00        		smi 0
+ 1023 fcdc: d5           		sep r5
+ 1024 fcdd:              ;
+ 1025 fcdd:              ; rtcrd: D = the clock's register named by the byte after the call. rtcwr: D into it.
+ 1026 fcdd: 46           rtcrd:		lda r6		; the register number
+ 1027 fcde: 52           		str r2
+ 1028 fcdf: 66           		out 6		; latch it (AS)
+ 1029 fce0: 22           		dec r2
+ 1030 fce1: 6f           		inp 7		; read the register (DS): to M(R2) and D
+ 1031 fce2: d5           		sep r5
+ 1032 fce3: 73           rtcwr:		stxd		; the value, kept below the free byte
+ 1033 fce4: 46           		lda r6		; the register number
+ 1034 fce5: 52           		str r2
+ 1035 fce6: 66           		out 6		; latch it (AS)
+ 1036 fce7: 22           		dec r2
+ 1037 fce8: 60           		irx		; R2 at the value
+ 1038 fce9: 67           		out 7		; write it (R/W)
+ 1039 fcea: 22           		dec r2		; R2 back where it was
+ 1040 fceb: d5           		sep r5
+ 1041 fcec:              e_rtc:				; (build.py: must not pass FD00)
+ 1042 fcec:              ;
+ 1043 fcec:              ; f_settod: start the oscillator (register A = 20h: DV = 010, no square wave), stop the count (SET) in binary 24-hour
+ 1044 fcec:              ; mode, write the six registers, then let it count (register B = 06h), as Mike's e2k_stod does but daylight saving off.
+ 1045 f7cd:              		org 0f7cdh
+ 1046 f7cd: f8 20        rtcset:		ldi 20h
+ 1047 f7cf: d4           		sep r4
+ 1048 f7d0: fc e3        		dw rtcwr
+ 1049 f7d2: 0a           		db 0ah
+ 1050 f7d3: f8 86        		ldi 86h		; SET, binary (DM), 24-hour
+ 1051 f7d5: d4           		sep r4
+ 1052 f7d6: fc e3        		dw rtcwr
+ 1053 f7d8: 0b           		db 0bh
+ 1054 f7d9: 4f           		lda rf		; month
+ 1055 f7da: d4           		sep r4
+ 1056 f7db: fc e3        		dw rtcwr
+ 1057 f7dd: 08           		db 08h
+ 1058 f7de: 4f           		lda rf		; day
+ 1059 f7df: d4           		sep r4
+ 1060 f7e0: fc e3        		dw rtcwr
+ 1061 f7e2: 07           		db 07h
+ 1062 f7e3: 4f           		lda rf		; year
+ 1063 f7e4: d4           		sep r4
+ 1064 f7e5: fc e3        		dw rtcwr
+ 1065 f7e7: 09           		db 09h
+ 1066 f7e8: 4f           		lda rf		; hour
+ 1067 f7e9: d4           		sep r4
+ 1068 f7ea: fc e3        		dw rtcwr
+ 1069 f7ec: 04           		db 04h
+ 1070 f7ed: 4f           		lda rf		; minute
+ 1071 f7ee: d4           		sep r4
+ 1072 f7ef: fc e3        		dw rtcwr
+ 1073 f7f1: 02           		db 02h
+ 1074 f7f2: 4f           		lda rf		; second
+ 1075 f7f3: d4           		sep r4
+ 1076 f7f4: fc e3        		dw rtcwr
+ 1077 f7f6: 00           		db 00h
+ 1078 f7f7: f8 06        		ldi 06h		; count: binary, 24-hour, SET off
+ 1079 f7f9: d4           		sep r4
+ 1080 f7fa: fc e3        		dw rtcwr
+ 1081 f7fc: 0b           		db 0bh
+ 1082 f7fd: fc 00        		adi 0		; DF = 0
+ 1083 f7ff: d5           		sep r5
+ 1084 f800:              e_rtcset:			; (build.py: must not pass F800)
+ 1085 f800:              ;
+ 1086 f800:              ; Line feed: copy rows 1-24 to rows 0-23, twelve bytes a pass (1536 = 128 passes), then blank row 24.
+ 1087 f800:              ; RE = destination, RF = source; RC (the cursor) does not change. The source's low byte is 40h again only after
+ 1088 f800:              ; a whole 768 bytes (64 passes), at 7340 and at 7640, so the end test costs three instructions a pass.
+ 1089 f800:              ; At FC45, after the disk fix's code (FC31-FC44, put there by build.py).
+ 1090 f800:              ;
+ 1091 fc45:              		org 0fc45h
+ 1092 fc45: f8 70        scroll:		ldi high vmem    ; Register E = row 0
+ 1093 fc47: be           		phi re
+ 1094 fc48: f8 00        		ldi low vmem
+ 1095 fc4a: ae           		plo re
+ 1096 fc4b: 9e           		ghi re           ; Register F = row 1 (7040)
+ 1097 fc4c: bf           		phi rf
+ 1098 fc4d: f8 40        		ldi low vmem+64
+ 1099 fc4f: af           		plo rf
+ 1100 fc50:              sloop:
+ 1101 fc50: 4f           		lda rf		; twelve bytes of the row
+ 1102 fc51: 5e           		str re
+ 1103 fc52: 1e           		inc re
+ 1104 fc53: 4f           		lda rf
+ 1105 fc54: 5e           		str re
+ 1106 fc55: 1e           		inc re
+ 1107 fc56: 4f           		lda rf
+ 1108 fc57: 5e           		str re
+ 1109 fc58: 1e           		inc re
+ 1110 fc59: 4f           		lda rf
+ 1111 fc5a: 5e           		str re
+ 1112 fc5b: 1e           		inc re
+ 1113 fc5c: 4f           		lda rf
+ 1114 fc5d: 5e           		str re
+ 1115 fc5e: 1e           		inc re
+ 1116 fc5f: 4f           		lda rf
+ 1117 fc60: 5e           		str re
+ 1118 fc61: 1e           		inc re
+ 1119 fc62: 4f           		lda rf
+ 1120 fc63: 5e           		str re
+ 1121 fc64: 1e           		inc re
+ 1122 fc65: 4f           		lda rf
+ 1123 fc66: 5e           		str re
+ 1124 fc67: 1e           		inc re
+ 1125 fc68: 4f           		lda rf
+ 1126 fc69: 5e           		str re
+ 1127 fc6a: 1e           		inc re
+ 1128 fc6b: 4f           		lda rf
+ 1129 fc6c: 5e           		str re
+ 1130 fc6d: 1e           		inc re
+ 1131 fc6e: 4f           		lda rf
+ 1132 fc6f: 5e           		str re
+ 1133 fc70: 1e           		inc re
+ 1134 fc71: 4f           		lda rf
+ 1135 fc72: 5e           		str re
+ 1136 fc73: 1e           		inc re
+ 1137 fc74: 8c           		glo rc           ; destination at the bottom row (RC, from vend: 7600 or 7780)?
+ 1138 fc75: 52           		str r2
+ 1139 fc76: 8e           		glo re
+ 1140 fc77: f3           		xor
+ 1141 fc78: 3a 50        		bnz sloop
+ 1142 fc7a: 9c           		ghi rc
+ 1143 fc7b: 52           		str r2
+ 1144 fc7c: 9e           		ghi re
+ 1145 fc7d: f3           		xor
+ 1146 fc7e: 3a 50        		bnz sloop
+ 1147 fc80:              ; Blank the bottom row: RE points to its first character, RF to the end of the visible text (7640 or 77C0)
+ 1148 fc80: 8f           		glo rf           ; up to where the source stopped (on the stack once, for the loop's XOR)
+ 1149 fc81: 52           		str r2
+ 1150 fc82: f8 20        erl:		ldi space        ; Space Character
+ 1151 fc84: 5e           		str re
+ 1152 fc85: 1e           		inc re
+ 1153 fc86: 8e           		glo re
+ 1154 fc87: f3           		xor
+ 1155 fc88: 3a 82        		bnz erl          ; Continue erasing line
+ 1156 fc8a: 60           		irx              ; RC (the cursor) back, as lfpro saved it
+ 1157 fc8b: 72           		ldxa
+ 1158 fc8c: bc           		phi rc
+ 1159 fc8d: f0           		ldx
+ 1160 fc8e: ac           		plo rc
+ 1161 fc8f: c0 f0 a9     		lbr update       ; and set the cursor (RC is unchanged)
+ 1162 fc92:              e_scroll:			; (build.py: must not pass FC92)
+ 1163 fc92:              ;
+ 1164 fc92:              ; ---- The IBM 5151 (MDA) table, 2026-12-01 (Ken: "Add table and warning"; "A: 64 x 31"). hardware/video-g/DESIGN.md
+ 1165 fc92:              ; section 2. JP1 MONITOR is status bit 4 at 7804: 0 NTSC (or open; and on the 6845 Rev B-Clean-Keyboard card, whose
+ 1166 fc92:              ; bit 4 is always 0), 1 MDA. MDA: R0-R9 = 80, 64, 68, 10, 45, 2, 31, 39, 0, 7: 18.52 kHz, 50.05 Hz, 64 x 31 text
+ 1167 fc92:              ; (R6 = 31, not 32: row 31, 77C0-77FF, is not shown, so the cursor kept at 77FE / 77FF stays hidden, as at 64 x 25).
+ 1168 fc92:              ; The bottom row is row 30, 7780. Nothing in NTSC changes but the time a line feed takes (its end found as below).
+ 1169 fc92:              ;
+ 1170 fc92:              ; vend (a subroutine, SCRT): RC = the start of the bottom row: 7600 (NTSC) or 7780 (MDA), from MONITOR. Uses RF.
+ 1171 fcec:              		org 0fcech
+ 1172 fcec: f8 78        vend:		ldi high vstat	; RF = 7804, the status register
+ 1173 fcee: bf           		phi rf
+ 1174 fcef: f8 04        		ldi low vstat
+ 1175 fcf1: af           		plo rf
+ 1176 fcf2: 0f           		ldn rf
+ 1177 fcf3: fa 10        		ani 10h		; MONITOR: 00 or 10h
+ 1178 fcf5: fe           		shl
+ 1179 fcf6: fe           		shl
+ 1180 fcf7: fe           		shl		; 00 or 80h
+ 1181 fcf8: ac           		plo rc
+ 1182 fcf9: fe           		shl		; DF = 1 for MDA
+ 1183 fcfa: f8 76        		ldi 76h
+ 1184 fcfc: 7c 00        		adci 0		; 76h or 77h
+ 1185 fcfe: bc           		phi rc
+ 1186 fcff: d5           		sep r5
+ 1187 fd00:              e_vend:				; (build.py: must not pass FD00)
+ 1188 fd00:              ;
+ 1189 fd00:              ; lfpro: the line feed's prologue: RC (the cursor) on the stack, RC = the bottom row (vend), then the scroll.
+ 1190 f1d2:              		org 0f1d2h
+ 1191 f1d2: 8c           lfpro:		glo rc
+ 1192 f1d3: 73           		stxd
+ 1193 f1d4: 9c           		ghi rc
+ 1194 f1d5: 73           		stxd
+ 1195 f1d6: d4           		sep r4
+ 1196 f1d7: fc ec        		dw vend
+ 1197 f1d9: c0 fc 45     		lbr scroll
+ 1198 f1dc:              e_lfpro:			; (build.py: must not pass F1E0)
+ 1199 f1dc:              ;
+ 1200 f1dc:              ; vinit: the start-up's MDA step, after the NTSC table is loaded, the text RAM cleared and the cursor set to 7600
+ 1201 f1dc:              ; (RF = 77FF). With MONITOR on MDA: the cursor in memory to 7780 and R0 and R2-R7 again from vmda; then cold_entry.
+ 1202 f1dc:              ; In the 's free bytes before FE00 and FF00 (bios.asm's org 0fe00h, org 0ff00h), as the monitor hook at F9EB is.
+ 1203 fde7:              		org 0fde7h
+ 1204 fde7: f8 78        vinit:		ldi high vstat	; RD = 7804, the status register
+ 1205 fde9: bd           		phi rd
+ 1206 fdea: f8 04        		ldi low vstat
+ 1207 fdec: ad           		plo rd
+ 1208 fded: 0d           		ldn rd
+ 1209 fdee: fa 10        		ani 10h		; MONITOR
+ 1210 fdf0: c2 fe fd     		lbz vgo		; NTSC: nothing more
+ 1211 fdf3: 2f           		dec rf		; RF = 77FE
+ 1212 fdf4: 9f           		ghi rf		; 77h
+ 1213 fdf5: 5f           		str rf
+ 1214 fdf6: 1f           		inc rf
+ 1215 fdf7: f8 80        		ldi 80h
+ 1216 fdf9: 5f           		str rf		; the cursor in memory: 7780
+ 1217 fdfa: 1f           		inc rf		; RF = 7800, the 6845's address register
+ 1218 fdfb: c0 fe ec     		lbr vinit2
+ 1219 fdfe:              e_vinit:			; (build.py: must not pass FE00)
+ 1220 feec:              		org 0feech
+ 1221 feec: f8 f9        vinit2:		ldi high vmda
+ 1222 feee: bd           		phi rd
+ 1223 feef: f8 ee        		ldi low vmda
+ 1224 fef1: ad           		plo rd
+ 1225 fef2: 4d           vml:		lda rd		; register number to 7800, its value to 7801
+ 1226 fef3: 5f           		str rf
+ 1227 fef4: 1f           		inc rf
+ 1228 fef5: 4d           		lda rd
+ 1229 fef6: 5f           		str rf
+ 1230 fef7: 2f           		dec rf
+ 1231 fef8: 8d           		glo rd
+ 1232 fef9: fb fc        		xri vmda_end.0
+ 1233 fefb: 3a f2        		bnz vml
+ 1234 fefd: c0 f2 09     vgo:		lbr cold_entry
+ 1235 ff00:              e_vinit2:			; (build.py: must not pass FF00)
+ 1236 ff00:              ;
+ 1237 ff00:              ; vmda: the registers the MDA table changes (R1, R8 and R9 are NTSC's; R10-R15 as the NTSC table sets them; the first
+ 1238 ff00:              ; character typed sets R14 / R15). In the 's free bytes before FA00, after the monitor hook (F9EB-F9ED).
+ 1239 f9ee:              		org 0f9eeh
+ 1240 f9ee: 00 50        vmda:		db 0,80		; R0 total, 81 characters a line: 1.5 MHz / 81 = 18.52 kHz
+ 1241 f9f0: 02 44        		db 2,68		; R2 HSYNC position
+ 1242 f9f2: 03 0a        		db 3,10		; R3 HSYNC 10 characters (6.67 us); VSYNC 16 lines (the high half 0: 16 on the HD6845S, fixed on the MC6845)
+ 1243 f9f4: 04 2d        		db 4,45		; R4 vertical total, 46 rows
+ 1244 f9f6: 05 02        		db 5,2		; R5 + 2 lines: 46 x 8 + 2 = 370 lines, 50.05 Hz
+ 1245 f9f8: 06 1f        		db 6,31		; R6 31 rows shown (64 x 31: Ken's "A")
+ 1246 f9fa: 07 27        		db 7,39		; R7 VSYNC at row 39 (line 312)
+ 1247 f9fc:              vmda_end:
+ 1248 f9fc:              e_vmda:				; (build.py: must not pass FA00)
+ 1249 f9fc:              
+ 1250 f9fc:              ;
+ 1251 f9fc:              ;
+ 1252 f9fc:              ; nclamp: a character stored at RC and the cursor stepped on, as before, except at the exact cell past the bottom row:
+ 1253 f9fc:              ; the bottom row's start (vend: 7600, or 7780 on the 5151's table) + 64, so 7640 or 77C0, where it stays. HBIOS does
+ 1254 f9fc:              ; not wrap: a line still reaches that one cell as before (a line that fits, even one of exactly 64 columns followed by
+ 1255 f9fc:              ; backspaces, does what it did) and goes no further. On the 5151's table a line over 123 characters used to go on
+ 1256 f9fc:              ; through row 31, the cursor's two bytes and into VIDEO-G's registers at 7800 (a Y at 7804 turned the text off).
+ 1257 f9fc:              ; Ken: "Clamp and fix docs" (2026-12-01). The first clamp (f88b211) tested a low-byte pattern (low byte, bit 7
+ 1258 f9fc:              ; dropped, = 40h), which column 0 of every odd row has too: after GBASIC's wrap its backspaces take the cursor there,
+ 1259 f9fc:              ; and every letter then landed on one cell (QA). This one compares the whole address with the mode's own cell.
+ 1260 f9fc:              ; RC is kept on the stack round the call (vend sets RC and uses RF), the two differences in RF, then RC back.
+ 1261 f9fc:              ; In the 's free bytes: FFE3-FFF0 and FFD5-FFDF (between its SCRT entries at FFE0 / FFF1 and before FFE0), FBF7
+ 1262 f9fc:              ; and FAD3 (before its org 0fc00h and org 0fadah), and F0FC and nadv (page F0, beside update).
+ 1263 ffe3:              		org 0ffe3h
+ 1264 ffe3: 8e           nclamp:		glo re         ; the character
+ 1265 ffe4: 5c           		str rc         ; at RC
+ 1266 ffe5: 8c           		glo rc         ; RC on the stack: low at M(S), high at M(S-1)
+ 1267 ffe6: 73           		stxd
+ 1268 ffe7: 9c           		ghi rc
+ 1269 ffe8: 73           		stxd
+ 1270 ffe9: d4           		sep r4         ; RC = the bottom row's start (7600 or 7780)
+ 1271 ffea: fc ec        		dw  vend
+ 1272 ffec: 60           		irx            ; R2 at the cursor's high byte
+ 1273 ffed: 9c           		ghi rc
+ 1274 ffee: c0 ff d5     		lbr nclamp2
+ 1275 fff1:              e_nclamp:			; (build.py: must not pass FFF1)
+ 1276 ffd5:              		org 0ffd5h
+ 1277 ffd5: f3           nclamp2:	xor            ; the high bytes' difference
+ 1278 ffd6: bf           		phi rf
+ 1279 ffd7: 60           		irx            ; R2 at the cursor's low byte
+ 1280 ffd8: 8c           		glo rc
+ 1281 ffd9: fc 40        		adi 40h        ; the cell past the bottom row: start + 64 (40h or C0h, no carry)
+ 1282 ffdb: f3           		xor            ; the low bytes' difference
+ 1283 ffdc: af           		plo rf
+ 1284 ffdd: c0 fb f7     		lbr nclamp3
+ 1285 ffe0:              e_nclamp2:			; (build.py: must not pass FFE0)
+ 1286 fbf7:              		org 0fbf7h
+ 1287 fbf7: f0           nclamp3:	ldx            ; RC back from the stack
+ 1288 fbf8: ac           		plo rc
+ 1289 fbf9: 22           		dec r2
+ 1290 fbfa: f0           		ldx
+ 1291 fbfb: bc           		phi rc
+ 1292 fbfc: 12           		inc r2         ; R2 where it was
+ 1293 fbfd: c0 fa d3     		lbr nclamp4
+ 1294 fc00:              e_nclamp3:			; (build.py: must not pass FC00)
+ 1295 fad3:              		org 0fad3h
+ 1296 fad3: 8f           nclamp4:	glo rf         ; both differences 0: RC is that cell
+ 1297 fad4: 52           		str r2
+ 1298 fad5: 9f           		ghi rf
+ 1299 fad6: f1           		or
+ 1300 fad7: c0 f0 fc     		lbr nclamp5
+ 1301 fada:              e_nclamp4:			; (build.py: must not pass FADA)
+ 1302 f0fc:              		org 0f0fch
+ 1303 f0fc: 3a 9a        nclamp5:	bnz nadv       ; elsewhere: the next cell
+ 1304 f0fe: 30 a9        		br  update     ; there: the cursor stays
+ 1305 f100:              e_nclamp5:			; (build.py: must not pass F100)
+ 1306 f100:              
+ 1307 f100:              
 
 0100: BASIC_DEST
 feff: BASIC_END
@@ -1539,8 +1574,11 @@ f1bd: E_F1
 f1dc: E_LFPRO
 f7cc: E_MONEXT
 f1fb: E_MONQ
-fc00: E_NCLAMP
-fada: E_NCLAMP2
+fff1: E_NCLAMP
+ffe0: E_NCLAMP2
+fc00: E_NCLAMP3
+fada: E_NCLAMP4
+f100: E_NCLAMP5
 f1d2: E_PDEMO
 fcec: E_RTC
 f800: E_RTCSET
@@ -1573,8 +1611,12 @@ f1e3: MONQ
 f1f7: MONQ0
 f243: MONTEXT
 f129: MONTEXT2
-fbf7: NCLAMP
-fad3: NCLAMP2
+f09a: NADV
+ffe3: NCLAMP
+ffd5: NCLAMP2
+fbf7: NCLAMP3
+fad3: NCLAMP4
+f0fc: NCLAMP5
 f0a6: NORMAL
 f203: OUT
 f05f: OUTCHAR
