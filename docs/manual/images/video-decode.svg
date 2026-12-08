@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="560" viewBox="0 0 1100 560" font-family="Helvetica, Arial, sans-serif" font-size="14" role="img" aria-label="The 6845 card's bus decode: the high-address latch, the block comparator and the two selects">
+<title>The 6845 card's bus decode: the high-address latch, the block comparator and the two selects</title>
+<defs><marker id="arr-1f2328" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f2328"/></marker><marker id="arr-2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker><marker id="arr-dc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker></defs>
+<rect x="0.5" y="0.5" width="1099" height="559" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+<text x="24" y="34" font-size="19" fill="#1f2328" text-anchor="start" font-weight="bold">Answering in block 7, and splitting it in two</text>
+<text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">The card answers only when A15-A12 match the jumpers and -VMA is low; A11 then picks the RAM or the 6845.</text>
+<rect x="20" y="100" width="120" height="380" rx="4" fill="#fafafa" stroke="#1f2328" stroke-width="1.5"/>
+<text x="80" y="92" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">the bus</text>
+<rect x="220" y="110" width="160" height="110" rx="6" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/>
+<text x="300" y="152.54" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">IC2</text>
+<text x="300" y="169.34" font-size="14" fill="#6d28d9" text-anchor="middle" font-weight="normal">74LS373</text>
+<text x="300" y="186.14" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">latch: holds the high byte</text>
+<path d="M140,140 L220,140" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-2563eb)"/>
+<text x="146" y="134" font-size="12" fill="#2563eb" text-anchor="start" font-weight="normal" font-family="Menlo, Consolas, monospace">A0-A7</text>
+<path d="M140,196 L220,196" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="146" y="190" font-size="12" fill="#dc2626" text-anchor="start" font-weight="normal" font-family="Menlo, Consolas, monospace">TPA</text>
+<text x="146" y="240" font-size="11" fill="#57606a" text-anchor="start" font-weight="normal">copies A0-A7 while TPA is high,</text>
+<text x="146" y="255" font-size="11" fill="#57606a" text-anchor="start" font-weight="normal">holds them once it falls</text>
+<path d="M360,220 L360,296" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-2563eb)"/>
+<text x="236" y="316" font-size="11" fill="#2563eb" text-anchor="start" font-weight="normal">A8-A10 on to the video RAM;</text>
+<text x="236" y="331" font-size="11" fill="#2563eb" text-anchor="start" font-weight="normal">A0-A7 reach it from the bus</text>
+<rect x="480" y="110" width="190" height="150" rx="6" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+<text x="575" y="172.54" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">IC4</text>
+<text x="575" y="189.34" font-size="14" fill="#c2410c" text-anchor="middle" font-weight="normal">74LS85</text>
+<text x="575" y="206.14" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">A = B ?</text>
+<path d="M380,190 L480,190" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-2563eb)"/>
+<text x="388" y="184" font-size="12" fill="#2563eb" text-anchor="start" font-weight="normal" font-family="Menlo, Consolas, monospace">A15-A12</text>
+<rect x="486" y="300" width="34" height="52" rx="3" fill="#f3f4f6" stroke="#1f2328" stroke-width="1.5"/>
+<circle cx="503" cy="313" r="5" fill="#facc15" stroke="#b45309" stroke-width="1.8"/>
+<circle cx="503" cy="339" r="5" fill="#facc15" stroke="#b45309" stroke-width="1.8"/>
+<rect x="493" y="303" width="20" height="46" rx="4" fill="#1f2937" stroke="#1f2328" stroke-width="1.5"/>
+<text x="503" y="370" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">A15</text>
+<text x="503" y="388" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold">0</text>
+<rect x="532" y="300" width="34" height="52" rx="3" fill="#f3f4f6" stroke="#1f2328" stroke-width="1.5"/>
+<circle cx="549" cy="313" r="5" fill="#facc15" stroke="#b45309" stroke-width="1.8"/>
+<circle cx="549" cy="339" r="5" fill="#facc15" stroke="#b45309" stroke-width="1.8"/>
+<text x="549" y="370" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">A14</text>
+<text x="549" y="388" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold">1</text>
+<rect x="578" y="300" width="34" height="52" rx="3" fill="#f3f4f6" stroke="#1f2328" stroke-width="1.5"/>
+<circle cx="595" cy="313" r="5" fill="#facc15" stroke="#b45309" stroke-width="1.8"/>
+<circle cx="595" cy="339" r="5" fill="#facc15" stroke="#b45309" stroke-width="1.8"/>
+<text x="595" y="370" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">A13</text>
+<text x="595" y="388" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold">1</text>
+<rect x="624" y="300" width="34" height="52" rx="3" fill="#f3f4f6" stroke="#1f2328" stroke-width="1.5"/>
+<circle cx="641" cy="313" r="5" fill="#facc15" stroke="#b45309" stroke-width="1.8"/>
+<circle cx="641" cy="339" r="5" fill="#facc15" stroke="#b45309" stroke-width="1.8"/>
+<text x="641" y="370" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" font-family="Menlo, Consolas, monospace">A12</text>
+<text x="641" y="388" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold">1</text>
+<text x="575" y="412" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">SV1: RN1 pulls each to 1, a shunt makes it 0</text>
+<text x="575" y="430" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="normal">0111 = block 7 (one shunt, on pins 1-2)</text>
+<path d="M575,300 L575,260" fill="none" stroke="#1f2328" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-1f2328)"/>
+<path d="M140,420 L300,420" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="146" y="414" font-size="12" fill="#dc2626" text-anchor="start" font-weight="normal" font-family="Menlo, Consolas, monospace">-VMA</text>
+<rect x="300" y="395" width="100" height="50" rx="6" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+<text x="350" y="416.22" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">IC6F</text>
+<text x="350" y="433.02" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">NOT</text>
+<path d="M400,420 L440,420 L440,236 L480,236" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="446" y="254" font-size="11" fill="#dc2626" text-anchor="start" font-weight="normal">A=B in</text>
+<path d="M670,185 L760,185" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="676" y="178" font-size="12" fill="#dc2626" text-anchor="start" font-weight="bold">"block 7"</text>
+<path d="M380,135 L420,135 L420,90 L745,90 L745,140 L790,140" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-2563eb)"/>
+<text x="388" y="129" font-size="12" fill="#2563eb" text-anchor="start" font-weight="normal" font-family="Menlo, Consolas, monospace">A11</text>
+<rect x="790" y="115" width="120" height="60" rx="6" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+<text x="850" y="141.22" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">IC5A</text>
+<text x="850" y="158.02" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">NAND</text>
+<rect x="790" y="215" width="120" height="60" rx="6" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+<text x="850" y="241.22" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">IC5B</text>
+<text x="850" y="258.02" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">NAND</text>
+<path d="M760,185 L760,160 L790,160" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M760,185 L760,240 L790,240" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="760" cy="185" r="3.5" fill="#dc2626"/>
+<path d="M745,140 L745,300" fill="none" stroke="#2563eb" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-2563eb)"/>
+<circle cx="745" cy="140" r="3.5" fill="#2563eb"/>
+<rect x="712" y="300" width="66" height="48" rx="6" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+<text x="745" y="320.22" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">IC6E</text>
+<text x="745" y="337.02" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">NOT</text>
+<path d="M778,324 L782,324 L782,262 L790,262" fill="none" stroke="#2563eb" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-2563eb)"/>
+<text x="788" y="300" font-size="11" fill="#2563eb" text-anchor="start" font-weight="normal">NOT A11</text>
+<path d="M910,145 L960,145" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="966" y="140" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">-CS: the 6845</text>
+<text x="966" y="158" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">7800-7FFF (A11 = 1)</text>
+<path d="M910,245 L960,245" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="966" y="240" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">-CE: the video RAM</text>
+<text x="966" y="258" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">7000-77FF (A11 = 0)</text>
+<text x="660" y="470" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">A NAND's output is low only when both inputs are high:</text>
+<text x="660" y="487" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">each select is active low. The comparator's 'equal'</text>
+<text x="660" y="504" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">is true only while its A=B input (NOT -VMA) is true.</text>
+<path d="M24,536 L50,536" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round"/>
+<text x="56" y="540" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">address</text>
+<path d="M124.2,536 L150.2,536" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round"/>
+<text x="156.2" y="540" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">control: strobes, selects</text>
+<text x="420" y="540" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">Crossing lines are not joined; a dot joins them.</text>
+</svg>

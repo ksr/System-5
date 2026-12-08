@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="860" viewBox="0 0 1100 860" font-family="Helvetica, Arial, sans-serif" font-size="14" role="img" aria-label="A memory read made by the bus driver, about a millisecond long, above the same read made by the 1802, about 4.5 microseconds long">
+<title>A memory read made by the bus driver, about a millisecond long, above the same read made by the 1802, about 4.5 microseconds long</title>
+<defs></defs>
+<rect x="0.5" y="0.5" width="1099" height="859" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+<text x="24" y="34" font-size="19" fill="#1f2328" text-anchor="start" font-weight="bold">The same memory read, slow and fast</text>
+<text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">The bus driver moves the same lines one at a time, one change per step; its read is several hundred times slower.</text>
+<text x="24" y="104" font-size="15" fill="#1f2328" text-anchor="start" font-weight="bold">The bus driver's RDMEM: each step is one or two transfers over I²C, about 0.1 ms each</text>
+<path d="M174,134 L174,394" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<path d="M244,134 L244,394" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<path d="M314,134 L314,394" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<path d="M384,134 L384,394" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<path d="M454,134 L454,394" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<path d="M524,134 L524,394" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<path d="M594,134 L594,394" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<path d="M664,134 L664,394" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<path d="M734,134 L734,394" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<path d="M804,134 L804,394" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<path d="M874,134 L874,394" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<path d="M944,134 L944,394" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="209" y="128" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">high byte</text>
+<text x="279" y="128" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">TPA up</text>
+<text x="349" y="128" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">TPA down</text>
+<text x="419" y="128" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">low byte</text>
+<text x="489" y="128" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">-VMA low</text>
+<text x="559" y="128" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">-MRD low</text>
+<text x="629" y="128" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">TPB up</text>
+<text x="699" y="128" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">read D</text>
+<text x="769" y="128" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">TPB down</text>
+<text x="839" y="128" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">-MRD high</text>
+<text x="909" y="128" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">-VMA high</text>
+<text x="24" y="162" font-size="14" fill="#2563eb" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">A0-A7</text>
+<path d="M174,157 L184.5,157" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<path d="M184.5,157 L190.5,146 L378,146 L384,157 L378,168 L190.5,168 Z" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M384,157 L390,146 L388.5,146 L394.5,157 L388.5,168 L390,168 Z" fill="#e5e7eb" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M394.5,157 L400.5,146 L1008,146 L1014,157 L1008,168 L400.5,168 Z" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="284.25" y="161" font-size="11" fill="#2563eb" text-anchor="middle" font-weight="bold">high byte</text>
+<text x="669.25" y="161" font-size="11" fill="#2563eb" text-anchor="middle" font-weight="bold">low byte</text>
+<text x="24" y="206" font-size="14" fill="#dc2626" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">TPA</text>
+<path d="M174,212 L244,212" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M244,190 L314,190" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M314,212 L1014,212" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M244,190 L244,212" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M314,190 L314,212" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="24" y="250" font-size="14" fill="#dc2626" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">-VMA</text>
+<path d="M174,234 L454,234" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M454,256 L874,256" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M874,234 L1014,234" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M454,234 L454,256" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M874,234 L874,256" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="24" y="294" font-size="14" fill="#dc2626" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">-MRD</text>
+<path d="M174,278 L524,278" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M524,300 L804,300" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M804,278 L1014,278" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M524,278 L524,300" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M804,278 L804,300" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="24" y="338" font-size="14" fill="#dc2626" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">TPB</text>
+<path d="M174,344 L594,344" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M594,322 L734,322" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M734,344 L1014,344" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M594,322 L594,344" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M734,322 L734,344" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="24" y="382" font-size="14" fill="#15803d" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">D0-D7</text>
+<path d="M174,377 L524,377" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<path d="M524,377 L530,366 L560,366 L566,377 L560,388 L530,388 Z" fill="#e5e7eb" stroke="#15803d" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M566,377 L572,366 L798,366 L804,377 L798,388 L572,388 Z" fill="none" stroke="#15803d" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M804,377 L1014,377" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<text x="685" y="381" font-size="11" fill="#15803d" text-anchor="middle" font-weight="bold">the memory's byte</text>
+<circle cx="699" cy="396" r="5" fill="#15803d"/>
+<text x="699" y="414" font-size="11" fill="#15803d" text-anchor="middle" font-weight="normal">the Nano reads it here</text>
+<text x="1014" y="420" font-size="12" fill="#57606a" text-anchor="end" font-weight="normal">16 transfers: about 1.6 ms, not measured</text>
+<text x="24" y="472" font-size="15" fill="#1f2328" text-anchor="start" font-weight="bold">The 1802's memory read: one machine cycle of 8 clocks at 1.76 MHz, about 4.5 µs</text>
+<path d="M174,506 L174,768" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="174" y="498" font-size="13" fill="#57606a" text-anchor="middle" font-weight="bold">0</text>
+<path d="M278,506 L278,768" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="278" y="498" font-size="13" fill="#57606a" text-anchor="middle" font-weight="bold">1</text>
+<path d="M382,506 L382,768" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="382" y="498" font-size="13" fill="#57606a" text-anchor="middle" font-weight="bold">2</text>
+<path d="M486,506 L486,768" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="486" y="498" font-size="13" fill="#57606a" text-anchor="middle" font-weight="bold">3</text>
+<path d="M590,506 L590,768" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="590" y="498" font-size="13" fill="#57606a" text-anchor="middle" font-weight="bold">4</text>
+<path d="M694,506 L694,768" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="694" y="498" font-size="13" fill="#57606a" text-anchor="middle" font-weight="bold">5</text>
+<path d="M798,506 L798,768" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="798" y="498" font-size="13" fill="#57606a" text-anchor="middle" font-weight="bold">6</text>
+<path d="M902,506 L902,768" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="902" y="498" font-size="13" fill="#57606a" text-anchor="middle" font-weight="bold">7</text>
+<path d="M1006,506 L1006,768" fill="none" stroke="#d0d7de" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="1006" y="498" font-size="13" fill="#57606a" text-anchor="middle" font-weight="bold">8</text>
+<text x="24" y="530" font-size="14" fill="#2563eb" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">A0-A7</text>
+<path d="M174,525 L180,514 L222.93,514 L228.93,525 L222.93,536 L180,536 Z" fill="#e5e7eb" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M228.93,525 L234.93,514 L428,514 L434,525 L428,536 L234.93,536 Z" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M434,525 L440,514 L492.085,514 L498.085,525 L492.085,536 L440,536 Z" fill="#e5e7eb" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M498.085,525 L504.085,514 L1062.4,514 L1068.4,525 L1062.4,536 L504.085,536 Z" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="331.465" y="529" font-size="11" fill="#2563eb" text-anchor="middle" font-weight="bold">high byte</text>
+<text x="783.242" y="529" font-size="11" fill="#2563eb" text-anchor="middle" font-weight="bold">low byte</text>
+<text x="24" y="574" font-size="14" fill="#dc2626" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">TPA</text>
+<path d="M174,580 L314.62,580" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M314.62,558 L418.62,558" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M418.62,580 L1068.4,580" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M314.62,558 L314.62,580" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M418.62,558 L418.62,580" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="24" y="618" font-size="14" fill="#dc2626" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">-VMA</text>
+<path d="M174,613 L180,602 L412.62,602 L418.62,613 L412.62,624 L180,624 Z" fill="#e5e7eb" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M418.62,624 L1068.4,624" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="428.62" y="617" font-size="11" fill="#dc2626" text-anchor="start" font-weight="normal">made on the CPU card from the high byte captured at TPA</text>
+<text x="24" y="662" font-size="14" fill="#dc2626" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">-MRD</text>
+<path d="M174,646 L384.93,646" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M384.93,668 L1060.93,668" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M1060.93,646 L1068.4,646" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M384.93,646 L384.93,668" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M1060.93,646 L1060.93,668" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="24" y="706" font-size="14" fill="#dc2626" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">TPB</text>
+<path d="M174,712 L886.62,712" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M886.62,690 L990.62,690" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M990.62,712 L1068.4,712" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M886.62,690 L886.62,712" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M990.62,690 L990.62,712" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="24" y="750" font-size="14" fill="#15803d" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">D0-D7</text>
+<path d="M174,745 L384.93,745" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<path d="M384.93,745 L390.93,734 L532,734 L538,745 L532,756 L390.93,756 Z" fill="#e5e7eb" stroke="#15803d" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M538,745 L544,734 L1054.93,734 L1060.93,745 L1054.93,756 L544,756 Z" fill="none" stroke="#15803d" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M1060.93,745 L1068.4,745" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<text x="799.465" y="749" font-size="11" fill="#15803d" text-anchor="middle" font-weight="bold">the memory's byte</text>
+<text x="902" y="778" font-size="11" fill="#15803d" text-anchor="middle" font-weight="normal">the 1802 takes it as TPB ends</text>
+<path d="M24,842 L30,833 L58,833 L64,842 L58,851 L30,851 Z" fill="none" stroke="#1f2328" stroke-width="1.8" stroke-linejoin="round"/>
+<text x="72" y="847" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">a value on the lines</text>
+<path d="M214,842 L220,833 L248,833 L254,842 L248,851 L220,851 Z" fill="#e5e7eb" stroke="#1f2328" stroke-width="1.8" stroke-linejoin="round"/>
+<text x="262" y="847" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">changing: not valid yet</text>
+<path d="M429,842 L469,842" fill="none" stroke="#57606a" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<text x="477" y="847" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">nobody drives the lines</text>
+<text x="640" y="846" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">High is up; a line whose name starts with - does its job when low.</text>
+</svg>

@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="760" viewBox="0 0 1100 760" font-family="Helvetica, Arial, sans-serif" font-size="14" role="img" aria-label="The IO card's keyboard path: PS/2 socket, PAK-VI, PIC, CDP1852 and the bus, with the key 1 followed through">
+<title>The IO card's keyboard path: PS/2 socket, PAK-VI, PIC, CDP1852 and the bus, with the key 1 followed through</title>
+<defs><marker id="arr-1f2328" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f2328"/></marker><marker id="arr-dc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker></defs>
+<rect x="0.5" y="0.5" width="1099" height="759" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+<text x="24" y="34" font-size="19" fill="#1f2328" text-anchor="start" font-weight="bold">How a key press reaches the 1802</text>
+<text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">Five steps, left to right, each in its area's colour, numbered as in the text. Below: the key 1 followed through them.</text>
+<rect x="30" y="110" width="140" height="96" rx="6" fill="#ecfccb" stroke="#4d7c0f" stroke-width="1.5"/>
+<text x="100" y="145.54" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">X1</text>
+<text x="100" y="162.34" font-size="14" fill="#4d7c0f" text-anchor="middle" font-weight="normal">PS/2 socket</text>
+<text x="100" y="179.14" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">1. the keyboard</text>
+<rect x="255" y="110" width="140" height="96" rx="6" fill="#ecfccb" stroke="#4d7c0f" stroke-width="1.5"/>
+<text x="325" y="145.54" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">U$5</text>
+<text x="325" y="162.34" font-size="14" fill="#4d7c0f" text-anchor="middle" font-weight="normal">PAK-VI</text>
+<text x="325" y="179.14" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">2. scan code to byte</text>
+<rect x="480" y="110" width="140" height="96" rx="6" fill="#fef08a" stroke="#a16207" stroke-width="1.5"/>
+<text x="550" y="145.54" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">IC1</text>
+<text x="550" y="162.34" font-size="14" fill="#a16207" text-anchor="middle" font-weight="normal">PIC16F84A</text>
+<text x="550" y="179.14" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">3. serial to 8 wires</text>
+<rect x="705" y="110" width="140" height="96" rx="6" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="775" y="145.54" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">U$1</text>
+<text x="775" y="162.34" font-size="14" fill="#0f766e" text-anchor="middle" font-weight="normal">CDP1852</text>
+<text x="775" y="179.14" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">4. holds the byte</text>
+<rect x="930" y="110" width="140" height="96" rx="6" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
+<text x="1000" y="145.54" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">U$2</text>
+<text x="1000" y="162.34" font-size="14" fill="#4b5563" text-anchor="middle" font-weight="normal">the bus</text>
+<text x="1000" y="179.14" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">5. to the 1802</text>
+<path d="M174,158 L251,158" fill="none" stroke="#1f2328" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-1f2328)"/>
+<text x="212.5" y="144" font-size="10" fill="#1f2328" text-anchor="middle" font-weight="normal">clock, data</text>
+<text x="212.5" y="180" font-size="10" fill="#1f2328" text-anchor="middle" font-weight="normal">PS/2 wires</text>
+<path d="M399,158 L476,158" fill="none" stroke="#1f2328" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-1f2328)"/>
+<text x="437.5" y="144" font-size="10" fill="#1f2328" text-anchor="middle" font-weight="normal">TX to RA0</text>
+<text x="437.5" y="180" font-size="10" fill="#1f2328" text-anchor="middle" font-weight="normal">9600 baud</text>
+<path d="M624,158 L701,158" fill="none" stroke="#1f2328" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-1f2328)"/>
+<text x="662.5" y="144" font-size="10" fill="#1f2328" text-anchor="middle" font-weight="normal">RB0-RB7</text>
+<text x="662.5" y="180" font-size="10" fill="#1f2328" text-anchor="middle" font-weight="normal">and the strobe</text>
+<path d="M849,158 L926,158" fill="none" stroke="#1f2328" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-1f2328)"/>
+<text x="887.5" y="144" font-size="10" fill="#1f2328" text-anchor="middle" font-weight="normal">D0-D7</text>
+<text x="887.5" y="180" font-size="10" fill="#1f2328" text-anchor="middle" font-weight="normal">and -SR</text>
+<text x="24" y="268" font-size="16" fill="#1f2328" text-anchor="start" font-weight="bold">The key 1, followed through</text>
+<text x="24" y="316" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">keyboard DATA (X1)</text>
+<text x="24" y="378" font-size="13" fill="#dc2626" text-anchor="start" font-weight="bold">serial line: PAK-VI TX</text>
+<text x="24" y="440" font-size="13" fill="#15803d" text-anchor="start" font-weight="bold">PIC RB0-RB7</text>
+<text x="24" y="502" font-size="13" fill="#dc2626" text-anchor="start" font-weight="bold">PIC RA2: the strobe</text>
+<text x="24" y="564" font-size="13" fill="#dc2626" text-anchor="start" font-weight="bold">1852 -SR (the flag)</text>
+<text x="24" y="626" font-size="13" fill="#15803d" text-anchor="start" font-weight="bold">bus D0-D7</text>
+<path d="M234,313 L240,298 L314,298 L320,313 L314,328 L240,328 Z" fill="#ffffff" stroke="#1f2328" stroke-width="2" stroke-linejoin="round"/>
+<text x="277" y="317" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="bold">16: key 1</text>
+<text x="328" y="317" font-size="10" fill="#57606a" text-anchor="start" font-weight="normal">the key's scan code</text>
+<path d="M234,360 L330,360 L330,390 L354,390 L354,360 L378,360 L378,390 L402,390 L426,390 L450,390 L450,360 L474,360 L498,360 L498,390 L522,390 L546,390 L546,360 L570,360 L1076,360" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round"/>
+<text x="366" y="406" font-size="11" fill="#dc2626" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
+<text x="390" y="406" font-size="11" fill="#dc2626" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<text x="414" y="406" font-size="11" fill="#dc2626" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<text x="438" y="406" font-size="11" fill="#dc2626" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<text x="462" y="406" font-size="11" fill="#dc2626" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
+<text x="486" y="406" font-size="11" fill="#dc2626" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
+<text x="510" y="406" font-size="11" fill="#dc2626" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<text x="534" y="406" font-size="11" fill="#dc2626" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<text x="354" y="406" font-size="10" fill="#dc2626" text-anchor="end" font-weight="normal">start</text>
+<text x="548" y="406" font-size="10" fill="#dc2626" text-anchor="start" font-weight="normal">stop</text>
+<text x="450" y="354" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">31 = 0011 0001, sent bit 0 first, between a start bit and a stop bit</text>
+<path d="M234,437 L572,437" fill="none" stroke="#57606a" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M572,437 L578,422 L1070,422 L1076,437 L1070,452 L578,452 Z" fill="#ffffff" stroke="#15803d" stroke-width="2" stroke-linejoin="round"/>
+<text x="824" y="441" font-size="11" fill="#15803d" text-anchor="middle" font-weight="bold"></text>
+<text x="719" y="441" font-size="11" fill="#15803d" text-anchor="middle" font-weight="bold">31, held until the next key</text>
+<path d="M234,514 L578,514" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round"/>
+<path d="M578,514 L578,484 L808,484 L808,514 L1076,514" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round"/>
+<text x="693" y="502" font-size="11" fill="#dc2626" text-anchor="middle" font-weight="normal">1 ms: the 1852 follows RB0-RB7</text>
+<text x="802" y="530" font-size="10" fill="#dc2626" text-anchor="end" font-weight="normal">the 1852 keeps the byte as RA2 falls</text>
+<path d="M234,546 L808,546 L808,576 L997,576 L997,546 L1076,546" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round"/>
+<text x="846" y="594" font-size="11" fill="#dc2626" text-anchor="end" font-weight="normal">low: a character is waiting</text>
+<path d="M234,623 L945,623" fill="none" stroke="#57606a" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M945,623 L951,608 L991,608 L997,623 L991,638 L951,638 Z" fill="#ffffff" stroke="#15803d" stroke-width="2" stroke-linejoin="round"/>
+<text x="971" y="627" font-size="11" fill="#15803d" text-anchor="middle" font-weight="bold">31</text>
+<path d="M997,623 L1076,623" fill="none" stroke="#57606a" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="852" y="292" width="22" height="42" rx="0" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<path d="M854,336 L862,290" fill="none" stroke="#57606a" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M864,336 L872,290" fill="none" stroke="#57606a" stroke-width="1.2" stroke-linejoin="round"/>
+<rect x="852" y="354" width="22" height="42" rx="0" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<path d="M854,398 L862,352" fill="none" stroke="#57606a" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M864,398 L872,352" fill="none" stroke="#57606a" stroke-width="1.2" stroke-linejoin="round"/>
+<rect x="852" y="416" width="22" height="42" rx="0" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<path d="M854,460 L862,414" fill="none" stroke="#57606a" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M864,460 L872,414" fill="none" stroke="#57606a" stroke-width="1.2" stroke-linejoin="round"/>
+<rect x="852" y="478" width="22" height="42" rx="0" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<path d="M854,522 L862,476" fill="none" stroke="#57606a" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M864,522 L872,476" fill="none" stroke="#57606a" stroke-width="1.2" stroke-linejoin="round"/>
+<rect x="852" y="540" width="22" height="42" rx="0" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<path d="M854,584 L862,538" fill="none" stroke="#57606a" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M864,584 L872,538" fill="none" stroke="#57606a" stroke-width="1.2" stroke-linejoin="round"/>
+<rect x="852" y="602" width="22" height="42" rx="0" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<path d="M854,646 L862,600" fill="none" stroke="#57606a" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M864,646 L872,600" fill="none" stroke="#57606a" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M971,674 L971,654" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="971" y="690" font-size="12" fill="#dc2626" text-anchor="middle" font-weight="bold">INP 1</text>
+<text x="24" y="700" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">Only the serial byte and the strobe are to scale: 104 µs a bit at 9600 baud, 1 ms for the strobe.</text>
+<text x="24" y="717" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">The gap after the scan code and the break before INP 1 are not. Red: one wire. Green: eight wires</text>
+<text x="24" y="734" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">carrying a byte. -SR goes high again as the read ends.</text>
+</svg>

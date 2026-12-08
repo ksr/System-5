@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1260" height="830" viewBox="0 0 1260 830" font-family="Helvetica, Arial, sans-serif" font-size="14" role="img" aria-label="Block diagram of the memory card Rev E: address path, block decode, chip enables, data">
+<title>Block diagram of the memory card Rev E: address path, block decode, chip enables, data</title>
+<defs><marker id="arr-15803d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker><marker id="arr-2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker><marker id="arr-dc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker></defs>
+<rect x="0.5" y="0.5" width="1259" height="829" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+<text x="24" y="34" font-size="19" fill="#1f2328" text-anchor="start" font-weight="bold">The memory card Rev E: block diagram</text>
+<text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">Signals flow left to right from the bus connector. Chip types as the drawing calls for them.</text>
+<rect x="24" y="96" width="52" height="660" rx="4" fill="#f3f4f6" stroke="#57606a" stroke-width="1.5"/>
+<text x="56" y="426" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold" transform="rotate(-90 56 426)">U$1: the bus connector, 30 pins</text>
+<rect x="140" y="120" width="130" height="74" rx="6" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/>
+<text x="205" y="144.54" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">IC7, IC8</text>
+<text x="205" y="161.34" font-size="14" fill="#6d28d9" text-anchor="middle" font-weight="normal">CD4050B x2</text>
+<text x="205" y="178.14" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">buffers</text>
+<path d="M76,140 L140,140" fill="none" stroke="#2563eb" stroke-width="4" stroke-linejoin="round" marker-end="url(#arr-2563eb)"/>
+<text x="82" y="132" font-size="12" fill="#2563eb" text-anchor="start" font-weight="bold">A0-A7</text>
+<path d="M76,166 L140,166" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="82" y="160" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">-MRD</text>
+<path d="M76,184 L140,184" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="82" y="198" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">-MRW</text>
+<rect x="330" y="200" width="140" height="74" rx="6" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/>
+<text x="400" y="224.54" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">IC6, IC9</text>
+<text x="400" y="241.34" font-size="14" fill="#6d28d9" text-anchor="middle" font-weight="normal">CD4042B x2</text>
+<text x="400" y="258.14" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">latches</text>
+<path d="M76,250 L330,250" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="82" y="242" font-size="12" fill="#dc2626" text-anchor="start" font-weight="bold">TPA: the latches' clock (no buffer)</text>
+<path d="M270,140 L300,140 L300,216 L330,216" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-2563eb)"/>
+<circle cx="300" cy="140" r="3.5" fill="#2563eb"/>
+<path d="M300,140 L300,108 L1140,108" fill="none" stroke="#2563eb" stroke-width="4" stroke-linejoin="round"/>
+<text x="520" y="102" font-size="12" fill="#2563eb" text-anchor="start" font-weight="bold">A0-A7, buffered: the high byte, then the low byte, to every socket</text>
+<path d="M470,222 L500,222 L500,88 L1140,88" fill="none" stroke="#2563eb" stroke-width="4" stroke-linejoin="round"/>
+<text x="520" y="82" font-size="12" fill="#2563eb" text-anchor="start" font-weight="bold">A8-A14: from the latches, to every memory socket</text>
+<path d="M500,222 L560,222" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-2563eb)"/>
+<circle cx="500" cy="222" r="3.5" fill="#2563eb"/>
+<text x="506" y="240" font-size="11" fill="#2563eb" text-anchor="start" font-weight="bold">A12-A14</text>
+<path d="M470,262 L486,262 L486,460 L560,460" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-2563eb)"/>
+<text x="480" y="456" font-size="11" fill="#2563eb" text-anchor="end" font-weight="bold">A15, inverted A15</text>
+<rect x="560" y="150" width="230" height="250" rx="6" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+<text x="675" y="172" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">Block decode</text>
+<rect x="574" y="186" width="120" height="42" rx="4" fill="#ffffff" stroke="#c2410c" stroke-width="1.5"/>
+<text x="634" y="204" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">IC13  74HCT151</text>
+<text x="634" y="220" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">the mux for EPROM HI</text>
+<rect x="574" y="238" width="120" height="42" rx="4" fill="#ffffff" stroke="#c2410c" stroke-width="1.5"/>
+<text x="634" y="256" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">IC4  74HCT151</text>
+<text x="634" y="272" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">the mux for RAM HI</text>
+<rect x="574" y="290" width="120" height="42" rx="4" fill="#ffffff" stroke="#c2410c" stroke-width="1.5"/>
+<text x="634" y="308" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">IC15  74HCT151</text>
+<text x="634" y="324" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">the mux for EPROM LO</text>
+<rect x="574" y="342" width="120" height="42" rx="4" fill="#ffffff" stroke="#c2410c" stroke-width="1.5"/>
+<text x="634" y="360" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">IC2  74HCT151</text>
+<text x="634" y="376" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">the mux for RAM LO</text>
+<rect x="706" y="186" width="72" height="198" rx="4" fill="#ffffff" stroke="#c2410c" stroke-width="1.5"/>
+<text x="742" y="208" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="bold">SV1-SV4</text>
+<text x="742" y="223" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal">jumpers:</text>
+<text x="742" y="238" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal">one per</text>
+<text x="742" y="253" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal">block and</text>
+<text x="742" y="268" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal">chip</text>
+<text x="742" y="283" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal"></text>
+<text x="742" y="298" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="bold">RN1-RN4</text>
+<text x="742" y="313" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal">4.7 kΩ</text>
+<text x="742" y="328" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal">pull-ups</text>
+<rect x="560" y="430" width="230" height="76" rx="6" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
+<text x="675" y="464.49" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">IC14 A, B  74LS32</text>
+<text x="675" y="480.09" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">-VMA OR A15, -VMA OR inverted A15</text>
+<path d="M76,492 L560,492" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="82" y="484" font-size="12" fill="#dc2626" text-anchor="start" font-weight="bold">-VMA (no buffer)</text>
+<rect x="830" y="150" width="100" height="356" rx="6" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
+<text x="880" y="176" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">IC14 C, D</text>
+<text x="880" y="194" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">IC12 A, B</text>
+<text x="880" y="212" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="normal">74LS32</text>
+<text x="880" y="250" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">one OR gate</text>
+<text x="880" y="265" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">per chip:</text>
+<text x="880" y="280" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">its mux's Y</text>
+<text x="880" y="295" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">with its</text>
+<text x="880" y="310" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">bank select.</text>
+<text x="880" y="325" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal"></text>
+<text x="880" y="340" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">-CE is low</text>
+<text x="880" y="355" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">only when</text>
+<text x="880" y="370" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">both are low</text>
+<path d="M790,270 L830,270" fill="none" stroke="#dc2626" stroke-width="4" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="796" y="262" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">4 x Y</text>
+<path d="M790,468 L830,468" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="793" y="446" font-size="10" fill="#dc2626" text-anchor="start" font-weight="bold">2 bank</text>
+<text x="793" y="460" font-size="10" fill="#dc2626" text-anchor="start" font-weight="bold">selects</text>
+<rect x="1010" y="150" width="140" height="80" rx="6" fill="#fef08a" stroke="#a16207" stroke-width="1.5"/>
+<text x="1080" y="178" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">IC5</text>
+<text x="1080" y="196" font-size="12" fill="#a16207" text-anchor="middle" font-weight="normal">27C256 EPROM</text>
+<text x="1080" y="214" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">high bank, fitted</text>
+<path d="M930,190 L1010,190" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="936" y="184" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">-CE</text>
+<path d="M990,216 L1010,216" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<path d="M1180,172 L1150,172" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-2563eb)"/>
+<path d="M1214,208 L1150,208" fill="none" stroke="#15803d" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-15803d)" marker-start="url(#arr-15803d)"/>
+<rect x="1010" y="250" width="140" height="80" rx="6" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="1080" y="278" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">IC11</text>
+<text x="1080" y="296" font-size="12" fill="#0f766e" text-anchor="middle" font-weight="normal">62256 RAM</text>
+<text x="1080" y="314" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">high bank, empty</text>
+<path d="M930,290 L1010,290" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="936" y="284" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">-CE</text>
+<path d="M990,316 L1010,316" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<path d="M1180,272 L1150,272" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-2563eb)"/>
+<path d="M1214,308 L1150,308" fill="none" stroke="#15803d" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-15803d)" marker-start="url(#arr-15803d)"/>
+<rect x="1010" y="350" width="140" height="80" rx="6" fill="#fef08a" stroke="#a16207" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="1080" y="378" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">IC3</text>
+<text x="1080" y="396" font-size="12" fill="#a16207" text-anchor="middle" font-weight="normal">27C256 EPROM</text>
+<text x="1080" y="414" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">low bank, empty</text>
+<path d="M930,390 L1010,390" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="936" y="384" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">-CE</text>
+<path d="M990,416 L1010,416" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<path d="M1180,372 L1150,372" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-2563eb)"/>
+<path d="M1214,408 L1150,408" fill="none" stroke="#15803d" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-15803d)" marker-start="url(#arr-15803d)"/>
+<rect x="1010" y="450" width="140" height="80" rx="6" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="1080" y="478" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">IC1</text>
+<text x="1080" y="496" font-size="12" fill="#0f766e" text-anchor="middle" font-weight="normal">62256 RAM</text>
+<text x="1080" y="514" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">low bank, fitted</text>
+<path d="M930,490 L1010,490" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="936" y="484" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">-CE</text>
+<path d="M990,516 L1010,516" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<path d="M1180,472 L1150,472" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-2563eb)"/>
+<path d="M1214,508 L1150,508" fill="none" stroke="#15803d" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-15803d)" marker-start="url(#arr-15803d)"/>
+<path d="M1140,88 L1180,88 L1180,472" fill="none" stroke="#2563eb" stroke-width="4" stroke-linejoin="round"/>
+<path d="M1140,108 L1180,108" fill="none" stroke="#2563eb" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="1180" cy="108" r="5" fill="#2563eb"/>
+<text x="1186" y="140" font-size="11" fill="#2563eb" text-anchor="start" font-weight="bold">A0-A14</text>
+<text x="830" y="528" font-size="11" fill="#dc2626" text-anchor="start" font-weight="normal">each -CE also lights its</text>
+<text x="830" y="542" font-size="11" fill="#dc2626" text-anchor="start" font-weight="normal">chip's LED (LED2-LED5)</text>
+<path d="M270,182 L286,182 L286,640 L990,640 L990,216" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="990" cy="316" r="3.5" fill="#dc2626"/>
+<circle cx="990" cy="416" r="3.5" fill="#dc2626"/>
+<circle cx="990" cy="516" r="3.5" fill="#dc2626"/>
+<text x="300" y="632" font-size="12" fill="#dc2626" text-anchor="start" font-weight="bold">the strobes: -MRD to every chip's -OE; -MRW to the two RAMs' -WE (both through IC8)</text>
+<text x="300" y="660" font-size="11" fill="#57606a" text-anchor="start" font-weight="normal">The EPROMs' VPP pin is tied to +5 V: they are written in a programmer, off the card.</text>
+<path d="M1214,508 L1214,700 L76,700" fill="none" stroke="#15803d" stroke-width="4" stroke-linejoin="round" marker-end="url(#arr-15803d)"/>
+<path d="M1214,220 L1214,172" fill="none" stroke="#15803d" stroke-width="4" stroke-linejoin="round" marker-end="url(#arr-15803d)"/>
+<path d="M1214,172 L1214,508" fill="none" stroke="#15803d" stroke-width="4" stroke-linejoin="round"/>
+<text x="82" y="692" font-size="12" fill="#15803d" text-anchor="start" font-weight="bold">D0-D7, both ways: straight from the bus to the data pins of all four sockets, with no buffer</text>
+<text x="82" y="722" font-size="11" fill="#57606a" text-anchor="start" font-weight="normal">A chip drives D0-D7 only while its -CE and -OE are both low; with the jumpers as set, at most one of this card's -CE is low at a time.</text>
+<path d="M24,790 L50,790" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round"/>
+<text x="56" y="794" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">address</text>
+<path d="M124.2,790 L150.2,790" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round"/>
+<text x="156.2" y="794" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">data</text>
+<path d="M204.6,790 L230.6,790" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round"/>
+<text x="236.6" y="794" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">control and enables</text>
+<rect x="384" y="781" width="22" height="16" rx="3" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/>
+<text x="412" y="794" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">address in</text>
+<rect x="500" y="781" width="22" height="16" rx="3" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+<text x="528" y="794" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">block decode</text>
+<rect x="629.2" y="781" width="22" height="16" rx="3" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
+<text x="657.2" y="794" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">bank selects and chip enables</text>
+<rect x="870.6" y="781" width="22" height="16" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="898.6" y="794" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">RAM</text>
+<rect x="940.4" y="781" width="22" height="16" rx="3" fill="#fef08a" stroke="#a16207" stroke-width="1.5"/>
+<text x="968.4" y="794" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">EPROM</text>
+<text x="1236" y="812" font-size="11" fill="#57606a" text-anchor="end" font-weight="normal">a dot joins two lines; lines that only cross are not joined. Dashed: socket empty.</text>
+</svg>

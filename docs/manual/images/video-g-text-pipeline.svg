@@ -1,0 +1,164 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="560" viewBox="0 0 1100 560" font-family="Helvetica, Arial, sans-serif" font-size="14" role="img" aria-label="The character pipeline with the letter A followed through it: the 6845's address into the RAM's second port, the code 41 latched, the ROM addressed by code and scan line, eight dots, the shift register, and one row of the A on the screen; the two clocks underneath">
+<title>The character pipeline with the letter A followed through it: the 6845's address into the RAM's second port, the code 41 latched, the ROM addressed by code and scan line, eight dots, the shift register, and one row of the A on the screen; the two clocks underneath</title>
+<defs><marker id="arr-15803d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker><marker id="arr-2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker></defs>
+<rect x="0.5" y="0.5" width="1099" height="559" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+<text x="24" y="34" font-size="19" fill="#1f2328" text-anchor="start" font-weight="bold">Making the picture: one character, one scan line</text>
+<text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">The letter A (code 41 hex) on scan line 3, followed from the 6845 to the screen.</text>
+<rect x="24" y="100" width="150" height="74" rx="6" fill="#fef08a" stroke="#a16207" stroke-width="1.5"/>
+<text x="99" y="125" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">IC4 6845</text>
+<text x="99" y="142" font-size="11.5" fill="#57606a" text-anchor="middle" font-weight="normal">MA0-MA11: where</text>
+<text x="99" y="159" font-size="11.5" fill="#57606a" text-anchor="middle" font-weight="normal">on the screen</text>
+<rect x="204" y="100" width="150" height="74" rx="6" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="279" y="125" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">IC3, second port</text>
+<text x="279" y="142" font-size="11.5" fill="#57606a" text-anchor="middle" font-weight="normal">reads the byte</text>
+<text x="279" y="159" font-size="11.5" fill="#57606a" text-anchor="middle" font-weight="normal">41 = 'A'</text>
+<rect x="384" y="100" width="150" height="74" rx="6" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="459" y="125" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">IC11 latch</text>
+<text x="459" y="142" font-size="11.5" fill="#57606a" text-anchor="middle" font-weight="normal">holds 41 at the</text>
+<text x="459" y="159" font-size="11.5" fill="#57606a" text-anchor="middle" font-weight="normal">character clock</text>
+<rect x="564" y="100" width="150" height="74" rx="6" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="639" y="125" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">IC12 ROM</text>
+<text x="639" y="142" font-size="11.5" fill="#57606a" text-anchor="middle" font-weight="normal">address 41h x 8 + 3</text>
+<text x="639" y="159" font-size="11.5" fill="#57606a" text-anchor="middle" font-weight="normal">= 20Bh</text>
+<rect x="744" y="100" width="150" height="74" rx="6" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="819" y="125" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">IC13 shift</text>
+<text x="819" y="142" font-size="11.5" fill="#57606a" text-anchor="middle" font-weight="normal">loads 8 dots, shifts</text>
+<text x="819" y="159" font-size="11.5" fill="#57606a" text-anchor="middle" font-weight="normal">one per dot clock</text>
+<rect x="924" y="100" width="150" height="74" rx="6" fill="#bbf7d0" stroke="#14532d" stroke-width="1.5"/>
+<text x="999" y="125" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">the screen</text>
+<text x="999" y="142" font-size="11.5" fill="#57606a" text-anchor="middle" font-weight="normal">(through IC22,</text>
+<text x="999" y="159" font-size="11.5" fill="#57606a" text-anchor="middle" font-weight="normal">the combine, IC23)</text>
+<path d="M174,137 L204,137" fill="none" stroke="#15803d" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-15803d)"/>
+<path d="M354,137 L384,137" fill="none" stroke="#15803d" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-15803d)"/>
+<path d="M534,137 L564,137" fill="none" stroke="#15803d" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-15803d)"/>
+<path d="M714,137 L744,137" fill="none" stroke="#15803d" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-15803d)"/>
+<path d="M894,137 L924,137" fill="none" stroke="#15803d" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-15803d)"/>
+<text x="639" y="200" font-size="12" fill="#2563eb" text-anchor="middle" font-weight="normal">RA0-RA2 = 3, the scan line, from the 6845</text>
+<path d="M639,190 L639,174" fill="none" stroke="#2563eb" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-2563eb)"/>
+<text x="548" y="252" font-size="12" fill="#57606a" text-anchor="end" font-weight="normal">the ROM's eight lines for 41:</text>
+<rect x="560" y="240" width="16" height="16" rx="1" fill="#ffffff" stroke="#9ca3af" stroke-width="1"/>
+<rect x="578" y="240" width="16" height="16" rx="1" fill="#ffffff" stroke="#9ca3af" stroke-width="1"/>
+<rect x="596" y="240" width="16" height="16" rx="1" fill="#ffffff" stroke="#9ca3af" stroke-width="1"/>
+<rect x="614" y="240" width="16" height="16" rx="1" fill="#ffffff" stroke="#9ca3af" stroke-width="1"/>
+<rect x="632" y="240" width="16" height="16" rx="1" fill="#ffffff" stroke="#9ca3af" stroke-width="1"/>
+<rect x="650" y="240" width="16" height="16" rx="1" fill="#ffffff" stroke="#9ca3af" stroke-width="1"/>
+<rect x="668" y="240" width="16" height="16" rx="1" fill="#ffffff" stroke="#9ca3af" stroke-width="1"/>
+<rect x="686" y="240" width="16" height="16" rx="1" fill="#ffffff" stroke="#9ca3af" stroke-width="1"/>
+<text x="714" y="253" font-size="11.5" fill="#57606a" text-anchor="start" font-weight="normal" font-family="Menlo, Consolas, monospace">00</text>
+<rect x="560" y="258" width="16" height="16" rx="1" fill="#ffffff" stroke="#9ca3af" stroke-width="1"/>
+<rect x="578" y="258" width="16" height="16" rx="1" fill="#ffffff" stroke="#9ca3af" stroke-width="1"/>
+<rect x="596" y="258" width="16" height="16" rx="1" fill="#ffffff" stroke="#9ca3af" stroke-width="1"/>
+<rect x="614" y="258" width="16" height="16" rx="1" fill="#1f2328" stroke="#1f2328" stroke-width="1"/>
+<rect x="632" y="258" width="16" height="16" rx="1" fill="#ffffff" stroke="#9ca3af" stroke-width="1"/>
+<rect x="650" y="258" width="16" height="16" rx="1" fill="#ffffff" stroke="#9ca3af" stroke-width="1"/>
+<rect x="668" y="258" width="16" height="16" rx="1" fill="#ffffff" stroke="#9ca3af" stroke-width="1"/>
+<rect x="686" y="258" width="16" height="16" rx="1" fill="#ffffff" stroke="#9ca3af" stroke-width="1"/>
+<text x="714" y="271" font-size="11.5" fill="#57606a" text-anchor="start" font-weight="normal" font-family="Menlo, Consolas, monospace">10</text>
+<rect x="560" y="276" width="16" height="16" rx="1" fill="#ffffff" stroke="#9ca3af" stroke-width="1"/>
+<rect x="578" y="276" width="16" height="16" rx="1" fill="#ffffff" stroke="#9ca3af" stroke-width="1"/>
+<rect x="596" y="276" width="16" height="16" rx="1" fill="#1f2328" stroke="#1f2328" stroke-width="1"/>
+<rect x="614" y="276" width="16" height="16" rx="1" fill="#ffffff" stroke="#9ca3af" stroke-width="1"/>
+<rect x="632" y="276" width="16" height="16" rx="1" fill="#1f2328" stroke="#1f2328" stroke-width="1"/>
+<rect x="650" y="276" width="16" height="16" rx="1" fill="#ffffff" stroke="#9ca3af" stroke-width="1"/>
+<rect x="668" y="276" width="16" height="16" rx="1" fill="#ffffff" stroke="#9ca3af" stroke-width="1"/>
+<rect x="686" y="276" width="16" height="16" rx="1" fill="#ffffff" stroke="#9ca3af" stroke-width="1"/>
+<text x="714" y="289" font-size="11.5" fill="#57606a" text-anchor="start" font-weight="normal" font-family="Menlo, Consolas, monospace">28</text>
+<rect x="560" y="294" width="16" height="16" rx="1" fill="#dcfce7" stroke="#9ca3af" stroke-width="1"/>
+<rect x="578" y="294" width="16" height="16" rx="1" fill="#15803d" stroke="#1f2328" stroke-width="1"/>
+<rect x="596" y="294" width="16" height="16" rx="1" fill="#dcfce7" stroke="#9ca3af" stroke-width="1"/>
+<rect x="614" y="294" width="16" height="16" rx="1" fill="#dcfce7" stroke="#9ca3af" stroke-width="1"/>
+<rect x="632" y="294" width="16" height="16" rx="1" fill="#dcfce7" stroke="#9ca3af" stroke-width="1"/>
+<rect x="650" y="294" width="16" height="16" rx="1" fill="#15803d" stroke="#1f2328" stroke-width="1"/>
+<rect x="668" y="294" width="16" height="16" rx="1" fill="#dcfce7" stroke="#9ca3af" stroke-width="1"/>
+<rect x="686" y="294" width="16" height="16" rx="1" fill="#dcfce7" stroke="#9ca3af" stroke-width="1"/>
+<text x="714" y="307" font-size="11.5" fill="#15803d" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">44</text>
+<rect x="560" y="312" width="16" height="16" rx="1" fill="#ffffff" stroke="#9ca3af" stroke-width="1"/>
+<rect x="578" y="312" width="16" height="16" rx="1" fill="#1f2328" stroke="#1f2328" stroke-width="1"/>
+<rect x="596" y="312" width="16" height="16" rx="1" fill="#ffffff" stroke="#9ca3af" stroke-width="1"/>
+<rect x="614" y="312" width="16" height="16" rx="1" fill="#ffffff" stroke="#9ca3af" stroke-width="1"/>
+<rect x="632" y="312" width="16" height="16" rx="1" fill="#ffffff" stroke="#9ca3af" stroke-width="1"/>
+<rect x="650" y="312" width="16" height="16" rx="1" fill="#1f2328" stroke="#1f2328" stroke-width="1"/>
+<rect x="668" y="312" width="16" height="16" rx="1" fill="#ffffff" stroke="#9ca3af" stroke-width="1"/>
+<rect x="686" y="312" width="16" height="16" rx="1" fill="#ffffff" stroke="#9ca3af" stroke-width="1"/>
+<text x="714" y="325" font-size="11.5" fill="#57606a" text-anchor="start" font-weight="normal" font-family="Menlo, Consolas, monospace">44</text>
+<rect x="560" y="330" width="16" height="16" rx="1" fill="#ffffff" stroke="#9ca3af" stroke-width="1"/>
+<rect x="578" y="330" width="16" height="16" rx="1" fill="#1f2328" stroke="#1f2328" stroke-width="1"/>
+<rect x="596" y="330" width="16" height="16" rx="1" fill="#1f2328" stroke="#1f2328" stroke-width="1"/>
+<rect x="614" y="330" width="16" height="16" rx="1" fill="#1f2328" stroke="#1f2328" stroke-width="1"/>
+<rect x="632" y="330" width="16" height="16" rx="1" fill="#1f2328" stroke="#1f2328" stroke-width="1"/>
+<rect x="650" y="330" width="16" height="16" rx="1" fill="#1f2328" stroke="#1f2328" stroke-width="1"/>
+<rect x="668" y="330" width="16" height="16" rx="1" fill="#ffffff" stroke="#9ca3af" stroke-width="1"/>
+<rect x="686" y="330" width="16" height="16" rx="1" fill="#ffffff" stroke="#9ca3af" stroke-width="1"/>
+<text x="714" y="343" font-size="11.5" fill="#57606a" text-anchor="start" font-weight="normal" font-family="Menlo, Consolas, monospace">7C</text>
+<rect x="560" y="348" width="16" height="16" rx="1" fill="#ffffff" stroke="#9ca3af" stroke-width="1"/>
+<rect x="578" y="348" width="16" height="16" rx="1" fill="#1f2328" stroke="#1f2328" stroke-width="1"/>
+<rect x="596" y="348" width="16" height="16" rx="1" fill="#ffffff" stroke="#9ca3af" stroke-width="1"/>
+<rect x="614" y="348" width="16" height="16" rx="1" fill="#ffffff" stroke="#9ca3af" stroke-width="1"/>
+<rect x="632" y="348" width="16" height="16" rx="1" fill="#ffffff" stroke="#9ca3af" stroke-width="1"/>
+<rect x="650" y="348" width="16" height="16" rx="1" fill="#1f2328" stroke="#1f2328" stroke-width="1"/>
+<rect x="668" y="348" width="16" height="16" rx="1" fill="#ffffff" stroke="#9ca3af" stroke-width="1"/>
+<rect x="686" y="348" width="16" height="16" rx="1" fill="#ffffff" stroke="#9ca3af" stroke-width="1"/>
+<text x="714" y="361" font-size="11.5" fill="#57606a" text-anchor="start" font-weight="normal" font-family="Menlo, Consolas, monospace">44</text>
+<rect x="560" y="366" width="16" height="16" rx="1" fill="#ffffff" stroke="#9ca3af" stroke-width="1"/>
+<rect x="578" y="366" width="16" height="16" rx="1" fill="#1f2328" stroke="#1f2328" stroke-width="1"/>
+<rect x="596" y="366" width="16" height="16" rx="1" fill="#ffffff" stroke="#9ca3af" stroke-width="1"/>
+<rect x="614" y="366" width="16" height="16" rx="1" fill="#ffffff" stroke="#9ca3af" stroke-width="1"/>
+<rect x="632" y="366" width="16" height="16" rx="1" fill="#ffffff" stroke="#9ca3af" stroke-width="1"/>
+<rect x="650" y="366" width="16" height="16" rx="1" fill="#1f2328" stroke="#1f2328" stroke-width="1"/>
+<rect x="668" y="366" width="16" height="16" rx="1" fill="#ffffff" stroke="#9ca3af" stroke-width="1"/>
+<rect x="686" y="366" width="16" height="16" rx="1" fill="#ffffff" stroke="#9ca3af" stroke-width="1"/>
+<text x="714" y="379" font-size="11.5" fill="#57606a" text-anchor="start" font-weight="normal" font-family="Menlo, Consolas, monospace">44</text>
+<text x="744" y="307" font-size="12" fill="#15803d" text-anchor="start" font-weight="bold">&lt;- line 3: 44, bit 7 the leftmost dot</text>
+<text x="744" y="406" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">out of IC13, one dot each 83 ns:</text>
+<rect x="744" y="420" width="24" height="24" rx="2" fill="#ffffff" stroke="#1f2328" stroke-width="1.2"/>
+<rect x="770" y="420" width="24" height="24" rx="2" fill="#15803d" stroke="#1f2328" stroke-width="1.2"/>
+<rect x="796" y="420" width="24" height="24" rx="2" fill="#ffffff" stroke="#1f2328" stroke-width="1.2"/>
+<rect x="822" y="420" width="24" height="24" rx="2" fill="#ffffff" stroke="#1f2328" stroke-width="1.2"/>
+<rect x="848" y="420" width="24" height="24" rx="2" fill="#ffffff" stroke="#1f2328" stroke-width="1.2"/>
+<rect x="874" y="420" width="24" height="24" rx="2" fill="#15803d" stroke="#1f2328" stroke-width="1.2"/>
+<rect x="900" y="420" width="24" height="24" rx="2" fill="#ffffff" stroke="#1f2328" stroke-width="1.2"/>
+<rect x="926" y="420" width="24" height="24" rx="2" fill="#ffffff" stroke="#1f2328" stroke-width="1.2"/>
+<text x="24" y="490" font-size="13" fill="#dc2626" text-anchor="start" font-weight="bold">dot clock 12 MHz</text>
+<path d="M200,496 L200,482 L213,482 L213,496 L226,496" fill="none" stroke="#dc2626" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M226,496 L226,482 L239,482 L239,496 L252,496" fill="none" stroke="#dc2626" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M252,496 L252,482 L265,482 L265,496 L278,496" fill="none" stroke="#dc2626" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M278,496 L278,482 L291,482 L291,496 L304,496" fill="none" stroke="#dc2626" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M304,496 L304,482 L317,482 L317,496 L330,496" fill="none" stroke="#dc2626" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M330,496 L330,482 L343,482 L343,496 L356,496" fill="none" stroke="#dc2626" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M356,496 L356,482 L369,482 L369,496 L382,496" fill="none" stroke="#dc2626" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M382,496 L382,482 L395,482 L395,496 L408,496" fill="none" stroke="#dc2626" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M408,496 L408,482 L421,482 L421,496 L434,496" fill="none" stroke="#dc2626" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M434,496 L434,482 L447,482 L447,496 L460,496" fill="none" stroke="#dc2626" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M460,496 L460,482 L473,482 L473,496 L486,496" fill="none" stroke="#dc2626" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M486,496 L486,482 L499,482 L499,496 L512,496" fill="none" stroke="#dc2626" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M512,496 L512,482 L525,482 L525,496 L538,496" fill="none" stroke="#dc2626" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M538,496 L538,482 L551,482 L551,496 L564,496" fill="none" stroke="#dc2626" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M564,496 L564,482 L577,482 L577,496 L590,496" fill="none" stroke="#dc2626" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M590,496 L590,482 L603,482 L603,496 L616,496" fill="none" stroke="#dc2626" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M616,496 L616,482 L629,482 L629,496 L642,496" fill="none" stroke="#dc2626" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M642,496 L642,482 L655,482 L655,496 L668,496" fill="none" stroke="#dc2626" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M668,496 L668,482 L681,482 L681,496 L694,496" fill="none" stroke="#dc2626" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M694,496 L694,482 L707,482 L707,496 L720,496" fill="none" stroke="#dc2626" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M720,496 L720,482 L733,482 L733,496 L746,496" fill="none" stroke="#dc2626" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M746,496 L746,482 L759,482 L759,496 L772,496" fill="none" stroke="#dc2626" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M772,496 L772,482 L785,482 L785,496 L798,496" fill="none" stroke="#dc2626" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M798,496 L798,482 L811,482 L811,496 L824,496" fill="none" stroke="#dc2626" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M824,496 L824,482 L837,482 L837,496 L850,496" fill="none" stroke="#dc2626" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M850,496 L850,482 L863,482 L863,496 L876,496" fill="none" stroke="#dc2626" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M876,496 L876,482 L889,482 L889,496 L902,496" fill="none" stroke="#dc2626" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M902,496 L902,482 L915,482 L915,496 L928,496" fill="none" stroke="#dc2626" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M928,496 L928,482 L941,482 L941,496 L954,496" fill="none" stroke="#dc2626" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M954,496 L954,482 L967,482 L967,496 L980,496" fill="none" stroke="#dc2626" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M980,496 L980,482 L993,482 L993,496 L1006,496" fill="none" stroke="#dc2626" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M1006,496 L1006,482 L1019,482 L1019,496 L1032,496" fill="none" stroke="#dc2626" stroke-width="1.4" stroke-linejoin="round"/>
+<text x="24" y="530" font-size="13" fill="#dc2626" text-anchor="start" font-weight="bold">character clock 1.5 MHz</text>
+<path d="M200,536 L200,522 L226,522 L226,536 L408,536" fill="none" stroke="#dc2626" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M408,536 L408,522 L434,522 L434,536 L616,536" fill="none" stroke="#dc2626" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M616,536 L616,522 L642,522 L642,536 L824,536" fill="none" stroke="#dc2626" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M824,536 L824,522 L850,522 L850,536 L1032,536" fill="none" stroke="#dc2626" stroke-width="1.4" stroke-linejoin="round"/>
+<text x="1040" y="534" font-size="11.5" fill="#57606a" text-anchor="end" font-weight="normal">8 dots a character</text>
+<text x="24" y="260" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">Every stage works on a different character</text>
+<text x="24" y="277" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">at once; IC14 delays the reverse-video and</text>
+<text x="24" y="294" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">cursor bit and DE by two characters so</text>
+<text x="24" y="311" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">they meet the right dots.</text>
+</svg>

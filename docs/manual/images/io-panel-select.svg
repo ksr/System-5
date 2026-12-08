@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="530" viewBox="0 0 1100 530" font-family="Helvetica, Arial, sans-serif" font-size="14" role="img" aria-label="The byte written to port 6 picks the chip: bit 7 = 1 the serial port, 0 the clock">
+<title>The byte written to port 6 picks the chip: bit 7 = 1 the serial port, 0 the clock</title>
+<defs><marker id="arr-15803d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker><marker id="arr-2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker><marker id="arr-dc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker></defs>
+<rect x="0.5" y="0.5" width="1099" height="529" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+<text x="24" y="34" font-size="19" fill="#1f2328" text-anchor="start" font-weight="bold">One address port, two chips</text>
+<text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">U22 latches bit 7 and bits 2-0 of every byte written to port 6, on the clock's own strobe RTC_AS.</text>
+<text x="24" y="154" font-size="15" fill="#1f2328" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">OUT 6 with 83</text>
+<rect x="220" y="120" width="64" height="50" rx="6" fill="#e0f2fe" stroke="#0369a1" stroke-width="1.5"/>
+<text x="252" y="154" font-size="22" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
+<text x="252" y="112" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">D7</text>
+<rect x="290" y="120" width="64" height="50" rx="6" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="322" y="154" font-size="22" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<text x="322" y="112" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">D6</text>
+<rect x="360" y="120" width="64" height="50" rx="6" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="392" y="154" font-size="22" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<text x="392" y="112" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">D5</text>
+<rect x="430" y="120" width="64" height="50" rx="6" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="462" y="154" font-size="22" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<text x="462" y="112" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">D4</text>
+<rect x="500" y="120" width="64" height="50" rx="6" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="532" y="154" font-size="22" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<text x="532" y="112" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">D3</text>
+<rect x="570" y="120" width="64" height="50" rx="6" fill="#e0f2fe" stroke="#0369a1" stroke-width="1.5"/>
+<text x="602" y="154" font-size="22" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">0</text>
+<text x="602" y="112" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">D2</text>
+<rect x="640" y="120" width="64" height="50" rx="6" fill="#e0f2fe" stroke="#0369a1" stroke-width="1.5"/>
+<text x="672" y="154" font-size="22" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
+<text x="672" y="112" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">D1</text>
+<rect x="710" y="120" width="64" height="50" rx="6" fill="#e0f2fe" stroke="#0369a1" stroke-width="1.5"/>
+<text x="742" y="154" font-size="22" fill="#1f2328" text-anchor="middle" font-weight="bold" font-family="Menlo, Consolas, monospace">1</text>
+<text x="742" y="112" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">D0</text>
+<text x="252" y="196" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">1 = serial port</text>
+<text x="252" y="214" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">0 = clock</text>
+<text x="635" y="196" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">the UART's register: 3</text>
+<text x="430" y="196" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">for the clock: D6-D0 are</text>
+<text x="430" y="212" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">the register, 00-7F</text>
+<rect x="240" y="260" width="200" height="110" rx="6" fill="#e0f2fe" stroke="#0369a1" stroke-width="1.5"/>
+<text x="340" y="302.54" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">U22</text>
+<text x="340" y="319.34" font-size="14" fill="#0369a1" text-anchor="middle" font-weight="normal">74HCT573</text>
+<text x="340" y="336.14" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">latched on RTC_AS</text>
+<path d="M252,224 L252,260" fill="none" stroke="#15803d" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-15803d)"/>
+<rect x="640" y="260" width="200" height="80" rx="6" fill="#e0f2fe" stroke="#0369a1" stroke-width="1.5"/>
+<text x="740" y="287.54" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">U20</text>
+<text x="740" y="304.34" font-size="14" fill="#0369a1" text-anchor="middle" font-weight="normal">16C550</text>
+<text x="740" y="321.14" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">serial port</text>
+<rect x="640" y="370" width="200" height="80" rx="6" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="740" y="397.54" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">U13</text>
+<text x="740" y="414.34" font-size="14" fill="#0f766e" text-anchor="middle" font-weight="normal">DS12885</text>
+<text x="740" y="431.14" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">clock</text>
+<path d="M440,300 L560,300 L560,290 L640,290" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<path d="M560,300 L560,410 L640,410" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="450" y="292" font-size="12" fill="#dc2626" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">SEL_UART</text>
+<text x="850" y="294" font-size="12" fill="#dc2626" text-anchor="start" font-weight="normal">CS0: selected when SEL_UART is high</text>
+<text x="850" y="414" font-size="12" fill="#dc2626" text-anchor="start" font-weight="normal">-CS: selected when SEL_UART is low</text>
+<path d="M440,345 L600,345 L600,320 L640,320" fill="none" stroke="#2563eb" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-2563eb)"/>
+<text x="450" y="362" font-size="12" fill="#2563eb" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">UA0-UA2</text>
+<path d="M672,220 L672,240 L420,240 L420,260" fill="none" stroke="#15803d" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-15803d)"/>
+<text x="24" y="486" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">So OUT 6 with 80-87 picks UART register 0-7, and OUT 6 with 00-7F one of the clock's registers; then port 7 reads or writes it.</text>
+<text x="24" y="504" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">The clock chip takes its register number from the same byte, on the same strobe.</text>
+</svg>

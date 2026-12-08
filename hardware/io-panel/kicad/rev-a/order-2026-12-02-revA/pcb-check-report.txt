@@ -1,0 +1,53 @@
+PASS  LAYERS      ordering 4, board has 4 copper layers ['F.Cu', 'In1.Cu', 'In2.Cu', 'B.Cu'], zip has 4 copper files
+PASS  ERC         0 errors, 0 warnings 
+PASS  DRC         0 errors , 0 warnings (silkscreen notes are warnings)
+PASS  UNCONNECTED 0
+PASS  PARITY      0 board/schematic differences in nets or parts
+PASS  FRESH ZIP   every file matches the board
+PASS  ZIP CONTENT copper layers, nets per layer, routed nets and holes read back from the zip
+PASS  BYPASS CAPS all 0.1 uF at 2.54 mm
+PASS  NETLIST     identical net groups: 142 of 142; RESULT: MATCH
+PASS  PLANES      
+              PASS In1.Cu plane GND: 1 piece(s), 117 GND pads all reach it: yes, other-net pads inside: none, tracks on the layer: 0
+              PASS In2.Cu plane +5V: 1 piece(s), 86 +5V pads all reach it: yes, other-net pads inside: none, tracks on the layer: 0
+PASS  PICTURES    look at each by eye: check-io-panel-rev-a-B_Cu.png, check-io-panel-rev-a-F_Cu.png, check-io-panel-rev-a-In1_Cu.png, check-io-panel-rev-a-In2_Cu.png
+
+RESULT: PASS - now look at the pictures, check the fab's gerber viewer and order 4 layers
+PASS  COPPER       4 layers, 837 plated holes and 697 pads rebuilt from the gerbers: 142 nets, no shorts or opens, against the schematic
+PASS  DESIGN       94 parts, 182 nets: rails fed, every power pin on a rail, no inputs floating, no output fights, 20 caps for 23 ICs
+NOTE  DESIGN       open-collector lines pulled up on another board, to confirm: -DMAIN, -RESET, ROM_LED_L
+PASS  SUPPLY       one name for each rail
+PASS  ONE-PIN NETS none
+PASS  NAME + REV   'System-5 IO panel  Rev A  2026', 1.20 mm tall
+PASS  URL          cottageworker.com
+PASS  POWER LED    LED10 through R3
+PASS  LABELS       every reference and value on the silk, and every text clear of the parts
+NOTE  LABELS       28 parts labelled by function, without their reference or value, as pcb-check.ini allows: U15, LED9, LED3, LED8, U8, U17, SW2, SW6, SW9, LED1, SW12, SW11 (Ken 2026-11-18, the LEDs labelled by their function alone (BIT 0-7, Q, PWR); Ken 2026-11-18, the front panel's displays and switches labelled by their function alone (A15-A12 to OUT D3-D0, BIT 7-0, RUN/RESET, LOAD, INPUT; RESET since 2026-11-23))
+PASS  BODIES       every part drawn with its body
+PASS  POLARITY     LEDs and polarised capacitors the right way round
+PASS  THERMALS     reliefs on the planes
+PASS  POWER TRACKS planes, or tracks of 0.50 mm or more
+PASS  FAB LIMITS   track 0.200, hole 0.300, ring 0.150
+PASS  COMMITTED    the board, its zip and the files beside it are as committed, b625978
+PASS  ONE REV      A, in pcb-check.ini, the schematic, the zip's name
+PASS  PARTS LIST   94 parts of 60 kinds, and 19 sockets
+PASS  ORDERED      not ordered before
+PASS  FOOTPRINTS   every chip's pins and width as the real part's
+PASS  FIT          203.3 x 101.7 mm, 0 mounting holes
+PASS  PLUG EDGE    no right-angle DIN 41612 connector
+NOTE  SOURCING     obsolete: TIL311 x6 (U7 U8 U14 U15 U16 U17): TI's hex display with its own latch and decoder, made by no one for decades: new-old stock only, at a high price (as of 2026-11-22)
+WARN  LAYOUT       1 switches, LEDs or outside connectors away from the front edge (right): J2
+PASS  DRAWING      landscape sheet, as the board
+PASS  BUS PINS     36 pins on J1 as the bus definition has them
+PASS  SCHEMATIC    this board's, pad for pad: reports/netlist.net, 142 of 142 net groups; the redrawn io-panel-rev-a-schematic, 142 of 142 (read only: nothing is redrawn here)
+PASS  LAYER ORDER  4 copper layers in order, by name, by content and in the job file
+PASS  OUTLINE      closed, 203.2 x 101.6 mm
+PASS  DRILL FILES  837 plated holes, all on the board
+PASS  INDEPENDENT  4 layers, 837 plated and 0 unplated holes, 697 pads, 142 nets: no shorts or opens, as COPPER; two methods agree
+PASS  DAMAGE       16 faults in copies of the zip: the independent check noticed 16 of 16, COPPER 12 of the 12 that change a connection; 4 seen by the independent check only: swap, swap-relabelled, no-pad-copper-F_Cu, no-pad-copper-B_Cu; 4 not applicable: open-In1_Cu, open-In2_Cu, plane-short-F_Cu, plane-short-B_Cu; 105 s
+NOTE  DAMAGE       not applicable: a track cut on In1.Cu: no tracks on this layer
+NOTE  DAMAGE       not applicable: a track cut on In2.Cu: no tracks on this layer
+NOTE  DAMAGE       not applicable: the copper area on F.Cu shorted at an antipad: no copper area on this layer
+NOTE  DAMAGE       not applicable: the copper area on B.Cu shorted at an antipad: no copper area on this layer
+
+RESULT: no failures, 1 warning(s). Work files: /var/folders/mv/xrgd0shx1rv1b5k3fb8dkcfc0000gp/T/pcb-check-kg020_w0

@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="430" viewBox="0 0 1100 430" font-family="Helvetica, Arial, sans-serif" font-size="14" role="img" aria-label="The IO card among System-5's cards on the bus">
+<title>The IO card among System-5's cards on the bus</title>
+<defs><marker id="arr-15803d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker><marker id="arr-2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker><marker id="arr-dc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker></defs>
+<rect x="0.5" y="0.5" width="1099" height="429" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+<text x="24" y="34" font-size="19" fill="#1f2328" text-anchor="start" font-weight="bold">Where the IO card sits in the machine</text>
+<text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">Five cards stand in the backplane, all wired to the same 30 lines. The 1802 reads this card's port 1 and tests its flag on -EF.</text>
+<rect x="20" y="278" width="1060" height="64" rx="4" fill="#fafafa" stroke="#1f2328" stroke-width="1.5"/>
+<path d="M30,292 L1070,292" fill="none" stroke="#2563eb" stroke-width="4" stroke-linejoin="round"/>
+<path d="M30,310 L1070,310" fill="none" stroke="#15803d" stroke-width="4" stroke-linejoin="round"/>
+<path d="M30,328 L1070,328" fill="none" stroke="#dc2626" stroke-width="4" stroke-linejoin="round"/>
+<rect x="30" y="92" width="196" height="168" rx="6" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="128" y="118" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">CPU card</text>
+<text x="44" y="148" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">the 1802 processor,</text>
+<text x="44" y="166" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">its clock and reset,</text>
+<text x="44" y="184" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">the 4K boot ROM</text>
+<text x="44" y="202" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">at F000-FFFF;</text>
+<text x="44" y="220" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">it drives -VMA</text>
+<path d="M78,260 L78,292" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-2563eb)"/>
+<path d="M128,310 L128,260" fill="none" stroke="#15803d" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-15803d)" marker-start="url(#arr-15803d)"/>
+<path d="M178,328 L178,260" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)" marker-start="url(#arr-dc2626)"/>
+<rect x="240" y="92" width="196" height="168" rx="6" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="338" y="118" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">Memory card</text>
+<text x="254" y="148" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">RAM at 0000-6FFF,</text>
+<text x="254" y="166" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">EPROM at 8000-EFFF</text>
+<path d="M288,292 L288,260" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-2563eb)"/>
+<path d="M338,310 L338,260" fill="none" stroke="#15803d" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-15803d)" marker-start="url(#arr-15803d)"/>
+<path d="M388,328 L388,260" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<rect x="450" y="92" width="196" height="168" rx="6" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="548" y="118" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">6845 video card</text>
+<text x="464" y="148" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">the text screen:</text>
+<text x="464" y="166" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">its video RAM and</text>
+<text x="464" y="184" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">the controller chip</text>
+<text x="464" y="202" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">at 7000-7FFF</text>
+<path d="M498,292 L498,260" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-2563eb)"/>
+<path d="M548,310 L548,260" fill="none" stroke="#15803d" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-15803d)" marker-start="url(#arr-15803d)"/>
+<path d="M598,328 L598,260" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<rect x="660" y="92" width="196" height="168" rx="6" fill="#ffffff" stroke="#1f2328" stroke-width="4"/>
+<text x="758" y="118" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="bold">IO card (this page)</text>
+<text x="674" y="148" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">the keyboard, read</text>
+<text x="674" y="166" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">through input port 1;</text>
+<text x="674" y="184" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">a key waiting: -EF low</text>
+<path d="M708,260 L708,310" fill="none" stroke="#15803d" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-15803d)"/>
+<path d="M758,328 L758,260" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)" marker-start="url(#arr-dc2626)"/>
+<rect x="870" y="92" width="196" height="168" rx="6" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="968" y="118" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">IDE/CF card</text>
+<text x="884" y="148" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">the disk: a</text>
+<text x="884" y="166" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">CompactFlash card in</text>
+<text x="884" y="184" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">an IDE adapter, on</text>
+<text x="884" y="202" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">ports 2 and 3</text>
+<path d="M918,310 L918,260" fill="none" stroke="#15803d" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-15803d)" marker-start="url(#arr-15803d)"/>
+<path d="M968,328 L968,260" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="30" y="366" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">The bus: one row of 30 pins along the bottom edge of every card; pin n of one card is wired to pin n of every other.</text>
+<text x="30" y="385" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">Address: A0-A7, a 16-bit address in two halves, high byte first. Data: D0-D7, both ways. Control: TPA, TPB, -MRD, -MRW, -VMA, N0-N2, -RESET, -INT, -EF, Q. Power: +5 V, ground.</text>
+<path d="M30,408 L56,408" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round"/>
+<text x="62" y="412" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">address</text>
+<path d="M130.2,408 L156.2,408" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round"/>
+<text x="162.2" y="412" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">data</text>
+<path d="M210.6,408 L236.6,408" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round"/>
+<text x="242.6" y="412" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">control: strobes, selects, flags</text>
+<text x="540" y="412" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">Arrowhead at a card: it reads; at the bus: it drives. Crossing lines are not joined.</text>
+</svg>

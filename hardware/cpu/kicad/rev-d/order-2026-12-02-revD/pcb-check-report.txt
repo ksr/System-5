@@ -1,0 +1,47 @@
+PASS  LAYERS      ordering 2, board has 2 copper layers ['F.Cu', 'B.Cu'], zip has 2 copper files
+PASS  ERC         0 errors, 0 warnings 
+PASS  DRC         0 errors , 0 warnings (silkscreen notes are warnings)
+PASS  UNCONNECTED 0
+PASS  PARITY      0 board/schematic differences in nets or parts
+PASS  FRESH ZIP   every file matches the board
+PASS  ZIP CONTENT copper layers, nets per layer, routed nets and holes read back from the zip
+PASS  BYPASS CAPS all 0.1 uF at 2.54 mm
+PASS  NETLIST     identical net groups: 83 of 83; RESULT: MATCH
+PASS  PICTURES    look at each by eye: check-cpu-rev-d-B_Cu.png, check-cpu-rev-d-F_Cu.png
+
+RESULT: PASS - now look at the pictures, check the fab's gerber viewer and order 2 layers
+PASS  COPPER       2 layers, 384 plated holes and 342 pads rebuilt from the gerbers: 83 nets, no shorts or opens, against the schematic
+PASS  DESIGN       51 parts, 88 nets: rails fed, every power pin on a rail, no inputs floating, no output fights, 11 caps for 12 ICs
+PASS  SUPPLY       one name for each rail
+PASS  ONE-PIN NETS none
+PASS  NAME + REV   'System-5 CPU  Rev D  2026', 1.20 mm tall
+PASS  URL          cottageworker.com
+PASS  POWER LED    LED1 through R3
+PASS  LABELS       every reference and value on the silk, and every text clear of the parts
+NOTE  LABELS       6 parts labelled by function, without their reference or value, as pcb-check.ini allows: LED6, LED3, LED2, LED4, LED5, LED1 (Ken 2026-11-18, the LEDs labelled by their function alone (PWR, Q, PAUSE, RESET, ROM; LED6 START / FROM / RAM since 2026-11-21))
+PASS  BODIES       every part drawn with its body
+PASS  POLARITY     LEDs and polarised capacitors the right way round
+PASS  THERMALS     reliefs on the planes
+PASS  POWER TRACKS planes, or tracks of 0.50 mm or more
+PASS  FAB LIMITS   track 0.200, hole 0.300, ring 0.150
+PASS  COMMITTED    the board, its zip and the files beside it are as committed, b625978
+PASS  ONE REV      D, in pcb-check.ini, the schematic, the zip's name
+PASS  PARTS LIST   51 parts of 30 kinds, and 11 sockets
+PASS  ORDERED      not ordered before
+PASS  FOOTPRINTS   every chip's pins and width as the real part's
+PASS  FIT          139.8 x 101.7 mm, 0 mounting holes
+PASS  PLUG EDGE    no right-angle DIN 41612 connector
+NOTE  SOURCING     obsolete: 2716/2732 x1 (U3): 2 and 4 KB UV EPROMs, out of production: used or new-old stock, a UV eraser and a programmer with the old 21 or 25 V (as of 2026-11-22)
+NOTE  SOURCING     hard: CDP1802 x1 (U1): the plastic DIP 1802 (CDP1802ACE) is listed obsolete by distributors; Renesas still makes the ceramic one for the military (CDP1802ACD3), at a price. New-old stock of the plastic one (as of 2026-11-22)
+PASS  LAYOUT       the panel parts at the right edge, the bus at the left
+PASS  DRAWING      landscape sheet, as the board
+PASS  BUS PINS     36 pins on J1 as the bus definition has them
+PASS  SCHEMATIC    this board's, pad for pad: reports/netlist.net, 83 of 83 net groups; the redrawn cpu-rev-d-schematic, 83 of 83 (read only: nothing is redrawn here)
+PASS  LAYER ORDER  2 copper layers in order, by name, by content and in the job file
+PASS  OUTLINE      closed, 139.7 x 101.6 mm
+PASS  DRILL FILES  384 plated holes, all on the board
+PASS  INDEPENDENT  2 layers, 384 plated and 0 unplated holes, 342 pads, 83 nets: no shorts or opens, as COPPER; two methods agree
+PASS  DAMAGE       13 faults in copies of the zip: the independent check noticed 13 of 13, COPPER 9 of the 9 that change a connection; 4 seen by the independent check only: swap, swap-relabelled, no-pad-copper-F_Cu, no-pad-copper-B_Cu; 1 not applicable: plane-open; 37 s
+NOTE  DAMAGE       not applicable: a pad's joint to its plane cut: every pad of an area's net also has a track, a via or a neighbour of its net beside it
+
+RESULT: no failures, 0 warning(s). Work files: /var/folders/mv/xrgd0shx1rv1b5k3fb8dkcfc0000gp/T/pcb-check-5t8fhcxx

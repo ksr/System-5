@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="610" viewBox="0 0 1100 610" font-family="Helvetica, Arial, sans-serif" font-size="14" role="img" aria-label="The decode chain: IC2 latches the high address byte at TPA, IC4 compares A12-A15 with SV1 while -VMA is low, IC5 adds A11 to make -UPPER, and IC15 splits 7800-7807 by A1 and A2">
+<title>The decode chain: IC2 latches the high address byte at TPA, IC4 compares A12-A15 with SV1 while -VMA is low, IC5 adds A11 to make -UPPER, and IC15 splits 7800-7807 by A1 and A2</title>
+<defs><marker id="arr-2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker><marker id="arr-57606a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker><marker id="arr-dc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker></defs>
+<rect x="0.5" y="0.5" width="1099" height="609" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+<text x="24" y="34" font-size="19" fill="#1f2328" text-anchor="start" font-weight="bold">Finding the register: Rev B's decode, and one more chip</text>
+<text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">Blue boxes are Rev B's, purple the new decode. Signal names as in the netlist.</text>
+<rect x="30" y="110" width="150" height="80" rx="6" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="105" y="138" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">IC2 74LS373</text>
+<text x="105" y="155" font-size="11.5" fill="#57606a" text-anchor="middle" font-weight="normal">latches A8-A15</text>
+<text x="105" y="172" font-size="11.5" fill="#57606a" text-anchor="middle" font-weight="normal">at TPA</text>
+<rect x="250" y="110" width="170" height="80" rx="6" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="335" y="138" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">IC4 74LS85</text>
+<text x="335" y="155" font-size="11.5" fill="#57606a" text-anchor="middle" font-weight="normal">A12-A15 = SV1?</text>
+<text x="335" y="172" font-size="11.5" fill="#57606a" text-anchor="middle" font-weight="normal">while -VMA is low</text>
+<rect x="490" y="110" width="170" height="80" rx="6" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="575" y="138" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">IC5A (NAND)</text>
+<text x="575" y="155" font-size="11.5" fill="#57606a" text-anchor="middle" font-weight="normal">block 7 and A11 = 1</text>
+<text x="575" y="172" font-size="11.5" fill="#57606a" text-anchor="middle" font-weight="normal">7800-7FFF</text>
+<text x="40" y="92" font-size="12" fill="#2563eb" text-anchor="start" font-weight="normal">bus A0-A7: the high byte</text>
+<path d="M105,96 L105,110" fill="none" stroke="#2563eb" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-2563eb)"/>
+<path d="M180,150 L250,150" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-2563eb)"/>
+<text x="215" y="142" font-size="11.5" fill="#2563eb" text-anchor="middle" font-weight="normal">A12-15</text>
+<path d="M420,150 L490,150" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="455" y="142" font-size="11.5" fill="#dc2626" text-anchor="middle" font-weight="normal">A=B</text>
+<path d="M180,175 L210,175 L210,225 L520,225 L520,190" fill="none" stroke="#2563eb" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arr-2563eb)"/>
+<text x="330" y="240" font-size="11.5" fill="#2563eb" text-anchor="middle" font-weight="normal">A11</text>
+<text x="335" y="92" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">SV1 ADDRESS BLOCK</text>
+<path d="M335,96 L335,110" fill="none" stroke="#57606a" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arr-57606a)"/>
+<rect x="490" y="250" width="170" height="80" rx="6" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="575" y="278" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">IC5B</text>
+<text x="575" y="295" font-size="11.5" fill="#57606a" text-anchor="middle" font-weight="normal">block 7 and A11 = 0</text>
+<text x="575" y="312" font-size="11.5" fill="#57606a" text-anchor="middle" font-weight="normal">the RAM, 7000-77FF</text>
+<path d="M440,150 L440,290 L490,290" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<path d="M520,225 L600,225 L600,250" fill="none" stroke="#2563eb" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arr-2563eb)"/>
+<text x="608" y="242" font-size="11" fill="#2563eb" text-anchor="start" font-weight="normal">NOT A11 (IC6E)</text>
+<path d="M660,150 L760,150" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="710" y="140" font-size="13" fill="#dc2626" text-anchor="middle" font-weight="bold">-UPPER</text>
+<rect x="760" y="100" width="160" height="120" rx="6" fill="#f3e8ff" stroke="#7e22ce" stroke-width="1.5"/>
+<text x="840" y="148" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">IC15 74HCT138</text>
+<text x="840" y="165" font-size="11.5" fill="#57606a" text-anchor="middle" font-weight="normal">on while -UPPER and</text>
+<text x="840" y="182" font-size="11.5" fill="#57606a" text-anchor="middle" font-weight="normal">A10 are low; A1, A2 pick</text>
+<text x="985" y="150" font-size="12" fill="#2563eb" text-anchor="start" font-weight="normal">A10 (latched)</text>
+<text x="985" y="166" font-size="12" fill="#2563eb" text-anchor="start" font-weight="normal">A1, A2 (bus)</text>
+<path d="M980,160 L920,160" fill="none" stroke="#2563eb" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-2563eb)"/>
+<path d="M790,220 L790,380 L720,380" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="715" y="385" font-size="13" fill="#dc2626" text-anchor="end" font-weight="bold" font-family="Menlo, Consolas, monospace">-CRTCCS</text>
+<text x="600" y="385" font-size="12" fill="#1f2328" text-anchor="end" font-weight="normal">IC3, the 6845's chip select</text>
+<path d="M830,220 L830,450 L720,450" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="715" y="455" font-size="13" fill="#dc2626" text-anchor="end" font-weight="bold" font-family="Menlo, Consolas, monospace">-SELKEY</text>
+<text x="600" y="455" font-size="12" fill="#1f2328" text-anchor="end" font-weight="normal">IC16: OR with -MRD = -RDKEY</text>
+<text x="600" y="472" font-size="11.5" fill="#57606a" text-anchor="end" font-weight="normal">then IC19, the key latch, onto D0-D7</text>
+<path d="M870,220 L870,520 L720,520" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="715" y="525" font-size="13" fill="#dc2626" text-anchor="end" font-weight="bold" font-family="Menlo, Consolas, monospace">-SELSTAT</text>
+<text x="600" y="525" font-size="12" fill="#1f2328" text-anchor="end" font-weight="normal">IC16: OR with -MRD = -RDSTAT</text>
+<text x="600" y="542" font-size="11.5" fill="#57606a" text-anchor="end" font-weight="normal">then IC20, the status byte, onto D0-D7</text>
+<text x="910" y="590" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">(IC15's other four outputs: unused)</text>
+<text x="30" y="590" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">A0 goes straight to the 6845 (its register select), so each of IC15's outputs covers two addresses.</text>
+</svg>

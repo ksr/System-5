@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="640" viewBox="0 0 1100 640" font-family="Helvetica, Arial, sans-serif" font-size="14" role="img" aria-label="The decode as a tree: latched A12-A15 against SV1 gives BOARDSEL; A11 splits the block into the text RAM and UPPER; A10 splits UPPER into the registers and the window; three 74HCT138s with A1, A2 and -MRD or -MRW pick the register">
+<title>The decode as a tree: latched A12-A15 against SV1 gives BOARDSEL; A11 splits the block into the text RAM and UPPER; A10 splits UPPER into the registers and the window; three 74HCT138s with A1, A2 and -MRD or -MRW pick the register</title>
+<defs><marker id="arr-dc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker></defs>
+<rect x="0.5" y="0.5" width="1099" height="639" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+<text x="24" y="34" font-size="19" fill="#1f2328" text-anchor="start" font-weight="bold">The decode, as a tree</text>
+<text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">A11, then A10, split the block; then read or write picks the decoder, and A2-A1 its output. The gate or chip that makes each signal is under its name.</text>
+<rect x="400" y="90" width="300" height="66" rx="6" fill="#f3e8ff" stroke="#7e22ce" stroke-width="1.5"/>
+<text x="550" y="111" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">BOARDSEL: block 7?</text>
+<text x="550" y="128" font-size="11.5" fill="#57606a" text-anchor="middle" font-weight="normal">IC1 latches A12-A15; IC2 compares with SV1</text>
+<text x="550" y="145" font-size="11.5" fill="#57606a" text-anchor="middle" font-weight="normal">only while -VMA is low</text>
+<rect x="150" y="210" width="260" height="60" rx="6" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="280" y="236.5" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">-TXTCE: 7000-77FF</text>
+<text x="280" y="253.5" font-size="11.5" fill="#57606a" text-anchor="middle" font-weight="normal">A11 = 0 (IC20D): the text RAM</text>
+<rect x="690" y="210" width="260" height="60" rx="6" fill="#faf5ff" stroke="#a855f7" stroke-width="1.5"/>
+<text x="820" y="236.5" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">UPPER: 7800-7FFF</text>
+<text x="820" y="253.5" font-size="11.5" fill="#57606a" text-anchor="middle" font-weight="normal">A11 = 1 (IC18D)</text>
+<path d="M550,156 L550,185 L280,185 L280,210" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<path d="M550,185 L820,185 L820,210" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="560" y="180" font-size="12.5" fill="#2563eb" text-anchor="start" font-weight="bold">A11</text>
+<rect x="560" y="330" width="240" height="60" rx="6" fill="#faf5ff" stroke="#a855f7" stroke-width="1.5"/>
+<text x="680" y="356.5" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">7800-7BFF: registers</text>
+<text x="680" y="373.5" font-size="11.5" fill="#57606a" text-anchor="middle" font-weight="normal">A10 = 0: the three 138s</text>
+<rect x="850" y="330" width="230" height="60" rx="6" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="965" y="356.5" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">WSEL: 7C00-7FFF</text>
+<text x="965" y="373.5" font-size="11.5" fill="#57606a" text-anchor="middle" font-weight="normal">A10 = 1 (IC19D): to GFX</text>
+<path d="M820,270 L820,300 L680,300 L680,330" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<path d="M820,300 L965,300 L965,330" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="830" y="295" font-size="12.5" fill="#2563eb" text-anchor="start" font-weight="bold">A10</text>
+<rect x="40" y="450" width="320" height="56" rx="6" fill="#faf5ff" stroke="#a855f7" stroke-width="1.5"/>
+<text x="200" y="474.5" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">IC5 74HCT138, always</text>
+<text x="200" y="491.5" font-size="11.5" fill="#57606a" text-anchor="middle" font-weight="normal">A2, A1 pick the output</text>
+<text x="60" y="532" font-size="12.5" fill="#dc2626" text-anchor="start" font-weight="normal" font-family="Menlo, Consolas, monospace">7800/01: -CRTCCS</text>
+<path d="M680,390 L680,420 L200,420 L200,450" fill="none" stroke="#dc2626" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<rect x="390" y="450" width="320" height="56" rx="6" fill="#faf5ff" stroke="#a855f7" stroke-width="1.5"/>
+<text x="550" y="474.5" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">IC6 74HCT138, with -MRD</text>
+<text x="550" y="491.5" font-size="11.5" fill="#57606a" text-anchor="middle" font-weight="normal">A2, A1 pick the output</text>
+<text x="410" y="532" font-size="12.5" fill="#dc2626" text-anchor="start" font-weight="normal" font-family="Menlo, Consolas, monospace">7802: -RDKEY</text>
+<text x="410" y="552" font-size="12.5" fill="#dc2626" text-anchor="start" font-weight="normal" font-family="Menlo, Consolas, monospace">7804: -RDSTAT</text>
+<text x="410" y="572" font-size="12.5" fill="#dc2626" text-anchor="start" font-weight="normal" font-family="Menlo, Consolas, monospace">7806: -RDMOUSE (GFX)</text>
+<path d="M680,390 L680,420 L550,420 L550,450" fill="none" stroke="#dc2626" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<rect x="740" y="450" width="320" height="56" rx="6" fill="#faf5ff" stroke="#a855f7" stroke-width="1.5"/>
+<text x="900" y="474.5" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">IC7 74HCT138, with -MRW</text>
+<text x="900" y="491.5" font-size="11.5" fill="#57606a" text-anchor="middle" font-weight="normal">A2, A1 pick the output</text>
+<text x="760" y="532" font-size="12.5" fill="#dc2626" text-anchor="start" font-weight="normal" font-family="Menlo, Consolas, monospace">7800/01: -WRCRTC</text>
+<text x="760" y="552" font-size="12.5" fill="#dc2626" text-anchor="start" font-weight="normal" font-family="Menlo, Consolas, monospace">7804: -WRCTL (GFX)</text>
+<text x="760" y="572" font-size="12.5" fill="#dc2626" text-anchor="start" font-weight="normal" font-family="Menlo, Consolas, monospace">7806: -WRY (GFX)</text>
+<path d="M680,390 L680,420 L900,420 L900,450" fill="none" stroke="#dc2626" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="24" y="620" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">IC5's output goes to the 6845's chip select; the write to it is timed by -WRCRTC (section 5). The (GFX) strobes go to GFX on the ribbon.</text>
+</svg>

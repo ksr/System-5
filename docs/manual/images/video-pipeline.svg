@@ -1,0 +1,170 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="760" viewBox="0 0 1180 760" font-family="Helvetica, Arial, sans-serif" font-size="14" role="img" aria-label="The 6845 card's character pipeline, with the letter A followed through it">
+<title>The 6845 card's character pipeline, with the letter A followed through it</title>
+<defs><marker id="arr-15803d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker><marker id="arr-2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker></defs>
+<rect x="0.5" y="0.5" width="1179" height="759" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+<text x="24" y="34" font-size="19" fill="#1f2328" text-anchor="start" font-weight="bold">From a character code to dots</text>
+<text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">The same steps for every character position, 1.5 million times a second; two of them wait for the character clock.</text>
+<rect x="24" y="110" width="150" height="120" rx="6" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
+<text x="99" y="166.22" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">IC3</text>
+<text x="99" y="183.02" font-size="14" fill="#be185d" text-anchor="middle" font-weight="normal">HD6845</text>
+<text x="28" y="250" font-size="11" fill="#57606a" text-anchor="start" font-weight="normal">names a position:</text>
+<text x="28" y="264" font-size="11" fill="#57606a" text-anchor="start" font-weight="normal">MA0-MA11; and the line:</text>
+<text x="28" y="278" font-size="11" fill="#57606a" text-anchor="start" font-weight="normal">RA0-RA2</text>
+<rect x="214" y="110" width="140" height="120" rx="6" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="284" y="166.22" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">IC1</text>
+<text x="284" y="183.02" font-size="14" fill="#0f766e" text-anchor="middle" font-weight="normal">video RAM</text>
+<text x="218" y="250" font-size="11" fill="#57606a" text-anchor="start" font-weight="normal">gives the code</text>
+<rect x="394" y="110" width="150" height="120" rx="6" fill="#fef08a" stroke="#a16207" stroke-width="1.5"/>
+<text x="469" y="166.22" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">IC10, IC7</text>
+<text x="469" y="183.02" font-size="14" fill="#a16207" text-anchor="middle" font-weight="normal">74LS174 ×2</text>
+<text x="398" y="250" font-size="11" fill="#57606a" text-anchor="start" font-weight="normal">flip-flops: take bits</text>
+<text x="398" y="264" font-size="11" fill="#57606a" text-anchor="start" font-weight="normal">0-6 at the character</text>
+<text x="398" y="278" font-size="11" fill="#57606a" text-anchor="start" font-weight="normal">clock</text>
+<rect x="584" y="110" width="140" height="120" rx="6" fill="#fef08a" stroke="#a16207" stroke-width="1.5"/>
+<text x="654" y="166.22" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">IC12</text>
+<text x="654" y="183.02" font-size="14" fill="#a16207" text-anchor="middle" font-weight="normal">2732 ROM</text>
+<text x="588" y="250" font-size="11" fill="#57606a" text-anchor="start" font-weight="normal">code × 8 + line</text>
+<rect x="764" y="110" width="140" height="120" rx="6" fill="#fef08a" stroke="#a16207" stroke-width="1.5"/>
+<text x="834" y="166.22" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">IC11</text>
+<text x="834" y="183.02" font-size="14" fill="#a16207" text-anchor="middle" font-weight="normal">74LS166</text>
+<text x="768" y="250" font-size="11" fill="#57606a" text-anchor="start" font-weight="normal">loads at the character</text>
+<text x="768" y="264" font-size="11" fill="#57606a" text-anchor="start" font-weight="normal">clock; one dot out per</text>
+<text x="768" y="278" font-size="11" fill="#57606a" text-anchor="start" font-weight="normal">dot clock</text>
+<rect x="944" y="110" width="210" height="120" rx="6" fill="#eedfd0" stroke="#78350f" stroke-width="1.5"/>
+<text x="1049" y="166.22" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">IC13B, IC5D</text>
+<text x="1049" y="183.02" font-size="14" fill="#78350f" text-anchor="middle" font-weight="normal">XOR, NAND</text>
+<text x="948" y="250" font-size="11" fill="#57606a" text-anchor="start" font-weight="normal">reverse the cell; dark outside</text>
+<text x="948" y="264" font-size="11" fill="#57606a" text-anchor="start" font-weight="normal">the text</text>
+<path d="M174,160 L214,160" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-2563eb)"/>
+<text x="194" y="150" font-size="10" fill="#2563eb" text-anchor="middle" font-weight="normal">MA0-11</text>
+<path d="M354,160 L394,160" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-15803d)"/>
+<text x="374" y="150" font-size="10" fill="#15803d" text-anchor="middle" font-weight="normal">code</text>
+<path d="M544,160 L584,160" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-15803d)"/>
+<text x="564" y="150" font-size="10" fill="#15803d" text-anchor="middle" font-weight="normal">bits 0-6</text>
+<path d="M724,160 L764,160" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-15803d)"/>
+<text x="744" y="150" font-size="10" fill="#15803d" text-anchor="middle" font-weight="normal">O7-O3</text>
+<path d="M904,160 L944,160" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-15803d)"/>
+<text x="924" y="150" font-size="10" fill="#15803d" text-anchor="middle" font-weight="normal">dots</text>
+<path d="M140,110 L140,92 L654,92 L654,110" fill="none" stroke="#2563eb" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-2563eb)"/>
+<text x="420" y="86" font-size="11" fill="#2563eb" text-anchor="start" font-weight="normal">RA0-RA2: the line of the character (ROM A0-A2)</text>
+<path d="M1154,170 L1172,170" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-15803d)"/>
+<text x="1050" y="280" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">to the video driver (IC14A)</text>
+<text x="24" y="330" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">Bit 7 skips the flip-flops and the ROM: IC13A XORs it with the 6845's CURSOR into "reverse this cell"; IC9 delays that, and DISPLAY ENABLE, by two character clocks, so both line up with the dots.</text>
+<text x="24" y="380" font-size="16" fill="#1f2328" text-anchor="start" font-weight="bold">Example: the letter A</text>
+<text x="24" y="402" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">Its code is 41. Its eight lines are the ROM's bytes 41 × 8 = 208 to 20F:</text>
+<text x="24" y="440" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal" font-family="Menlo, Consolas, monospace">208</text>
+<text x="68" y="440" font-size="12" fill="#1f2328" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">00</text>
+<rect x="104" y="424" width="20" height="22" rx="2" fill="#ffffff" stroke="#a16207" stroke-width="1"/>
+<rect x="126" y="424" width="20" height="22" rx="2" fill="#ffffff" stroke="#a16207" stroke-width="1"/>
+<rect x="148" y="424" width="20" height="22" rx="2" fill="#ffffff" stroke="#a16207" stroke-width="1"/>
+<rect x="170" y="424" width="20" height="22" rx="2" fill="#ffffff" stroke="#a16207" stroke-width="1"/>
+<rect x="192" y="424" width="20" height="22" rx="2" fill="#ffffff" stroke="#a16207" stroke-width="1"/>
+<rect x="214" y="424" width="20" height="22" rx="2" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1"/>
+<rect x="236" y="424" width="20" height="22" rx="2" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1"/>
+<rect x="258" y="424" width="20" height="22" rx="2" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1"/>
+<text x="24" y="466" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal" font-family="Menlo, Consolas, monospace">209</text>
+<text x="68" y="466" font-size="12" fill="#1f2328" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">20</text>
+<rect x="104" y="450" width="20" height="22" rx="2" fill="#ffffff" stroke="#a16207" stroke-width="1"/>
+<rect x="126" y="450" width="20" height="22" rx="2" fill="#ffffff" stroke="#a16207" stroke-width="1"/>
+<rect x="148" y="450" width="20" height="22" rx="2" fill="#1f2937" stroke="#a16207" stroke-width="1"/>
+<rect x="170" y="450" width="20" height="22" rx="2" fill="#ffffff" stroke="#a16207" stroke-width="1"/>
+<rect x="192" y="450" width="20" height="22" rx="2" fill="#ffffff" stroke="#a16207" stroke-width="1"/>
+<rect x="214" y="450" width="20" height="22" rx="2" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1"/>
+<rect x="236" y="450" width="20" height="22" rx="2" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1"/>
+<rect x="258" y="450" width="20" height="22" rx="2" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1"/>
+<text x="24" y="492" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal" font-family="Menlo, Consolas, monospace">20A</text>
+<text x="68" y="492" font-size="12" fill="#1f2328" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">50</text>
+<rect x="104" y="476" width="20" height="22" rx="2" fill="#ffffff" stroke="#a16207" stroke-width="1"/>
+<rect x="126" y="476" width="20" height="22" rx="2" fill="#1f2937" stroke="#a16207" stroke-width="1"/>
+<rect x="148" y="476" width="20" height="22" rx="2" fill="#ffffff" stroke="#a16207" stroke-width="1"/>
+<rect x="170" y="476" width="20" height="22" rx="2" fill="#1f2937" stroke="#a16207" stroke-width="1"/>
+<rect x="192" y="476" width="20" height="22" rx="2" fill="#ffffff" stroke="#a16207" stroke-width="1"/>
+<rect x="214" y="476" width="20" height="22" rx="2" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1"/>
+<rect x="236" y="476" width="20" height="22" rx="2" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1"/>
+<rect x="258" y="476" width="20" height="22" rx="2" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1"/>
+<text x="24" y="518" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal" font-family="Menlo, Consolas, monospace">20B</text>
+<text x="68" y="518" font-size="12" fill="#1f2328" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">88</text>
+<rect x="104" y="502" width="20" height="22" rx="2" fill="#1f2937" stroke="#a16207" stroke-width="1"/>
+<rect x="126" y="502" width="20" height="22" rx="2" fill="#ffffff" stroke="#a16207" stroke-width="1"/>
+<rect x="148" y="502" width="20" height="22" rx="2" fill="#ffffff" stroke="#a16207" stroke-width="1"/>
+<rect x="170" y="502" width="20" height="22" rx="2" fill="#ffffff" stroke="#a16207" stroke-width="1"/>
+<rect x="192" y="502" width="20" height="22" rx="2" fill="#1f2937" stroke="#a16207" stroke-width="1"/>
+<rect x="214" y="502" width="20" height="22" rx="2" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1"/>
+<rect x="236" y="502" width="20" height="22" rx="2" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1"/>
+<rect x="258" y="502" width="20" height="22" rx="2" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1"/>
+<text x="290" y="518" font-size="12" fill="#dc2626" text-anchor="start" font-weight="normal">&lt;- line 3, followed at the right</text>
+<text x="24" y="544" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal" font-family="Menlo, Consolas, monospace">20C</text>
+<text x="68" y="544" font-size="12" fill="#1f2328" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">88</text>
+<rect x="104" y="528" width="20" height="22" rx="2" fill="#1f2937" stroke="#a16207" stroke-width="1"/>
+<rect x="126" y="528" width="20" height="22" rx="2" fill="#ffffff" stroke="#a16207" stroke-width="1"/>
+<rect x="148" y="528" width="20" height="22" rx="2" fill="#ffffff" stroke="#a16207" stroke-width="1"/>
+<rect x="170" y="528" width="20" height="22" rx="2" fill="#ffffff" stroke="#a16207" stroke-width="1"/>
+<rect x="192" y="528" width="20" height="22" rx="2" fill="#1f2937" stroke="#a16207" stroke-width="1"/>
+<rect x="214" y="528" width="20" height="22" rx="2" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1"/>
+<rect x="236" y="528" width="20" height="22" rx="2" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1"/>
+<rect x="258" y="528" width="20" height="22" rx="2" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1"/>
+<text x="24" y="570" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal" font-family="Menlo, Consolas, monospace">20D</text>
+<text x="68" y="570" font-size="12" fill="#1f2328" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">F8</text>
+<rect x="104" y="554" width="20" height="22" rx="2" fill="#1f2937" stroke="#a16207" stroke-width="1"/>
+<rect x="126" y="554" width="20" height="22" rx="2" fill="#1f2937" stroke="#a16207" stroke-width="1"/>
+<rect x="148" y="554" width="20" height="22" rx="2" fill="#1f2937" stroke="#a16207" stroke-width="1"/>
+<rect x="170" y="554" width="20" height="22" rx="2" fill="#1f2937" stroke="#a16207" stroke-width="1"/>
+<rect x="192" y="554" width="20" height="22" rx="2" fill="#1f2937" stroke="#a16207" stroke-width="1"/>
+<rect x="214" y="554" width="20" height="22" rx="2" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1"/>
+<rect x="236" y="554" width="20" height="22" rx="2" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1"/>
+<rect x="258" y="554" width="20" height="22" rx="2" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1"/>
+<text x="24" y="596" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal" font-family="Menlo, Consolas, monospace">20E</text>
+<text x="68" y="596" font-size="12" fill="#1f2328" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">88</text>
+<rect x="104" y="580" width="20" height="22" rx="2" fill="#1f2937" stroke="#a16207" stroke-width="1"/>
+<rect x="126" y="580" width="20" height="22" rx="2" fill="#ffffff" stroke="#a16207" stroke-width="1"/>
+<rect x="148" y="580" width="20" height="22" rx="2" fill="#ffffff" stroke="#a16207" stroke-width="1"/>
+<rect x="170" y="580" width="20" height="22" rx="2" fill="#ffffff" stroke="#a16207" stroke-width="1"/>
+<rect x="192" y="580" width="20" height="22" rx="2" fill="#1f2937" stroke="#a16207" stroke-width="1"/>
+<rect x="214" y="580" width="20" height="22" rx="2" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1"/>
+<rect x="236" y="580" width="20" height="22" rx="2" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1"/>
+<rect x="258" y="580" width="20" height="22" rx="2" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1"/>
+<text x="24" y="622" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal" font-family="Menlo, Consolas, monospace">20F</text>
+<text x="68" y="622" font-size="12" fill="#1f2328" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">88</text>
+<rect x="104" y="606" width="20" height="22" rx="2" fill="#1f2937" stroke="#a16207" stroke-width="1"/>
+<rect x="126" y="606" width="20" height="22" rx="2" fill="#ffffff" stroke="#a16207" stroke-width="1"/>
+<rect x="148" y="606" width="20" height="22" rx="2" fill="#ffffff" stroke="#a16207" stroke-width="1"/>
+<rect x="170" y="606" width="20" height="22" rx="2" fill="#ffffff" stroke="#a16207" stroke-width="1"/>
+<rect x="192" y="606" width="20" height="22" rx="2" fill="#1f2937" stroke="#a16207" stroke-width="1"/>
+<rect x="214" y="606" width="20" height="22" rx="2" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1"/>
+<rect x="236" y="606" width="20" height="22" rx="2" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1"/>
+<rect x="258" y="606" width="20" height="22" rx="2" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1"/>
+<text x="104" y="644" font-size="11" fill="#57606a" text-anchor="start" font-weight="normal">bit 7 ... bit 0: bits 7-3 are the five dots; IC11's last three inputs are wired to 0</text>
+<text x="600" y="420" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">Line 3 out of IC11, one dot per dot clock (9 MHz):</text>
+<rect x="600" y="450" width="66" height="40" rx="2" fill="#1f2937" stroke="#1f2328" stroke-width="1.2"/>
+<text x="633" y="510" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">dot 1</text>
+<text x="633" y="528" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">bit 7</text>
+<rect x="670" y="450" width="66" height="40" rx="2" fill="#ffffff" stroke="#1f2328" stroke-width="1.2"/>
+<text x="703" y="510" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">dot 2</text>
+<text x="703" y="528" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">bit 6</text>
+<rect x="740" y="450" width="66" height="40" rx="2" fill="#ffffff" stroke="#1f2328" stroke-width="1.2"/>
+<text x="773" y="510" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">dot 3</text>
+<text x="773" y="528" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">bit 5</text>
+<rect x="810" y="450" width="66" height="40" rx="2" fill="#ffffff" stroke="#1f2328" stroke-width="1.2"/>
+<text x="843" y="510" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">dot 4</text>
+<text x="843" y="528" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">bit 4</text>
+<rect x="880" y="450" width="66" height="40" rx="2" fill="#1f2937" stroke="#1f2328" stroke-width="1.2"/>
+<text x="913" y="510" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">dot 5</text>
+<text x="913" y="528" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">bit 3</text>
+<rect x="950" y="450" width="66" height="40" rx="2" fill="#ffffff" stroke="#1f2328" stroke-width="1.2"/>
+<text x="983" y="510" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">gap</text>
+<text x="983" y="528" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">a zero</text>
+<text x="600" y="562" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">Six dot clocks make one character clock: five dots and one dark one, the</text>
+<text x="600" y="579" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">gap before the next character. A filled square is a lit dot: white on the screen.</text>
+<rect x="24" y="727" width="22" height="16" rx="3" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
+<text x="52" y="740" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">the 6845</text>
+<rect x="126.8" y="727" width="22" height="16" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="154.8" y="740" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">video RAM</text>
+<rect x="236.2" y="727" width="22" height="16" rx="3" fill="#fef08a" stroke="#a16207" stroke-width="1.5"/>
+<text x="264.2" y="740" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">character pipeline</text>
+<rect x="405" y="727" width="22" height="16" rx="3" fill="#eedfd0" stroke="#78350f" stroke-width="1.5"/>
+<text x="433" y="740" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">reverse, cursor, blanking, video out</text>
+<path d="M692.6,736 L718.6,736" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round"/>
+<text x="724.6" y="740" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">address</text>
+<path d="M792.8,736 L818.8,736" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round"/>
+<text x="824.8" y="740" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">data</text>
+</svg>

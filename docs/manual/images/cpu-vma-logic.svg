@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="690" viewBox="0 0 1100 690" font-family="Helvetica, Arial, sans-serif" font-size="14" role="img" aria-label="The CPU card's -VMA logic: the ROM window, the boot flip-flop and the jumpers, as built">
+<title>The CPU card's -VMA logic: the ROM window, the boot flip-flop and the jumpers, as built</title>
+<defs><marker id="arr-2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker><marker id="arr-dc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker></defs>
+<rect x="0.5" y="0.5" width="1099" height="689" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+<text x="24" y="34" font-size="19" fill="#1f2328" text-anchor="start" font-weight="bold">Who answers: the boot ROM or the bus cards</text>
+<text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">-VMA high: the boot ROM has the bus and the other cards keep off. Jumpers as set in the machine.</text>
+<rect x="20" y="96" width="110" height="470" rx="4" fill="#fafafa" stroke="#1f2328" stroke-width="1.5"/>
+<text x="75" y="88" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">the bus</text>
+<rect x="190" y="110" width="150" height="110" rx="6" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/>
+<text x="265" y="152.54" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">IC1</text>
+<text x="265" y="169.34" font-size="14" fill="#6d28d9" text-anchor="middle" font-weight="normal">74LS374</text>
+<text x="265" y="186.14" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">captures A0-A7 as TPA rises</text>
+<path d="M130,140 L190,140" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-2563eb)"/>
+<text x="136" y="133" font-size="12" fill="#2563eb" text-anchor="start" font-weight="normal" font-family="Menlo, Consolas, monospace">A0-A7</text>
+<path d="M130,196 L190,196" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="136" y="189" font-size="12" fill="#dc2626" text-anchor="start" font-weight="normal" font-family="Menlo, Consolas, monospace">TPA</text>
+<rect x="520" y="110" width="150" height="110" rx="6" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
+<text x="595" y="152.54" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">IC9</text>
+<text x="595" y="169.34" font-size="14" fill="#be185d" text-anchor="middle" font-weight="normal">74ALS138</text>
+<text x="595" y="186.14" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">one output per 4K</text>
+<path d="M340,140 L520,140" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-2563eb)"/>
+<text x="350" y="133" font-size="12" fill="#2563eb" text-anchor="start" font-weight="normal" font-family="Menlo, Consolas, monospace">A12-A14 (latched)</text>
+<path d="M340,196 L400,196" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round"/>
+<text x="346" y="189" font-size="12" fill="#2563eb" text-anchor="start" font-weight="normal" font-family="Menlo, Consolas, monospace">A15</text>
+<circle cx="400" cy="196" r="3.5" fill="#2563eb"/>
+<rect x="420" y="180" width="64" height="32" rx="4" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
+<text x="452" y="201" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">SV2: H</text>
+<path d="M400,196 L420,196" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round"/>
+<path d="M484,196 L520,196" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-2563eb)"/>
+<text x="452" y="232" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">enable: A15 = 1</text>
+<path d="M670,165 L720,165" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round"/>
+<rect x="720" y="149" width="72" height="32" rx="4" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
+<text x="756" y="170" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">SV4: 7</text>
+<path d="M792,165 L880,165 L880,300" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="800" y="156" font-size="12" fill="#dc2626" text-anchor="start" font-weight="bold">window: low at F000-FFFF</text>
+<text x="700" y="200" font-size="11" fill="#57606a" text-anchor="start" font-weight="normal">Y7: block 7 of the half</text>
+<rect x="480" y="290" width="190" height="120" rx="6" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
+<text x="575" y="337.54" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">IC8B</text>
+<text x="575" y="354.34" font-size="14" fill="#be185d" text-anchor="middle" font-weight="normal">74LS74, half</text>
+<text x="575" y="371.14" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">the boot flip-flop</text>
+<path d="M400,196 L400,320 L480,320" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-2563eb)"/>
+<text x="472" y="314" font-size="11" fill="#2563eb" text-anchor="end" font-weight="normal">CLK</text>
+<text x="575" y="432" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">D and PRE on +5 V: the first rising A15 sets it</text>
+<path d="M130,386 L480,386" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="136" y="379" font-size="12" fill="#dc2626" text-anchor="start" font-weight="normal" font-family="Menlo, Consolas, monospace">-RESET</text>
+<text x="472" y="380" font-size="11" fill="#dc2626" text-anchor="end" font-weight="normal">CLR</text>
+<path d="M670,330 L830,330" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="680" y="322" font-size="12" fill="#dc2626" text-anchor="start" font-weight="normal">Q = 1: boot over</text>
+<rect x="830" y="300" width="100" height="70" rx="6" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
+<text x="880" y="331.22" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">IC7D</text>
+<text x="880" y="348.02" font-size="14" fill="#be185d" text-anchor="middle" font-weight="normal">NAND</text>
+<path d="M930,335 L960,335" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round"/>
+<rect x="960" y="319" width="90" height="32" rx="4" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
+<text x="1005" y="340" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="bold">SV5: 3-4</text>
+<text x="1005" y="311" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">Boot/REMAP</text>
+<path d="M1005,351 L1005,380" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round"/>
+<path d="M1005,380 L1005,480 L130,480" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="136" y="473" font-size="12" fill="#dc2626" text-anchor="start" font-weight="normal" font-family="Menlo, Consolas, monospace">-VMA</text>
+<text x="136" y="498" font-size="11" fill="#57606a" text-anchor="start" font-weight="normal">pin 26, to every card</text>
+<text x="1000" y="470" font-size="14" fill="#dc2626" text-anchor="end" font-weight="bold">-VMA</text>
+<circle cx="640" cy="480" r="3.5" fill="#dc2626"/>
+<path d="M640,480 L640,520" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<rect x="570" y="520" width="140" height="46" rx="6" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
+<text x="640" y="539.49" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">IC6B</text>
+<text x="640" y="555.09" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">NOT, open collector</text>
+<path d="M710,543 L760,543" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<circle cx="330" cy="480" r="3.5" fill="#dc2626"/>
+<path d="M330,480 L330,520" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<rect x="260" y="520" width="140" height="46" rx="6" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
+<text x="330" y="539.49" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">IC6D</text>
+<text x="330" y="555.09" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">NOT</text>
+<path d="M400,543 L450,543" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<rect x="760" y="522" width="170" height="44" rx="6" fill="#fef08a" stroke="#a16207" stroke-width="1.5"/>
+<text x="845" y="548.55" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">IC2: the boot ROM</text>
+<text x="845" y="584" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">on while -VMA is high (R13 pull-up)</text>
+<rect x="450" y="522" width="110" height="44" rx="6" fill="#eedfd0" stroke="#78350f" stroke-width="1.5"/>
+<text x="505" y="548.55" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">LED5</text>
+<text x="505" y="584" font-size="11" fill="#57606a" text-anchor="middle" font-weight="normal">lit while -VMA is high</text>
+<text x="24" y="612" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">-VMA = NAND(window, Q): low only outside F000-FFFF once the boot is over; so high at F000-FFFF always, and everywhere until the boot is over.</text>
+<text x="24" y="630" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">SV5's other positions: 1-2 Boot only (-VMA = NOT Q: the ROM until the boot is over, then never); 5-6 no ROM (-VMA on ground).</text>
+<text x="24" y="648" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">In the 2005 design IC8B was set by the window (PRE) with D and CLK on ground; the rework, worked out from photographs, gives what is drawn here.</text>
+<path d="M24,672 L50,672" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round"/>
+<text x="56" y="676" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">address</text>
+<path d="M124.2,672 L150.2,672" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round"/>
+<text x="156.2" y="676" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">control: strobes, selects, flags</text>
+</svg>

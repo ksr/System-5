@@ -1,0 +1,55 @@
+PASS  LAYERS      ordering 4, board has 4 copper layers ['F.Cu', 'In1.Cu', 'In2.Cu', 'B.Cu'], zip has 4 copper files
+PASS  ERC         0 errors, 105 warnings 
+PASS  DRC         0 errors , 206 warnings (silkscreen notes are warnings)
+PASS  UNCONNECTED 0
+PASS  PARITY      0 board/schematic differences in nets or parts (1 notes ignored: no difference in nets or parts)
+PASS  FRESH ZIP   every file matches the board
+PASS  ZIP CONTENT copper layers, nets per layer, routed nets and holes read back from the zip
+PASS  BYPASS CAPS all 0.1 uF at 2.54 mm
+PASS  NETLIST     identical net groups: 134 of 134; RESULT: MATCH
+PASS  PLANES      
+              PASS In1.Cu plane GND: 1 piece(s), 112 GND pads all reach it: yes, other-net pads inside: none, tracks on the layer: 0
+              PASS In2.Cu plane VCC: 1 piece(s), 63 VCC pads all reach it: yes, other-net pads inside: none, tracks on the layer: 0
+PASS  PICTURES    look at each by eye: check-video-6845-rev-b-clean-keyboard-B_Cu.png, check-video-6845-rev-b-clean-keyboard-F_Cu.png, check-video-6845-rev-b-clean-keyboard-In1_Cu.png, check-video-6845-rev-b-clean-keyboard-In2_Cu.png
+
+RESULT: PASS - now look at the pictures, check the fab's gerber viewer and order 4 layers
+PASS  COPPER       4 layers, 650 plated holes and 584 pads rebuilt from the gerbers: 134 nets, no shorts or opens, against the schematic
+PASS  DESIGN       71 parts, 191 nets: rails fed, every power pin on a rail, no inputs floating, no output fights, 24 caps for 22 ICs
+NOTE  DESIGN       open-collector lines pulled up on another board, to confirm: EFOC
+PASS  SUPPLY       one name for each rail
+PASS  ONE-PIN NETS none
+PASS  NAME + REV   'System-5 6845 video  Rev B-Clean-Keyboard  2026', 1.20 mm tall
+PASS  URL          cottageworker.com
+PASS  POWER LED    LED1 through R1
+PASS  LABELS       every reference and value on the silk, and every text clear of the parts
+NOTE  LABELS       2 parts labelled by function, without their reference or value, as pcb-check.ini allows: LED1, J2 (Ken 2026-11-18, the LED labelled by its function alone (PWR), as on CPU Rev D, the IO panel and memory Rev F; Ken 2026-11-29, J2 COMPOSITE VIDEO without "RCA")
+PASS  BODIES       every part drawn with its body
+PASS  POLARITY     LEDs and polarised capacitors the right way round
+PASS  THERMALS     reliefs on the planes
+PASS  POWER TRACKS planes, or tracks of 0.50 mm or more
+PASS  FAB LIMITS   track 0.254, hole 0.400, ring 0.200
+PASS  COMMITTED    the board, its zip and the files beside it are as committed, b625978
+PASS  ONE REV      B-CLEAN-KEYBOARD, in pcb-check.ini, the job file, the schematic, the zip's name
+PASS  PARTS LIST   71 parts of 41 kinds, and 8 sockets
+PASS  ORDERED      not ordered before
+PASS  FOOTPRINTS   every chip's pins and width as the real part's
+PASS  FIT          190.6 x 106.7 mm, 0 mounting holes
+PASS  PLUG EDGE    no right-angle DIN 41612 connector
+NOTE  SOURCING     obsolete: 6845 x1 (IC3): the 6845 CRT controller (Hitachi, Motorola, UMC, Rockwell), out of production for decades: new-old stock and pulls; a 'new' one may be a re-marked pull (as of 2026-11-22)
+NOTE  SOURCING     obsolete: 2716/2732 x1 (IC12): 2 and 4 KB UV EPROMs, out of production: used or new-old stock, a UV eraser and a programmer with the old 21 or 25 V (as of 2026-11-22)
+PASS  SOURCING     obsolete IDT7134 x1 (IC1), in hand: Ken 2026-11-23, "At least 4", for the four cards of the next order that take one
+PASS  LAYOUT       the panel parts at the right edge, the bus at the left
+PASS  DRAWING      landscape sheet, as the board
+PASS  BUS PINS     36 pins on J1 as the bus definition has them
+PASS  SCHEMATIC    this board's, pad for pad: reports/netlist.net, 134 of 134 net groups; the redrawn video-6845-rev-b-clean-keyboard-schematic, 134 of 134 (read only: nothing is redrawn here)
+PASS  LAYER ORDER  4 copper layers in order, by name, by content and in the job file
+PASS  OUTLINE      closed, 190.5 x 106.6 mm
+PASS  DRILL FILES  650 plated holes, all on the board
+PASS  INDEPENDENT  4 layers, 650 plated and 0 unplated holes, 584 pads, 134 nets: no shorts or opens, as COPPER; two methods agree
+PASS  DAMAGE       16 faults in copies of the zip: the independent check noticed 16 of 16, COPPER 12 of the 12 that change a connection; 4 seen by the independent check only: swap, swap-relabelled, no-pad-copper-F_Cu, no-pad-copper-B_Cu; 4 not applicable: open-In1_Cu, open-In2_Cu, plane-short-F_Cu, plane-short-B_Cu; 91 s
+NOTE  DAMAGE       not applicable: a track cut on In1.Cu: no tracks on this layer
+NOTE  DAMAGE       not applicable: a track cut on In2.Cu: no tracks on this layer
+NOTE  DAMAGE       not applicable: the copper area on F.Cu shorted at an antipad: no copper area on this layer
+NOTE  DAMAGE       not applicable: the copper area on B.Cu shorted at an antipad: no copper area on this layer
+
+RESULT: no failures, 0 warning(s). Work files: /var/folders/mv/xrgd0shx1rv1b5k3fb8dkcfc0000gp/T/pcb-check-oiyk77h1

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="470" viewBox="0 0 1060 470" font-family="Helvetica, Arial, sans-serif" font-size="14" role="img" aria-label="CPU Rev D's LOADED flag: what sets it, what clears it, and what a reset starts in each state">
+<title>CPU Rev D's LOADED flag: what sets it, what clears it, and what a reset starts in each state</title>
+<defs><marker id="arr-1f2328" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f2328"/></marker><marker id="arr-dc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker></defs>
+<rect x="0.5" y="0.5" width="1059" height="469" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+<text x="24" y="34" font-size="19" fill="#1f2328" text-anchor="start" font-weight="bold">LOADED: one flip-flop decides what a reset starts</text>
+<text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">U8A. Set by LOAD mode at its preset, cleared by a boot reset at its clear; nothing else changes it.</text>
+<rect x="90" y="170" width="330" height="150" rx="10" fill="#ccfbf1" stroke="#0f766e" stroke-width="2.5"/>
+<text x="114" y="206" font-size="18" fill="#1f2328" text-anchor="start" font-weight="bold">LOADED clear</text>
+<text x="114" y="234" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">a reset starts HBIOS:</text>
+<text x="114" y="253" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">the boot map is on (section 6)</text>
+<circle cx="380" cy="204" r="13" fill="#4b1d1d" stroke="#7f1d1d" stroke-width="2"/>
+<text x="380" y="234" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="bold"></text>
+<text x="406" y="240" font-size="10" fill="#1f2328" text-anchor="end" font-weight="bold">START FROM RAM</text>
+<rect x="640" y="170" width="330" height="150" rx="10" fill="#ccfbf1" stroke="#0f766e" stroke-width="2.5"/>
+<text x="664" y="206" font-size="18" fill="#1f2328" text-anchor="start" font-weight="bold">LOADED set</text>
+<text x="664" y="234" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">a reset starts the program</text>
+<text x="664" y="253" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">in RAM at 0000; the ROM still</text>
+<text x="664" y="272" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">answers at F000-FFFF</text>
+<circle cx="930" cy="204" r="13" fill="#ef4444" stroke="#991b1b" stroke-width="2"/>
+<circle cx="926" cy="200" r="3.5" fill="#fecaca" stroke="none" stroke-width="0"/>
+<text x="930" y="234" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="bold"></text>
+<text x="956" y="240" font-size="10" fill="#1f2328" text-anchor="end" font-weight="bold">START FROM RAM</text>
+<path d="M420,210 C520,160 540,160 640,210" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="530" y="148" font-size="13" fill="#dc2626" text-anchor="middle" font-weight="bold">LOAD mode: -RESET and -PAUSE low together</text>
+<text x="530" y="166" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">(U5D: LOAD_L to the preset)</text>
+<path d="M640,280 C540,370 520,370 420,280" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="530" y="378" font-size="13" fill="#dc2626" text-anchor="middle" font-weight="bold">power-on, or any boot reset (SW1 only while -PAUSE is high)</text>
+<text x="530" y="396" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">(U6B: BOOT_L to the clear)</text>
+<path d="M215,320 C195,390 315,390 295,320" fill="none" stroke="#1f2328" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-1f2328)"/>
+<text x="255" y="404" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="normal">a plain reset, or a pause:</text>
+<text x="255" y="420" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="normal">unchanged</text>
+<path d="M765,320 C745,390 865,390 845,320" fill="none" stroke="#1f2328" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-1f2328)"/>
+<text x="805" y="404" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="normal">a plain reset, or a pause:</text>
+<text x="805" y="420" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="normal">unchanged</text>
+<text x="24" y="448" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">A plain reset is -RESET alone (the IO panel's RUN/RESET toggle); a boot reset is -RESET and -DMAIN together, -PAUSE high (section 5).</text>
+</svg>

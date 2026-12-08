@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="470" viewBox="0 0 1100 470" font-family="Helvetica, Arial, sans-serif" font-size="14" role="img" aria-label="An open-collector bus line with a 10k pull-up resistor and three cards that can each pull it low; and the same line with no resistor, floating">
+<title>An open-collector bus line with a 10k pull-up resistor and three cards that can each pull it low; and the same line with no resistor, floating</title>
+<defs></defs>
+<rect x="0.5" y="0.5" width="1099" height="469" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+<text x="24" y="34" font-size="19" fill="#1f2328" text-anchor="start" font-weight="bold">Why a bus line needs a resistor</text>
+<text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">Each card's output is a switch to ground: it pulls the line low or lets it go. Something must hold it high the rest of the time.</text>
+<text x="40" y="96" font-size="15" fill="#1f2328" text-anchor="start" font-weight="bold">Rev D: a 10k resistor (RN2)</text>
+<text x="80" y="130" font-size="13" fill="#dc2626" text-anchor="start" font-weight="bold">+5 V</text>
+<path d="M92,136 L92,160" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round"/>
+<path d="M92,160 l0,6 l-8,4 l16,6 l-16,6 l16,6 l-16,6 l16,6 l-8,4 l0,6" fill="none" stroke="#1f2328" stroke-width="1.8" stroke-linejoin="round"/>
+<text x="110" y="192" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">10k</text>
+<path d="M92,210 L92,250" fill="none" stroke="#1f2328" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="92" cy="250" r="3.5" fill="#1f2328"/>
+<path d="M40,250 L520,250" fill="none" stroke="#1f2328" stroke-width="3" stroke-linejoin="round"/>
+<text x="520" y="240" font-size="13" fill="#1f2328" text-anchor="end" font-weight="bold">-RESET (or -INT, -EF ...)</text>
+<path d="M190,250 L190,290" fill="none" stroke="#1f2328" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="190" cy="250" r="3.5" fill="#1f2328"/>
+<path d="M190,290 L206,316" fill="none" stroke="#1f2328" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="190" cy="290" r="3" fill="#1f2328"/>
+<circle cx="190" cy="320" r="3" fill="#1f2328"/>
+<path d="M190,320 L190,342" fill="none" stroke="#1f2328" stroke-width="2" stroke-linejoin="round"/>
+<path d="M202,342 l-12,0 M178,342 l24,0 M183,348 l14,0" fill="none" stroke="#1f2328" stroke-width="2" stroke-linejoin="round"/>
+<text x="190" y="374" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">a card's output</text>
+<path d="M310,250 L310,290" fill="none" stroke="#1f2328" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="310" cy="250" r="3.5" fill="#1f2328"/>
+<path d="M310,290 L326,316" fill="none" stroke="#1f2328" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="310" cy="290" r="3" fill="#1f2328"/>
+<circle cx="310" cy="320" r="3" fill="#1f2328"/>
+<path d="M310,320 L310,342" fill="none" stroke="#1f2328" stroke-width="2" stroke-linejoin="round"/>
+<path d="M322,342 l-12,0 M298,342 l24,0 M303,348 l14,0" fill="none" stroke="#1f2328" stroke-width="2" stroke-linejoin="round"/>
+<text x="310" y="374" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">a card's output</text>
+<path d="M430,250 L430,290" fill="none" stroke="#1f2328" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="430" cy="250" r="3.5" fill="#1f2328"/>
+<path d="M430,290 L446,316" fill="none" stroke="#1f2328" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="430" cy="290" r="3" fill="#1f2328"/>
+<circle cx="430" cy="320" r="3" fill="#1f2328"/>
+<path d="M430,320 L430,342" fill="none" stroke="#1f2328" stroke-width="2" stroke-linejoin="round"/>
+<path d="M442,342 l-12,0 M418,342 l24,0 M423,348 l14,0" fill="none" stroke="#1f2328" stroke-width="2" stroke-linejoin="round"/>
+<text x="430" y="374" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">a card's output</text>
+<text x="40" y="410" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">Every card lets go: the resistor holds the line at 5 V (high, not asserted).</text>
+<text x="40" y="427" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">One card pulls: the line goes low, and 0.5 mA flows through the 10k.</text>
+<text x="580" y="96" font-size="15" fill="#1f2328" text-anchor="start" font-weight="bold">The 2009 board: no resistor</text>
+<path d="M580,250 L1060,250" fill="none" stroke="#1f2328" stroke-width="3" stroke-linejoin="round"/>
+<text x="1060" y="240" font-size="13" fill="#1f2328" text-anchor="end" font-weight="bold">-RESET (or -INT, -EF ...)</text>
+<path d="M730,250 L730,290" fill="none" stroke="#1f2328" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="730" cy="250" r="3.5" fill="#1f2328"/>
+<path d="M730,290 L746,316" fill="none" stroke="#1f2328" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="730" cy="290" r="3" fill="#1f2328"/>
+<circle cx="730" cy="320" r="3" fill="#1f2328"/>
+<path d="M730,320 L730,342" fill="none" stroke="#1f2328" stroke-width="2" stroke-linejoin="round"/>
+<path d="M742,342 l-12,0 M718,342 l24,0 M723,348 l14,0" fill="none" stroke="#1f2328" stroke-width="2" stroke-linejoin="round"/>
+<text x="730" y="374" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">a card's output</text>
+<path d="M850,250 L850,290" fill="none" stroke="#1f2328" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="850" cy="250" r="3.5" fill="#1f2328"/>
+<path d="M850,290 L866,316" fill="none" stroke="#1f2328" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="850" cy="290" r="3" fill="#1f2328"/>
+<circle cx="850" cy="320" r="3" fill="#1f2328"/>
+<path d="M850,320 L850,342" fill="none" stroke="#1f2328" stroke-width="2" stroke-linejoin="round"/>
+<path d="M862,342 l-12,0 M838,342 l24,0 M843,348 l14,0" fill="none" stroke="#1f2328" stroke-width="2" stroke-linejoin="round"/>
+<text x="850" y="374" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">a card's output</text>
+<path d="M970,250 L970,290" fill="none" stroke="#1f2328" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="970" cy="250" r="3.5" fill="#1f2328"/>
+<path d="M970,290 L986,316" fill="none" stroke="#1f2328" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="970" cy="290" r="3" fill="#1f2328"/>
+<circle cx="970" cy="320" r="3" fill="#1f2328"/>
+<path d="M970,320 L970,342" fill="none" stroke="#1f2328" stroke-width="2" stroke-linejoin="round"/>
+<path d="M982,342 l-12,0 M958,342 l24,0 M963,348 l14,0" fill="none" stroke="#1f2328" stroke-width="2" stroke-linejoin="round"/>
+<text x="970" y="374" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">a card's output</text>
+<text x="650" y="220" font-size="40" fill="#dc2626" text-anchor="middle" font-weight="bold">?</text>
+<text x="580" y="410" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">Every card lets go: nothing sets the level. The line floats, and a chip</text>
+<text x="580" y="427" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">may read 0, 1 or something in between (in the 2026 tests, these lines read low).</text>
+</svg>

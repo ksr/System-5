@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="620" viewBox="0 0 1100 620" font-family="Helvetica, Arial, sans-serif" font-size="14" role="img" aria-label="The IDE/CF card's logic in blocks: the port decode, the direction and the TPA-TPB window make the three strobes">
+<title>The IDE/CF card's logic in blocks: the port decode, the direction and the TPA-TPB window make the three strobes</title>
+<defs><marker id="arr-15803d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker><marker id="arr-2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker><marker id="arr-dc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker></defs>
+<rect x="0.5" y="0.5" width="1099" height="619" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+<text x="24" y="34" font-size="19" fill="#1f2328" text-anchor="start" font-weight="bold">How the card makes its strobes</text>
+<text x="24" y="56" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal">Which port (top row), which way and when (middle and bottom rows), combined by IC6 into three strobes.</text>
+<rect x="110" y="100" width="170" height="110" rx="6" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+<text x="195" y="142.54" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">IC4</text>
+<text x="195" y="159.34" font-size="14" fill="#c2410c" text-anchor="middle" font-weight="normal">74LS138</text>
+<text x="195" y="176.14" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">one line per port number</text>
+<rect x="110" y="250" width="170" height="90" rx="6" fill="#ecfccb" stroke="#4d7c0f" stroke-width="1.5"/>
+<text x="195" y="282.54" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">direction</text>
+<text x="195" y="299.34" font-size="14" fill="#4d7c0f" text-anchor="middle" font-weight="normal">IC5A; IC3D, IC1E</text>
+<text x="195" y="316.14" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">an I/O instruction, which way?</text>
+<rect x="110" y="390" width="170" height="90" rx="6" fill="#ecfccb" stroke="#4d7c0f" stroke-width="1.5"/>
+<text x="195" y="422.54" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">window</text>
+<text x="195" y="439.34" font-size="14" fill="#4d7c0f" text-anchor="middle" font-weight="normal">IC2, IC1C, IC1D</text>
+<text x="195" y="456.14" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">from TPA's end to TPB's end</text>
+<rect x="340" y="100" width="150" height="110" rx="6" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+<text x="415" y="142.54" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">SV1, SV2</text>
+<text x="415" y="159.34" font-size="14" fill="#c2410c" text-anchor="middle" font-weight="normal">jumpers</text>
+<text x="415" y="176.14" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">as set: ports 2 and 3</text>
+<rect x="340" y="250" width="150" height="90" rx="6" fill="#ecfccb" stroke="#4d7c0f" stroke-width="1.5"/>
+<text x="415" y="282.54" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">OUT, now</text>
+<text x="415" y="299.34" font-size="14" fill="#4d7c0f" text-anchor="middle" font-weight="normal">IC5B</text>
+<text x="415" y="316.14" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">an OUT, during TPB</text>
+<rect x="340" y="390" width="150" height="90" rx="6" fill="#ecfccb" stroke="#4d7c0f" stroke-width="1.5"/>
+<text x="415" y="422.54" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">INP, now</text>
+<text x="415" y="439.34" font-size="14" fill="#4d7c0f" text-anchor="middle" font-weight="normal">IC3C</text>
+<text x="415" y="456.14" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">an INP, in the window</text>
+<rect x="560" y="100" width="240" height="380" rx="6" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
+<text x="680" y="124" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">IC6 (74LS32): the strobes</text>
+<text x="572" y="160" font-size="12" fill="#be185d" text-anchor="start" font-weight="bold">gate A</text>
+<text x="572" y="178" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">port 2 and OUT</text>
+<text x="572" y="290" font-size="12" fill="#be185d" text-anchor="start" font-weight="bold">gate B</text>
+<text x="572" y="308" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">OUT and port 3</text>
+<text x="572" y="430" font-size="12" fill="#be185d" text-anchor="start" font-weight="bold">gate C</text>
+<text x="572" y="448" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">port 3 and INP</text>
+<rect x="860" y="120" width="180" height="90" rx="6" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/>
+<text x="950" y="152.54" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">IC7</text>
+<text x="950" y="169.34" font-size="14" fill="#6d28d9" text-anchor="middle" font-weight="normal">74LS75</text>
+<text x="950" y="186.14" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">holds the register number</text>
+<rect x="860" y="250" width="180" height="230" rx="6" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="950" y="352.54" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">JP1</text>
+<text x="950" y="369.34" font-size="14" fill="#0f766e" text-anchor="middle" font-weight="normal">IDE header</text>
+<text x="950" y="386.14" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal" font-style="italic">to the drive</text>
+<text x="22" y="144" font-size="12" fill="#dc2626" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">N0-N2</text>
+<path d="M20,150 L106,150" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="22" y="289" font-size="12" fill="#dc2626" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">-MRD</text>
+<path d="M20,295 L106,295" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="22" y="414" font-size="12" fill="#dc2626" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">TPA</text>
+<path d="M20,420 L106,420" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="22" y="449" font-size="12" fill="#dc2626" text-anchor="start" font-weight="bold" font-family="Menlo, Consolas, monospace">TPB</text>
+<path d="M20,455 L106,455" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<path d="M60,455 L60,365 L325,365 L325,320 L336,320" fill="none" stroke="#dc2626" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<circle cx="60" cy="455" r="3.5" fill="#dc2626"/>
+<text x="70" y="382" font-size="11" fill="#dc2626" text-anchor="start" font-weight="normal" font-family="Menlo, Consolas, monospace">TPB</text>
+<path d="M195,212 L195,246" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="203" y="234" font-size="11" fill="#dc2626" text-anchor="start" font-weight="normal">Y0: no I/O</text>
+<path d="M282,155 L336,155" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="309" y="146" font-size="11" fill="#dc2626" text-anchor="middle" font-weight="normal">Y1-Y7</text>
+<path d="M282,280 L336,280" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="309" y="272" font-size="11" fill="#dc2626" text-anchor="middle" font-weight="normal">out</text>
+<path d="M282,325 L300,325 L300,412 L336,412" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="306" y="404" font-size="11" fill="#dc2626" text-anchor="start" font-weight="normal">in</text>
+<path d="M282,448 L336,448" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<path d="M492,130 L525,130 L525,160 L556,160" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="496" y="122" font-size="11" fill="#dc2626" text-anchor="start" font-weight="normal">port 2</text>
+<path d="M492,185 L510,185 L510,430 L556,430" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<path d="M510,305 L556,305" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<circle cx="510" cy="305" r="3.5" fill="#dc2626"/>
+<text x="496" y="178" font-size="11" fill="#dc2626" text-anchor="start" font-weight="normal">port 3</text>
+<path d="M492,290 L556,290" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<path d="M545,290 L545,175 L556,175" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<circle cx="545" cy="290" r="3.5" fill="#dc2626"/>
+<path d="M492,445 L556,445" fill="none" stroke="#dc2626" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<path d="M802,168 L856,168" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="829" y="156" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal">IC1B</text>
+<text x="829" y="186" font-size="11" fill="#dc2626" text-anchor="middle" font-weight="normal">enable</text>
+<path d="M802,298 L856,298" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="829" y="289" font-size="11" fill="#dc2626" text-anchor="middle" font-weight="normal">-DIOW</text>
+<path d="M802,438 L856,438" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-dc2626)"/>
+<text x="829" y="429" font-size="11" fill="#dc2626" text-anchor="middle" font-weight="normal">-DIOR</text>
+<path d="M950,212 L950,246" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-2563eb)"/>
+<text x="958" y="234" font-size="11" fill="#2563eb" text-anchor="start" font-weight="normal">DA0-DA2, -CS0 / -CS1</text>
+<path d="M950,78 L950,116" fill="none" stroke="#15803d" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-15803d)"/>
+<text x="958" y="92" font-size="11" fill="#15803d" text-anchor="start" font-weight="normal">D0-D3</text>
+<path d="M1080,300 L1044,300" fill="none" stroke="#15803d" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arr-15803d)" marker-start="url(#arr-15803d)"/>
+<text x="1076" y="290" font-size="11" fill="#15803d" text-anchor="end" font-weight="normal">D0-D7</text>
+<text x="24" y="520" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">A 74LS32 is an OR gate. With active-low inputs its output is low only when both inputs are low, so each strobe means "this port" and "this way, now".</text>
+<text x="24" y="539" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">IC1B turns the latch enable over: IC7 follows D0-D3 while its enable is high, during TPB of an OUT 2, and holds them when TPB ends.</text>
+<text x="24" y="558" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">The OUT strobes come only in TPB, when the memory card's byte has long been on the data lines; an INP reads the drive for the whole window.</text>
+<path d="M24,592 L50,592" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round"/>
+<text x="56" y="596" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">register address</text>
+<path d="M192.4,592 L218.4,592" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round"/>
+<text x="224.4" y="596" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">data</text>
+<path d="M275,592 L301,592" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round"/>
+<text x="307" y="596" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">control</text>
+</svg>
