@@ -7,7 +7,9 @@ Plans (the procedure, jumpers and what each step proves are in BRINGUP.md beside
   cf       IDE/CF Rev A with its CF adapter and a CF card: status, register path, register select, the BIOS's
            set-up (8-bit mode), IDENTIFY, sector 0, optional write test
   video    6845 Rev B: decode, video RAM data / address / full test, CRTC register path, then HBIOS's 16 x 64
-           set-up and a test screen to check on the monitor
+           set-up and a test screen to check on the monitor. With --video-rev B-Clean-Keyboard also the status register
+           (7804: VSYNC and DE counting, KEY-READY) and the keyboard (KEY-READY on the JP1 flag line, the key at 7802,
+           -RESET restarting the ATmega); --video-stage 1-4 runs only what the chips fitted so far can pass
   all      the three cards together: the combined address map, no card answering in another's space, the CRTC
            and the RAM not double-mapped, the CF card undisturbed by memory traffic
 Either card (firmware of 2026-11-21 or later: "walk-1" in its banner), the CPU card out:
@@ -27,6 +29,7 @@ Run against the real card (the Nano's USB port is found automatically):
   python3 bringup.py memory --full --rom ../../../private-resources/elf/firmware/elfos-install-rom/<image>.bin
   python3 bringup.py cf
   python3 bringup.py video --interactive
+  python3 bringup.py video --video-rev B-Clean-Keyboard --video-stage 2          (the 6845 keyboard card, stage 2 of 4)
 Run against the simulated backplane (the netlist models; nothing to plug in):
   python3 bringup.py --sim memory
   python3 bringup.py --sim memory --fault stuck:mem:3:0       (see what a stuck data line looks like)
@@ -50,6 +53,14 @@ MEM_LED = {"D": {"IC1": "LED2", "IC11": "LED3", "IC3": "LED4", "IC5": "LED5"}}
 MEM_PART = {"RAM": "62256 RAM", "ROM": "27256 EPROM"}
 # HBIOS v1.0.4 vtable (firmware/hbios/v1.0.4/sec1.asm): BYTE May 1979 Table 2, 16 rows x 64 characters
 HBIOS_CRTC = [94, 64, 77, 8, 28, 2, 16, 22, 0, 8, 64, 8, 0, 0, 0x03, 0xC0]
+# 6845 Rev B-Clean-Keyboard's staged bring-up (hardware/video-6845/kicad/rev-b-clean-keyboard/BRINGUP.md): the chips
+# each stage adds, from the card's netlist. --video-stage N runs the steps for stages 1 to N
+KBD_STAGES = {1: ("IC1", "IC2", "IC4", "IC5", "IC6"),                          # the dual-port RAM and its decode
+              2: ("IC3", "IC8", "IC15", "IC16", "IC17", "IC18", "IC20"),        # the 6845, its clock, the status register
+              3: ("IC7", "IC9", "IC10", "IC11", "IC12", "IC13", "IC14"),        # the picture
+              4: ("IC19", "IC21", "IC22")}                                      # the keyboard
+KBD_FLAGS = ("-EF1", "-EF2", "-EF3", "-EF")                                     # JP1 KBD FLAG: pins 1-2, 3-4, 5-6, 7-8
+STATUS_READS = 200                                                             # reads of 7804 in V7
 IDE_STATUS_BITS = [(0x80, "BSY"), (0x40, "DRDY"), (0x20, "DF"), (0x10, "DSC"), (0x08, "DRQ"), (0x04, "CORR"), (0x02, "IDX"), (0x01, "ERR")]
 
 
@@ -642,6 +653,177 @@ class Bringup:
             "If the characters are wrong but the layout is right: the character EPROM (2732, Rev B 'goodfont').",
         ])
 
+    # ------------------------------------------------------------------ 6845 Rev B-Clean-Keyboard: status and keyboard
+    def kbd_card(self): return "Keyboard" in getattr(self.a, "video_rev", "B")
+    def stage(self): return getattr(self.a, "video_stage", None) or 4
+    def kbd_flag(self): return getattr(self.a, "kbd_flag", "-EF3")
+    def sim_bp(self): return getattr(self.a, "_bp", None)
+
+    def wait(self, seconds):
+        """time for the card (the ATmega's start): real seconds on the card, simulated ones on the simulator"""
+        bp = self.sim_bp()
+        if bp is not None: bp.advance(seconds)
+        else: time.sleep(seconds)
+
+    def flags(self):
+        """the four flag lines JP1 can pick, as the bus driver reads them ({'-EF': 1, ...}; BUSDRV-B sees -EF only)"""
+        f = self.bd.fields(self.bd.snap())
+        return {n: int(f[n]) for n in KBD_FLAGS if n in f}
+
+    def press(self, st, what, keys):
+        """ask for a key on the PS/2 keyboard (the simulator types `keys` itself)"""
+        bp = self.sim_bp()
+        if bp is not None: bp.press(keys); st.info("(simulated: %r typed on the keyboard)" % keys)
+        else: self.out("    >>> " + what)
+
+    def wait_ready(self, seconds):
+        """read 7804 until KEY-READY (bit 0) is 1 -> the status byte, or None after `seconds`"""
+        sa = self.a.video_base + 0x804; bp = self.sim_bp(); end = time.time() + seconds; t = 0.0
+        while True:
+            s = self.rd(sa)
+            if s & 1 and s != 0xFF: return s
+            if bp is not None:
+                if t >= seconds: return None
+                bp.advance(0.1); t += 0.1
+            elif time.time() > end: return None
+            else: time.sleep(0.02)
+
+    def kbd_regs(self):
+        b = self.a.video_base; return b + 0x800, b + 0x801, b + 0x802, b + 0x804     # 6845 address, data; key; status
+
+    def s_vid_status(self, st):
+        ar, dr, ka, sa = self.kbd_regs()
+        self.bd.line("-RESET", True); self.bd.line("-RESET", False)
+        self.rd(ka)                                                # a read of the key clears KEY-READY too
+        for r, v in enumerate(HBIOS_CRTC): self.wr(ar, r); self.wr(dr, v)
+        vals = [self.rd(sa) for _ in range(STATUS_READS)]; n = len(vals)
+        st.info("-RESET pulsed, %04X read once, the 6845 loaded with HBIOS v1.0.4's table; then %d reads of %04X" % (ka, n, sa))
+        seen = sorted(set(vals))
+        st.info("values read: " + " ".join("%02X" % v for v in seen[:12]) + (" ..." if len(seen) > 12 else ""))
+        if all(v == 0xFF for v in vals):
+            st.fail("every read of %04X is FF: nothing drives it" % sa,
+                    "The status buffer IC20 (74HCT244) does not answer. Its enables, pins 1 and 19, are -RDSTAT from IC16 pin 6 "
+                    "(-SELSTAT from IC15 pin 13 OR -MRD): IC16 must be in. IC15 picks 7804 with -UPPER (IC5 pin 3) low on pin 4, "
+                    "A10 low on pin 5, and A1 = 0, A2 = 1 on pins 1 and 2.")
+            return
+        bad = 0
+        for v in vals: bad |= (v ^ 0x80) & 0xF2                  # bit 7 is +5V, bits 6, 5, 4 and 1 ground on IC20's inputs
+        if bad:
+            st.fail("bits that should not move or are wrong: %s (bit 7 must read 1; bits 1, 4, 5, 6 must read 0)" % bits_text(bad),
+                    "IC20 has +5V on pin 17 (bit 7, out on pin 3) and ground on pins 4, 11, 13, 15 (bits 1, 4, 5, 6). A wrong bit there "
+                    "is that data line: stuck, shorted to its neighbour, or another card answering at %04X." % sa)
+        vs = sum(v >> 2 & 1 for v in vals); de = sum(v >> 3 & 1 for v in vals); kr = sum(v & 1 for v in vals)
+        st.info("VSYNC (bit 2) high in %d of %d reads, DE (bit 3) in %d, KEY-READY (bit 0) in %d" % (vs, n, de, kr))
+        clock = ("The 6845 is not counting, or its registers did not take the table. Its CLK (pin 21) is CRTCCLOCK, 1.5 MHz: "
+                 "IC8 (74LS163) pin 12, counting the 9 MHz of the oscillator (IC6 pins 1-6, Q1, R2, R3) and cleared at six by "
+                 "IC5 pin 8. Its writes: E (pin 23) is IC18 pin 5, high while -MRW is low; CS (pin 25) is IC15 pin 15; R/W (pin 22) "
+                 "on ground; RESET (pin 2) the bus -RESET, high. A scope on its pins 39 (HSYNC) and 40 (VSYNC) tells which.")
+        if vs in (0, n): st.fail("VSYNC (bit 2, the 6845's pin 40, IC20 pin 6) never changes: always %d" % (vs and 1), clock)
+        if de in (0, n): st.fail("DE (bit 3, the 6845's pin 18, IC20 pin 8) never changes: always %d" % (de and 1), clock)
+        if kr:
+            st.fail("KEY-READY (bit 0) is set with no key, after -RESET and a read of %04X" % ka,
+                    "KEY-READY is IC18B (74HCT74, pin 9). Its -CLR (pin 13) is KCLR from IC17 pin 11: low while -RESET is low "
+                    "(IC17 pin 10) or while a read of %04X is at TPB (KRDT, IC16 pin 8). Its clock (pin 11) is LDDATA: R10 holds it "
+                    "high until the ATmega is fitted, so it must not move." % ka)
+        if st.status == "PASS":
+            st.info("the status register answers with the right fixed bits; VSYNC and DE change, so the 6845 counts from its "
+                    "1.5 MHz clock and took the table; KEY-READY is clear")
+
+    def s_kbd_rest(self, st):
+        ar, dr, ka, sa = self.kbd_regs(); fl = self.kbd_flag()
+        self.bd.line("-RESET", True); self.bd.line("-RESET", False)
+        self.wait(2.0)                                              # Optiboot's second, then the keyboard's own reset
+        self.rd(ka); s = self.rd(sa); f = self.flags()
+        st.info("-RESET pulsed, 2 s for the ATmega to start, %04X read once: %04X = %02X; flag lines %s" % (
+            ka, sa, s, " ".join("%s=%d" % kv for kv in f.items())))
+        if s & 1 and s != 0xFF:
+            st.fail("KEY-READY is set with no key pressed",
+                    "Nothing should have been typed. Otherwise the ATmega pulses LDDATA (its pin 12) without a key: the firmware "
+                    "on it, or MD0-MD7 / LDDATA shorted.")
+        low = [n for n, v in f.items() if v == 0]
+        if low:
+            st.fail("%s low with KEY-READY clear" % ", ".join(low),
+                    "IC22 pin 8 (EFOC) pulls the line JP1 picks while IC22 pin 9 (KEY-READY) is high. Low with KEY-READY clear: "
+                    "another card holds it, or a short. (The bus Rev D pulls the four lines up; the card's R11 pulls -EF.)")
+        if fl != "none" and fl not in f:
+            st.info("this bus driver cannot see %s (BUSDRV-B reads -EF only): the flag line is not checked" % fl)
+        st.info("with an FTDI cable on J4 (38400 8N1; opening the port resets the ATmega) its start line reads "
+                "'video-g-ps2 2026-11-01: keyboard mode (TEXT), ...'; most keyboards flash their three LEDs at its start")
+
+    def s_kbd_key(self, st):
+        if not self.a.interactive and self.sim_bp() is None:
+            st.skip("needs someone at the keyboard: run with --interactive"); return
+        ar, dr, ka, sa = self.kbd_regs(); fl = self.kbd_flag()
+        self.press(st, "press a letter key on the PS/2 keyboard (within 30 s)", "a")
+        s = self.wait_ready(30)
+        if s is None:
+            st.fail("no key: KEY-READY (%04X bit 0) did not rise in 30 s" % sa,
+                    "The ATmega (IC21) reads the keyboard on J3 (clock on its pin 4, data on pin 6, R8 / R9 pull them up, F1 feeds "
+                    "the keyboard's +5V) and pulses LDDATA (pin 12), which clocks the key into IC19 and sets KEY-READY (IC18 pin 11). "
+                    "Check: the chip programmed (video-g-ps2, keyboard mode) with its fuses for the 16 MHz crystal Y1; its reset "
+                    "(pin 1, MRST) high: R7, and IC22 pin 12 not low; the start line on the FTDI console; the keyboard's LEDs.")
+            return
+        st.info("KEY-READY rose: %04X = %02X" % (sa, s))
+        f = self.flags()
+        if fl != "none" and fl in f:
+            others = [n for n, v in f.items() if v == 0 and n != fl]
+            if f[fl] != 0:
+                st.fail("%s stays high with KEY-READY set%s" % (fl, "; %s low instead" % ", ".join(others) if others else ""),
+                        "JP1 KBD FLAG: one shunt on the pair for %s (-EF1 1-2, -EF2 3-4, -EF3 5-6, -EF 7-8), or --kbd-flag to say "
+                        "how it is set. IC22 (7416): pin 9 KEY-READY in, pin 8 EFOC out to JP1's even pins." % fl)
+            elif others:
+                st.fail("%s low too" % ", ".join(others), "Two shunts on JP1, or a short between flag lines.")
+            else:
+                st.info("%s low, the other flag lines high: JP1 and IC22 (pin 9 -> 8) work" % fl)
+        code = self.rd(ka); after = self.rd(sa); f2 = self.flags()
+        st.info("%04X = %02X%s; then %04X = %02X" % (ka, code, " ('%s')" % chr(code) if 0x20 <= code < 0x7F else "", sa, after))
+        if code == 0xFF:
+            st.fail("the key reads FF: the key latch IC19 does not answer",
+                    "IC19 (74HCT374): its -OE (pin 1) is -RDKEY from IC16 pin 3 (-SELKEY from IC15 pin 14 OR -MRD); its clock (pin 11) "
+                    "is LDDATA; its inputs MD0-MD7 from the ATmega (pins 23-28, 14, 15).")
+        if after & 1 and after != 0xFF:
+            st.fail("KEY-READY is still set after the key was read",
+                    "The read clears it at TPB: KRDT (IC16 pin 8) = -RDKEY OR NOT TPB (IC17 pin 3), then IC17 pins 9-13 make KCLR "
+                    "for IC18 pin 13.")
+        if fl in f2 and f2[fl] == 0: st.fail("%s stays low after the read" % fl, "KEY-READY did not clear, or IC22 pin 8 is held low.")
+        bp = self.sim_bp()
+        if bp is not None:
+            if code != 0x61: st.fail("the simulated 'a' read as %02X, not 61" % code)
+        elif self.a.interactive and code != 0xFF:
+            self.look(st, "is %02X the code of the key pressed? (a 61, A 41, Enter 0D: embedded/video-g-ps2/README.md)" % code, [])
+
+    def s_kbd_reset(self, st):
+        if not self.a.interactive and self.sim_bp() is None:
+            st.skip("needs someone at the keyboard: run with --interactive"); return
+        ar, dr, ka, sa = self.kbd_regs(); fl = self.kbd_flag()
+        self.bd.line("-RESET", True)
+        s = self.rd(sa); f = self.flags()
+        if s & 1 and s != 0xFF: st.fail("KEY-READY reads set while -RESET is low", "-RESET clears it: IC17 pins 9-11 (KCLR) to IC18 pin 13.")
+        if f.get(fl) == 0: st.fail("%s low while -RESET is low" % fl, "KEY-READY should be clear: IC18 pin 9, IC22 pin 8.")
+        self.press(st, "-RESET is held low: press a letter key now (within 3 s)", "b")
+        self.wait(3.0)
+        self.bd.line("-RESET", False)
+        st.info("-RESET held low for 3 s while a key was pressed, then let go")
+        self.wait(3.0)                                              # Optiboot's second, the keyboard's reset
+        s = self.rd(sa)
+        if s & 1 and s != 0xFF:
+            code = self.rd(ka)
+            st.fail("the key pressed while -RESET was low arrived afterwards (%04X = %02X): the ATmega was not held in reset" % (ka, code),
+                    "The bus -RESET holds the ATmega's reset (pin 1, MRST) low through IC22: RESETH (IC17 pin 6, NOT -RESET) on "
+                    "IC22 pin 13, MRST out on pin 12. A key typed meanwhile is lost, since the ATmega starts again afterwards.")
+        else:
+            st.info("nothing arrived from that key: the ATmega was held in reset (IC22 pins 13 -> 12)")
+        self.press(st, "now press a letter key again (within 10 s)", "c")
+        s = self.wait_ready(10)
+        if s is None:
+            st.fail("no key after -RESET: the ATmega did not start again",
+                    "R7 (10k) pulls its reset up when IC22 lets go; C24 is DTR's. An ATmega without Optiboot needs its BOOTRST "
+                    "fuse off, or it starts nowhere: embedded/video-g-ps2/README.md has the fuses (lfuse FF, hfuse DE, efuse FD).")
+        else:
+            code = self.rd(ka)
+            st.info("%04X = %02X: the ATmega started again after -RESET" % (ka, code))
+        st.info("the FTDI console, if one is on J4, shows the start line again after -RESET, and most keyboards flash their LEDs")
+
     # ------------------------------------------------------------------ all cards together
     def s_all_map(self, st):
         vb = self.a.video_base >> 12
@@ -1020,12 +1202,21 @@ class Bringup:
             s("C6", "read sector%s" % ("s 0-%d" % (self.a.sectors - 1) if self.a.sectors > 1 else " 0"), self.s_cf_read)
             if self.a.cf_write_lba is not None: s("C7", "write test on LBA %d (restored)" % self.a.cf_write_lba, self.s_cf_write)
         elif name == "video":
+            kb = self.kbd_card(); n = self.stage() if kb else 4
+            if kb:
+                self.out("6845 Rev B-Clean-Keyboard, stage %d of 4: the chips of stages 1-%d in their sockets (%s)" % (
+                    n, n, " ".join(r for k in range(1, n + 1) for r in KBD_STAGES[k])))
             s("V1", "address decode (block %X only)" % (self.a.video_base >> 12), self.s_vid_map)
             s("V2", "video RAM data lines", self.s_vid_data)
             s("V3", "video RAM address lines", self.s_vid_addr)
             s("V4", "video RAM, all 2K", self.s_vid_ram)
-            s("V5", "CRTC register path", self.s_vid_crtc)
-            s("V6", "HBIOS set-up and test screen", self.s_vid_screen)
+            if n >= 2: s("V5", "CRTC register path", self.s_vid_crtc)
+            if n >= 3: s("V6", "HBIOS set-up and test screen", self.s_vid_screen)
+            if kb and n >= 2: s("V7", "status register: VSYNC, DE, KEY-READY", self.s_vid_status)
+            if kb and n >= 4:
+                s("K1", "keyboard section at rest: KEY-READY clear, flag lines high", self.s_kbd_rest)
+                s("K2", "a key: KEY-READY, the %s flag, the key at %04X" % (self.kbd_flag(), self.a.video_base + 0x802), self.s_kbd_key)
+                s("K3", "-RESET holds the ATmega and starts it again", self.s_kbd_reset)
         elif name == "all":
             s("A1", "combined address map", self.s_all_map)
             s("A2", "memory and video RAM independent", self.s_all_cross)
@@ -1039,7 +1230,8 @@ class Bringup:
 SIM_CARDS = {"memory": ("mem",), "cf": ("ide",), "video": ("video",), "all": ("mem", "video", "ide"),
              "bus36": (), "load": ("mem",), "shorts": ()}
 FAULTS = ("--fault: stuck:CARD:BIT:LEVEL, empty:REF, addr:BIT:LEVEL, card-jumpers:J, short:LINE:LINE (or :GND, :+5V), between:0|1, "
-          "oneway:LINE:LINE, nodrive or legacy; with BUSDRV-C also nocable, jp1int, cpu-in, stuck-line:NAME:LEVEL, nopull:NAME, hold-dmain or early-data")
+          "oneway:LINE:LINE, nodrive or legacy; the 6845 keyboard card: vempty:REF (a chip of it left out), kbdflag:LINE (its JP1 "
+          "as it really is: -EF1 -EF2 -EF3 -EF or none); with BUSDRV-C also nocable, jp1int, cpu-in, stuck-line:NAME:LEVEL, nopull:NAME, hold-dmain or early-data")
 
 
 def sim_driver(a):
@@ -1051,6 +1243,10 @@ def sim_driver(a):
     rev_c = a.plan in ("bus36", "load") or getattr(a, "busdrv", "B") == "C"
     cards = tuple(c for c in (getattr(a, "cards", None) or "").split(",") if c) or SIM_CARDS[a.plan]
     kw = dict(cards=cards, jumpers=a.jumpers, image=a.image, mem_rev=a.mem_rev, video_rev=getattr(a, "video_rev", "B")); fw = {}
+    if "Keyboard" in kw["video_rev"]:                          # the chips of the stages not reached yet stay out
+        stage = getattr(a, "video_stage", None) or 4
+        kw["video_empty"] = [r for k in range(stage + 1, 5) for r in KBD_STAGES[k]]
+        fl = getattr(a, "kbd_flag", "-EF3"); kw["kbd_flag"] = None if fl == "none" else fl
     if rev_c: kw["cpu"] = a.plan == "load"
     for f in a.fault or []:
         k, *rest = f.split(":")
@@ -1059,6 +1255,8 @@ def sim_driver(a):
         elif k == "between": kw["between"] = int(rest[0])            # a line between the input thresholds reads this every time
         elif k == "oneway": kw.setdefault("diodes", []).append(tuple(n.lstrip("-").upper() for n in rest[:2]))   # the first low takes the second low
         elif k == "empty": kw.setdefault("empty", []).append(rest[0])
+        elif k == "vempty" and "video_empty" in kw: kw["video_empty"].append(rest[0].upper())   # a keyboard card chip left out
+        elif k == "kbdflag" and "video_empty" in kw: kw["kbd_flag"] = None if rest[0] == "none" else rest[0].upper()
         elif k == "nodrive": kw["drive"] = False
         elif k == "addr": kw["addr"] = (int(rest[0]), int(rest[1]))
         elif k == "card-jumpers": kw["jumpers"] = rest[0].upper()      # the card jumpered unlike --jumpers says
@@ -1073,6 +1271,7 @@ def sim_driver(a):
         else: raise SystemExit(FAULTS)
     bp = (Backplane36 if rev_c else Backplane)(**kw)
     if a.rom: bp.load_rom(read_file(a.rom), a.rom_base)
+    a._bp = bp                                                  # the steps that need a person ask the simulator instead
     return S.BusDriver(transport=FwCard(bp, rev="C" if rev_c else "B", **fw)), bp
 
 
@@ -1111,12 +1310,19 @@ def main(argv=None):
     ap.add_argument("--video-rev", default="B", choices=("B", "B-Clean-Keyboard"), help="the 6845 card: B (the built one, its 6845 read "
                     "back in V5) or B-Clean-Keyboard (a write-only 6845: V5 reads nothing back). Default B")
     ap.add_argument("--video-base", type=hexaddr, default=0x7000, help="6845 card block (SV1), default 7000")
+    ap.add_argument("--video-stage", type=int, choices=(1, 2, 3, 4), help="B-Clean-Keyboard: the bring-up stage the card is at "
+                    "(1 the dual-port RAM, 2 the 6845 and the status register, 3 the picture, 4 the keyboard; default 4, all "
+                    "chips): only the steps those chips can pass run. The chips of each stage: hardware/video-6845/kicad/"
+                    "rev-b-clean-keyboard/BRINGUP.md")
+    ap.add_argument("--kbd-flag", default="-EF3", choices=KBD_FLAGS + ("none",), help="B-Clean-Keyboard: the line its JP1 KBD "
+                    "FLAG is set to (default -EF3, Ken's setting of 2026-11-28)")
     ap.add_argument("--interactive", action="store_true", help="ask about the checks by eye (LEDs, the monitor)")
     ap.add_argument("--keep", action="store_true", help="stay bus master at the end (the test screen stays either way)")
     ap.add_argument("--report", help="also write the results to this Markdown file")
     a = ap.parse_args(argv)
     a.jumpers = a.jumpers.upper()
     if len(a.jumpers) != 16 or set(a.jumpers) - set("RE-"): ap.error("--jumpers: 16 characters of R, E and -")
+    if a.video_stage and a.video_rev != "B-Clean-Keyboard": ap.error("--video-stage is for --video-rev B-Clean-Keyboard")
     if a.sim:
         bd, bp = sim_driver(a)
         if a.log: bd.log = sys.stderr

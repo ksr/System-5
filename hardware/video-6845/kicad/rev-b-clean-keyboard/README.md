@@ -194,6 +194,9 @@ CPUDATA1, 129 mm and 6 vias); 2355 segments and 245 vias, 829 holes. Seed 2 left
 
 ## Building the card
 
+**Bringing it up:** [`BRINGUP.md`](BRINGUP.md), four stages (the RAM, the 6845, the picture, the keyboard) with the chips
+and jumpers of each and the bus driver's test for it (2026-12-17).
+
 As Rev B-Clean (`../rev-b-clean/README.md`: IC8 a 74LS163, the character EPROM, the bypass capacitors), and:
 
 - Burn the ATmega328P with the Uno bootloader and load `embedded/video-g-ps2` through J4 (an FTDI cable).

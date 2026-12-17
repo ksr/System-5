@@ -5,8 +5,8 @@ expanders, for bring-up, memory tests and CPU tracing) on **all 36 bus positions
 it can pause, step and load memory** (LOAD mode and DMA IN), plus a **clock output** and **probe inputs** on the Nano's
 own pins. Started 2026-11-17 (Ken: "update bus driver to 36 pin so among other things it can drive load mode"; the
 backlog item of 2026-10-30). **The board is drawn (2026-11-18, section "Board"); the firmware and host tools are
-written (2026-11-20, section "Firmware and tools" at the end) and have run only in the simulator: there is no
-BUSDRV-C, bus Rev D or CPU Rev D to run them on.** **Ordered at JLCPCB on 2026-12-02, Y57-2000765A (5 pcs); not received, not built yet.** `pcb-check --archive` checked and stored the files sent, from elf `b625978`, in `order-2026-12-02-revC/` (its report: no failures, 1 warning, the Nano's unused AREF and -RESET inputs), and this folder's `FABRICATED.md` records the order. The bus Rev D and CPU Rev D were ordered with it (Y60, Y59). This file collects the decisions and the proposals still to agree.
+written (2026-11-20, section "Firmware and tools" at the end) and have run only in the simulator: the card built in
+December 2026 still has the sketch of 2026-10-31, and there is no CPU Rev D yet.** **Ordered at JLCPCB on 2026-12-02, Y57-2000765A (5 pcs); built, first run 2026-12-16 (`bringup/README.md`).** `pcb-check --archive` checked and stored the files sent, from elf `b625978`, in `order-2026-12-02-revC/` (its report: no failures, 1 warning, the Nano's unused AREF and -RESET inputs), and this folder's `FABRICATED.md` records the order. The bus Rev D and CPU Rev D were ordered with it (Y60, Y59). This file collects the decisions and the proposals still to agree.
 BUSDRV-B (`../rev-b/README.md`) is the reference: what is not said here stays as there.
 
 ## Decided (Ken)

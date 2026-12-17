@@ -17,3 +17,8 @@ IC15, RN2, RN3 not fitted (not needed for this map).
   and E000 empty because their sample bytes are FF; M5 reads them correctly.
 
 **MEM3-E: RAM and EPROM both good.**
+
+**2026-12-16, on the bus Rev D from the bus driver Rev C:** map, data and address lines, RAM quick test and EPROM pass
+again, with the 6845 Rev B beside it (`../../../../bus-driver/kicad/rev-c/bringup/README.md`). **IC5 holds the Elf/OS v5
+install ROM now** (`eosinst1-system5.bin`: the first 256 bytes of each 4K block are that file's), not the image above;
+D000 and E000 are blank in it.

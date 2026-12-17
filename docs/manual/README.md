@@ -13,7 +13,7 @@ Written 2026-10-26 from the cards' netlists (the KiCad conversions of the 2005 E
 | [io-card.md](io-card.md) | IO card: PS/2 keyboard through PAK-VI, PIC and CDP1852; the CDP1861 | `pdf/system5-io-card.pdf` |
 | [ide-cf-card.md](ide-cf-card.md) | IDE/CF card: ports, register latch, strobes, registers | `pdf/system5-ide-cf-card.pdf` |
 | [bus-driver-card.md](bus-driver-card.md) | bus driver card: the Nano and expanders, bus cycles, protocol | `pdf/system5-bus-driver-card.pdf` |
-| [bus-board-rev-d.md](bus-board-rev-d.md) | bus Rev D (2026, ordered 2026-12-02, not built): eight 36-pin slots, power, pull-ups, layout | `pdf/system5-bus-board-rev-d.pdf` |
+| [bus-board-rev-d.md](bus-board-rev-d.md) | bus Rev D (2026, ordered 2026-12-02, built, first run 2026-12-16): eight 36-pin slots, power, pull-ups, layout | `pdf/system5-bus-board-rev-d.pdf` |
 | [cpu-card-rev-d.md](cpu-card-rev-d.md) | CPU card Rev D (2026, ordered 2026-12-02, not built): run control from the bus, the boot reset, LOADED, 2 MHz | `pdf/system5-cpu-card-rev-d.pdf` |
 | [video-g-text-card.md](video-g-text-card.md) | VIDEO-G TEXT (2026, held, not ordered): the memory map, write-only 6845, text pipeline, PS/2 keyboard | `pdf/system5-video-g-text-card.pdf` |
 | [video-g-gfx-card.md](video-g-gfx-card.md) | VIDEO-G GFX (2026, held, not ordered): graphics RAM, Y and control registers, the mouse | `pdf/system5-video-g-gfx-card.pdf` |

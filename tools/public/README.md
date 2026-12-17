@@ -7,6 +7,14 @@ System-5 has two repositories (Ken, 2026-11-15):
 | `ksr/elf` | private | the working repository: every change is made here, with Claude's notes (`CLAUDE.md`) and the history, which still holds the third-party files |
 | `ksr/System-5` | public | a copy of elf's publishable files, made by `export.py` from an elf commit; published 2026-11-16, starting fresh, with no history from elf |
 
+**Its history was started again on 2026-12-08** (Ken: "Rewrite history"): the 24 commits since 2026-11-16 held a
+personal email address and home-folder paths, so Ken deleted `ksr/System-5` on GitHub and it was made again, public,
+with the same name, description and homepage, holding one commit, `07d3546` (the export of elf `0fdabaf`, no-reply
+author). A force-push was not used: it would have left the old commits reachable by their hashes. Locally,
+`../System-5` is the new repository (origin set, the export's marker in `.git/`); the old one is
+`../System-5-old-history`, kept with no remote until Ken says otherwise. Exports carry on as below, each a commit on
+top of `07d3546`.
+
 Third-party material is in neither: it is in the private repository `private-resources`, beside them, under `elf/`
 (the README's "Kept private" section).
 

@@ -32,7 +32,7 @@ one the design notes give (this page's section 3 says more).*
 
 **The machine.** System-5 is Ken Rother's RCA 1802 computer, designed in 2004-05: a backplane lying flat, and cards
 standing in its sockets. Its 2026 set of new boards (bus board Rev D, CPU Rev D, the IO panel, a video card with a
-keyboard, the bus driver Rev C, and this panel) was ordered on 2026-12-02; none is built yet.
+keyboard, the bus driver Rev C, and this panel) was ordered on 2026-12-02; the bus board and the bus driver are built and first ran on 2026-12-16.
 
 **Why a separate panel.** The IO panel card has the machine's toggles, LEDs and hex displays on its own top edge, which
 is fine on a bench. In a case that edge is out of reach. Ken asked (2026-11-22) for a way to bring all of it, and the

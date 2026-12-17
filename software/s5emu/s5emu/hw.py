@@ -131,7 +131,10 @@ class NetlistCard:
         # controls: pins (ref, pin) whose nets the bus-path proof must also cover; played: parts on the data lines that
         # the card's class plays itself (a latch, a buffer), on the enables the gates make
         self.played = set(spec.get("played", ()))
-        self.c = Circuit(self.nl, spec.get("fitted"), [self.nl.net(r, pn) for r, pn in spec.get("controls", ())])
+        fitted = spec.get("fitted")
+        if spec.get("empty"):                       # sockets left empty (a staged bring-up: bringup.py --video-stage)
+            fitted = set(fitted or self.nl.parts) - set(spec["empty"])
+        self.c = Circuit(self.nl, fitted, [self.nl.net(r, pn) for r, pn in spec.get("controls", ())])
         self.devices = self.c.mem; self.store = {}; self.cache = {}
         self._check_data_path()
 
@@ -302,8 +305,10 @@ class NetlistVideoKbdCard(NetlistVideoCard):
     BUF_244 = (("2", "18", "1"), ("4", "16", "1"), ("6", "14", "1"), ("8", "12", "1"),                # A, Y, its enable
                ("11", "9", "19"), ("13", "7", "19"), ("15", "5", "19"), ("17", "3", "19"))
 
-    def __init__(self, video, kbd, rev="B-Clean-Keyboard", kbd_flag="-EF3", root=ROOT):
+    def __init__(self, video, kbd, rev="B-Clean-Keyboard", kbd_flag="-EF3", root=ROOT, empty=()):
+        """empty: chips left out of their sockets (the bus driver's staged bring-up, software/busdrv/bringup.py)"""
         spec = dict(VIDEO_REVS[rev]); k = spec["keyboard"]
+        if empty: spec["empty"] = tuple(empty)
         if kbd_flag is not None and kbd_flag not in self.FLAG_PAIRS:
             raise ValueError("KBD FLAG %r: one of %s, or None for no shunt" % (kbd_flag, ", ".join(self.FLAG_PAIRS)))
         if kbd_flag:
@@ -335,12 +340,18 @@ class NetlistVideoKbdCard(NetlistVideoCard):
         d_ref, d_in, d_out = k["drv"]                                      # the open-collector gate onto the flag line
         if nl.net(d_ref, d_in) != self.n_kready: raise ValueError("%s: the flag driver's input (%s pin %s) is not on KEY-READY" % (rev, d_ref, d_in))
         self.n_flag = nl.net(d_ref, d_out)                                 # its output: the line JP1 joins to the bus
+        # VSYNC and DE in the status byte: the 6845's pins (IC3 40, 18). crtc_lines, if set, is a function -> (VSYNC, DE)
+        # that plays them (the bus driver's simulated backplane counts them from the registers); otherwise they read 0
+        crtc = next(r for r, p in nl.parts.items() if classify(p.lib) == "CRTC")
+        self.n_vsync, self.n_de = nl.net(crtc, "40"), nl.net(crtc, "18"); self.crtc_lines = None
 
     def _status(self):
         """the '244's eight sections' inputs, bit i = section i (the bitmap puts each on its bus line)"""
-        s = 0
+        s = 0; vs, de = self.crtc_lines() if self.crtc_lines else (0, 0)
         for i, n in enumerate(self.status_in):
-            if (self.ready if n == self.n_kready else Circuit.POWER.get(n, 0)): s |= 1 << i
+            lv = (self.ready if n == self.n_kready else vs if n == self.n_vsync else de if n == self.n_de
+                  else Circuit.POWER.get(n, 0))
+            if lv: s |= 1 << i
         return s
 
     def _atmega(self):

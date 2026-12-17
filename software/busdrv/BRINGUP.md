@@ -31,6 +31,7 @@ The IO card (1861 and keyboard) is left for later. The plan is a standalone CPU 
 | 2 | bus driver + memory | `python3 bringup.py memory` (Rev D's circuit = MEM3-E, the card in the machine) or `python3 bringup.py memory --mem-rev B-built` (the reworked Rev B, the card before it) |
 | 3 | bus driver + IDE/CF (adapter powered, CF card in) | `python3 bringup.py cf` |
 | 4 | bus driver + 6845 (monitor connected) | `python3 bringup.py video --interactive` |
+| 4K | the bus Rev D: BUSDRV-C + 6845 Rev B-Clean-Keyboard, stage by stage (its `BRINGUP.md`: the chips and jumpers of each stage) | `python3 bringup.py video --video-rev B-Clean-Keyboard --video-stage N --interactive` |
 | 5 | all three | `python3 bringup.py all` |
 
 Add `--report results.md` to keep a record of a run, and `--log` to see every command sent to the card.
@@ -44,6 +45,8 @@ Add `--report results.md` to keep a record of a run, and `--log` to see every co
 | IDE/CF | SV1 = port 2 (register select), SV2 = port 3 (data) | `--ide-sel`, `--ide-data` |
 | 6845 | SV1 1-2: block 7 (video RAM 7000–77FF, CRTC 7800–7FFF) | `--video-base` |
 | 6845 | Rev B, the card in the machine | `--video-rev B-Clean-Keyboard` (its 6845 is write-only: V5 reads no register back) |
+| 6845 Rev B-Clean-Keyboard | all chips in (stage 4) | `--video-stage 1` to `4`: the chips in so far (`hardware/video-6845/kicad/rev-b-clean-keyboard/BRINGUP.md`) |
+| 6845 Rev B-Clean-Keyboard | JP1 KBD FLAG on 5-6, -EF3 (Ken, 2026-11-28) | `--kbd-flag -EF1`, `-EF2`, `-EF` or `none` |
 
 The memory plan works out what each block should hold from the card's netlist, for its revision and these jumpers: the same gate-level decode the emulator runs.
 On the reworked Rev B the jumpers do not decide the map. Its rework puts the chip selects on the 74LS32 bank gates, so RAM fills 0000–7FFF and the EPROM fills 8000–FFFF.
@@ -81,12 +84,37 @@ On the reworked Rev B the jumpers do not decide the map. Its rework puts the chi
 | V2–V4 video RAM | Data lines, address lines A0–A10, all 2K | The IDT7134's right port |
 | V5 CRTC | R14/R15 (the cursor registers, the ones a 6845 reads back) written and read, switching registers each time; then the repeat through 7800–7FFF (RS = A0) | FF: the CRTC never answers (E = TPB: old firmware; CS, R/W = -MRW, -RESET). R14 reading R15's value: RAM also answers there |
 | V5 with `--video-rev B-Clean-Keyboard` | Its 6845 is write-only (R/W on ground), so R14/R15 are not read back: bytes are written to 7800 / 7801 (and their repeats) and nothing may drive a read of them (FF on the bus Rev D). That the writes land is seen on the screen, V6 | A read that is what was written: RAM also answers there. Anything else not FF: R/W (pin 22) not on ground, or E (pin 23, IC18 pin 5) high in a read |
+| V7 status (Rev B-Clean-Keyboard, stage 2 on) | -RESET pulsed, 7802 read once, HBIOS v1.0.4's table in the 6845, then 7804 read 200 times: bit 7 always 1, bits 1, 4-6 always 0, VSYNC (bit 2) and DE (bit 3) both seen changing, KEY-READY (bit 0) 0 | All FF: IC20 or its enables (IC16 pin 6, IC15). VSYNC / DE standing still: the 6845 not counting (CLK from IC8 pin 12, the 9 MHz oscillator IC6) or not written (E from IC18 pin 5, CS from IC15 pin 15). KEY-READY set: IC18B's clear (IC17 pin 11) |
+| K1 keyboard at rest (stage 4) | -RESET pulsed, 2 s for the ATmega to start: KEY-READY 0, the flag lines the bus driver sees high | A flag line low: another card, a short, IC22 pin 8 |
+| K2 a key (stage 4; `--interactive` on the card) | You press a key: 7804 bit 0 rises, the `--kbd-flag` line goes low and no other; 7802 gives the code, and the read clears KEY-READY and the flag | No key: the ATmega (programmed, fuses, Y1, its reset), the keyboard's clock / data. FF: IC19's enable (IC16 pin 3). Not cleared: KRDT / KCLR (IC16 pin 8, IC17). Wrong line: JP1 |
+| K3 -RESET (stage 4; `--interactive`) | -RESET held low 3 s while you press a key: that key must be lost; let go: a new key must arrive | The key arrives later: the ATmega not held (IC22 pins 13 -> 12, MRST). No new key: it did not start again (R7, its fuses) |
+
+The flag lines: a bus driver whose firmware does not know U3 (BUSDRV-B, or BUSDRV-C with the sketch of 2026-10-31, as on
+the bench on 2026-12-16) sees -EF only. K1 and K2 then say they cannot see -EF1 to -EF3 and check the rest; to check the
+flag itself, set JP1 on 7-8 (-EF) with `--kbd-flag -EF` for that run, or load the current sketch.
+
 | V6 screen | HBIOS v1.0.4's CRTC table (BYTE's 16 × 64), then a test screen: border, title, the character set with lower case (Rev B), reverse video, digits, the cursor on the bottom row | You check the monitor. A rolling picture: the crystal (the table assumes 9 MHz and ÷6). Wrong characters: the character EPROM |
 
 ### all
 
 The three cards together: the combined map (memory as jumpered, the 6845 card in block 7), memory and video RAM not disturbing each other, the CRTC test again (it catches a memory card that also answers at 7800), the CF status, the CF register surviving 48 memory cycles untouched, and IDENTIFY.
 With the reworked Rev B it reports what the netlist predicts: RAM and the 6845 card both answer at 7000–7FFF. That is open question 7 in `BACKLOG.md`, answered on the real cards.
+
+## When every step fails: look at the bus driver first
+
+The plans test the card in the bus and take the bus driver itself for granted. If one of its expanders does not answer,
+every step fails and the hints name the wrong card (found 2026-12-16, on the first BUSDRV-C: U1 was an MCP23**S**17, the
+SPI twin of the MCP23017, the same package and supply pins). The firmware reads FF from a chip that does not answer, so
+look at which lines read 1 whatever is driven:
+
+| Lines that read 1 | The chip that does not answer |
+|---|---|
+| D0-D6 and A0-A6 | U1 (I2C address 0x20) |
+| D7, A7 and every control line | U2 (0x21); by the wiring, not seen yet |
+
+Step B2 shows it already: the bus driver holds A0-A7 at 00 there, so its line must say `A=00`; with U1 silent it said `A=7F`.
+Check the chip's marking (MCP23**0**17), its seat and notch, then pins 9 and 18 at +5 V, 10 at ground, and the address
+pins 15, 16 and 17 (U1 all at ground; U2 has 15 at +5 V; BUSDRV-C's U3 has 16).
 
 ## Without hardware: the simulator
 
@@ -111,6 +139,8 @@ python3 bringup.py --sim memory --fault stuck:mem:3:0
 ```
 
 Tests: `python3 test_bringup.py` (20 tests, about three minutes), plus `python3 test_s5busdrv.py` for the host tool.
+The 6845 keyboard card's stages: `python3 test_videokbd_stages.py` (16 tests, about two minutes): each stage with its own chips, and
+eight faults (`--fault vempty:IC20`, a chip of that card left out; `--fault kbdflag:-EF2`, its JP1 not as `--kbd-flag` says).
 
 ## shorts: a short finder (either card, 2026-11-21)
 
@@ -183,8 +213,8 @@ on sound backplanes and with each kind of short.
 
 ## BUSDRV-C: the 36-pin bus, and the CPU card in place
 
-BUSDRV-C (`hardware/bus-driver/kicad/rev-c`, ordered 2026-12-02, not built yet) runs the same firmware; it finds its third expander and says `BUSDRV-C` in its banner.
-Everything above works on it as on BUSDRV-B. It has two plans of its own. **Neither has run on hardware: there is no BUSDRV-C, bus Rev D or CPU Rev D yet.** Both pass on the simulator, and that is all that is known.
+BUSDRV-C (`hardware/bus-driver/kicad/rev-c`, first run 2026-12-16) runs the same firmware; it finds its third expander and says `BUSDRV-C` in its banner.
+Everything above works on it as on BUSDRV-B. It has two plans of its own. **Neither has run on hardware:** BUSDRV-C and the bus Rev D are built (2026-12-16), but the card still has the firmware of 2026-10-31, without these commands; there is no CPU Rev D yet. Both pass on the simulator, and that is all that is known.
 
 | Step | Cards in the backplane | Command |
 |---|---|---|

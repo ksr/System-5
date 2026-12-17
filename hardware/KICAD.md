@@ -19,8 +19,8 @@ Every card in the machine (and the 2026 boards) also has a readable, block-by-bl
 
 ## New boards
 
-- **Bus backplane Rev D (S5BUS-D)**, 2026-10-26: `bus/kicad/rev-d/`, generated (`gen/`), not converted from Eagle; ordered 2026-12-02 (JLCPCB Y60-2000765A), not built.
-- **Bus driver Rev A / B / C** (BUSDRV-A 2026-10-06, scrap; BUSDRV-B 2026-10-19, built; BUSDRV-C 2026-11-18, ordered 2026-12-02 (JLCPCB Y57-2000765A), not built):
+- **Bus backplane Rev D (S5BUS-D)**, 2026-10-26: `bus/kicad/rev-d/`, generated (`gen/`), not converted from Eagle; ordered 2026-12-02 (JLCPCB Y60-2000765A), built, first run 2026-12-16.
+- **Bus driver Rev A / B / C** (BUSDRV-A 2026-10-06, scrap; BUSDRV-B 2026-10-19, built; BUSDRV-C 2026-11-18, ordered 2026-12-02 (JLCPCB Y57-2000765A), built, first run 2026-12-16):
   `bus-driver/kicad/rev-a/`, `rev-b/`, `rev-c/`, each generated from its `gen/netlist.py`.
 - **CPU Rev D**, 2026-10-30: `cpu/kicad/rev-d/`, generated (`gen/`); ordered 2026-12-02 (JLCPCB Y59-2000765A), not built.
 - **IO panel Rev A**, 2026-10-30: `io-panel/kicad/rev-a/`, generated (`gen/`); four layers since 2026-11-28; ordered 2026-12-02 (JLCPCB Y62-2000765A), not built.

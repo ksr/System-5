@@ -7,7 +7,7 @@ alone. With the CPU card in, it **only watches**; it can also supply the CPU's c
 every bus cycle. The card in use is **Rev B (BUSDRV-B)**, made in October 2026, built and working since 2026-10-30. (Rev
 A, ordered on 2026-10-09, was laid out for four copper layers, but the files sent to the maker described only
 two, so those boards were unusable; Rev B is the same circuit laid out again on two layers.) A second version for the
-new 36-pin bus, **Rev C**, was ordered on 2026-12-02 and is not built yet; section 10 says what it changes.
+new 36-pin bus, **Rev C**, was ordered on 2026-12-02 and first ran on 2026-12-16; section 10 says what it changes.
 
 This page explains the card with pictures, for two readers: an electronics builder who reads schematics and knows
 74-series logic, and a hobbyist who knows what a port, a latch, a gate and a microcontroller are. Neither needs to

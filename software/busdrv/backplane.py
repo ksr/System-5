@@ -4,7 +4,10 @@
 The cards are the emulator's gate-level models, built from each card's KiCad netlist (software/s5emu/s5emu/hw.py):
   mem    memory Rev D (or mem_rev C / B-built), jumpers as a 16-character string (R = RAM, E = EPROM, - = empty, block 0 first)
   video  6845 Rev B, SV1 1-2 (block 7: video RAM 7000-77FF, CRTC 7800-7FFF); video_rev="B-Clean-Keyboard": that card's video
-         RAM and its write-only 6845 (7800-7BFF, A1 = A2 = 0); its keyboard section does not drive the bus here
+         RAM, its write-only 6845 (7800-7BFF, A1 = A2 = 0) and, since 2026-12-17, its keyboard section (KbdBusCard: the
+         key latch at 7802, the status at 7804 with VSYNC and DE counted from the 6845's registers, KEY-READY on the
+         flag line its JP1 picks, the ATmega held in reset by the bus -RESET). video_empty: its chips left out (a stage
+         of the staged bring-up, bringup.py --video-stage); kbd_flag: its JP1; keys pressed with press()
   ide    IDE/CF Rev A, SV1 = port 2 (register select), SV2 = port 3 (data), with a CF drive on its header
          (machine.py's IDE model, optionally holding a disk image)
 
@@ -43,8 +46,8 @@ import os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "s5emu"))
-from s5emu.hw import NetlistMemoryCard, NetlistVideoCard, NetlistIDECard     # noqa: E402
-from s5emu.machine import Video6845, IDE, FLOAT                               # noqa: E402
+from s5emu.hw import NetlistMemoryCard, NetlistVideoCard, NetlistVideoKbdCard, NetlistIDECard     # noqa: E402
+from s5emu.machine import Video6845, IDE, FLOAT, Keyboard                     # noqa: E402
 from s5emu.logic import Circuit                                               # noqa: E402
 
 SIGNALS = ("TPA", "TPB", "MRD", "MRW", "VMA", "Q", "RESET", "INT", "EF")
@@ -76,13 +79,73 @@ class BusCard:
         bits = self.card.bitmap[ref]; return sum(((v >> bits[i]) & 1) << i for i in range(8))
 
 
+TICK_US = 150                                 # one expander transaction of the bus driver, about 0.15 ms (I2C at 400 kHz)
+
+
+class KbdBusCard(BusCard):
+    """6845 Rev B-Clean-Keyboard: Rev B's video RAM and 6845 as BusCard drives them, and the keyboard section played on
+    the nets its gates make (hw.NetlistVideoKbdCard has the nets): the key latch (IC19) drives the data lines while
+    -RDKEY is low, the status buffer (IC20) while -RDSTAT is low; KEY-READY (IC18B) is cleared while its -CLR (KCLR, from
+    IC16 / IC17: a read of 7802 at TPB, or the bus -RESET) is low; KEY-READY pulls the line JP1 picks through IC22. The
+    ATmega (IC21) takes keys from press(): it is held in reset while the bus -RESET is low (IC22, MRST), starts again
+    in BOOT_S (Optiboot's wait and the keyboard's own reset, embedded/video-g-ps2), losing what is typed meanwhile,
+    and loads the next key no sooner than 1 ms after KEY-READY fell (the firmware's read guard). A chip in `empty`
+    does none of its part."""
+    BOOT_S, GUARD_S = 1.5, 0.001
+
+    def __init__(self, name, card, stuck=None, empty=()):
+        super().__init__(name, card, card.store, stuck)
+        self.empty = set(empty); self.boot = self._ticks(self.BOOT_S); self.guard = 0; self.held = False
+        card.ready = False
+
+    def has(self, ref): return ref not in self.empty
+
+    @staticmethod
+    def _ticks(seconds): return int(seconds * 1e6 / TICK_US + 0.5)
+
+    def drivers(self, val, log):
+        """what the keyboard section puts on D0-D7 with the card's nets at val, and KEY-READY cleared by its clear"""
+        k = self.card; out = []
+        if self.has("IC19") and val.get(k.n_rdkey) == 0: out.append(("%s IC19 (key)" % self.name, self.byte_out(k.k["latch"], k.latch)))
+        en = [val.get(n) for n in k.n_rdstat]
+        if self.has("IC20"):
+            if all(e == 0 for e in en): out.append(("%s IC20 (status)" % self.name, self.byte_out(k.k["status"], k._status())))
+            elif any(e not in (0, 1) for e in en): log("undefined", "%s IC20: its enables (-RDSTAT, IC16 pin 6) are not driven" % self.name)
+        if k.ready and (not self.has("IC18") or val.get(k.n_kclr) == 0):
+            k.ready = False; self.guard = self._ticks(self.GUARD_S)
+        return out
+
+    def flag(self):
+        """the bus line KEY-READY holds low now, without its dash ('EF3'), or None"""
+        k = self.card
+        if not (k.ready and self.has("IC22") and k.kbd_flag): return None
+        return k.kbd_flag.lstrip("-")
+
+    def mcu(self, n, reset_low):
+        """n expander transactions have gone by with the bus -RESET at reset_low"""
+        k = self.card
+        if not self.has("IC21"): k.kb.queue.clear(); return
+        if reset_low and self.has("IC22"):                  # MRST low: held in reset
+            self.held = True; k.kb.queue.clear(); return
+        if self.held: self.held = False; self.boot = self._ticks(self.BOOT_S)
+        if reset_low: return             # running (IC22 out), but -RESET holds KEY-READY clear: the firmware loads the key
+                                         #  again until READY sets, so it is kept, not lost
+        if self.boot:
+            self.boot = max(0, self.boot - n); k.kb.queue.clear(); return   # keys typed while it starts are lost
+        if self.guard: self.guard = max(0, self.guard - n); return
+        if not k.ready and k.kb.queue and self.has("IC18"):
+            k.latch = k.kb.queue.pop(0); k.ready = True
+
+
 class Backplane:
     LINES = LINES30
 
     def __init__(self, cards=("mem", "video", "ide"), jumpers="RRRRRRR-EEEEEEE-", empty=(), stuck=None, drive=True,
-                 image=None, rom=None, rom_base=0x8000, addr=None, mem_rev="D", shorts=(), between=None, diodes=(), video_rev="B"):
+                 image=None, rom=None, rom_base=0x8000, addr=None, mem_rev="D", shorts=(), between=None, diodes=(), video_rev="B",
+                 video_empty=(), kbd_flag="-EF3"):
         import random
         stuck = stuck or {}; self.cards = []; self.addr_fault = addr; self.events = []; self.context = ""
+        self.ticks = 0; self.kcard = None; self.drv_pins = {}; self._flag = None
         self.shorts = [tuple(s) for s in shorts]; self.diodes = [tuple(d) for d in diodes]
         for s in self.shorts + self.diodes:
             for n in s:
@@ -100,7 +163,12 @@ class Backplane:
             self.mem = m
             if rom: self.load_rom(rom, rom_base)
             self.cards.append(BusCard("mem", m, {r: m.store[r] for r in m.store}, stuck.get("mem")))
-        if "video" in cards:
+        if "video" in cards and "Keyboard" in video_rev:
+            self.screen = Video6845(); self.kbd = Keyboard(); self.kbd.port = None
+            v = NetlistVideoKbdCard(self.screen, self.kbd, video_rev, kbd_flag=kbd_flag, empty=video_empty); self.video = v
+            v.crtc_lines = self._crtc_lines
+            self.kcard = KbdBusCard("video", v, stuck.get("video"), video_empty); self.cards.append(self.kcard)
+        elif "video" in cards:
             self.screen = Video6845(); v = NetlistVideoCard(self.screen, video_rev); self.video = v
             self.cards.append(BusCard("video", v, v.store, stuck.get("video")))
         if "ide" in cards:
@@ -118,12 +186,45 @@ class Backplane:
 
     def fights(self): return [e for e in self.events if e[0] == "fight"]
 
+    # ------------------------------------------------------------------ the keyboard card (KbdBusCard)
+    def press(self, text):
+        """keys typed on the keyboard of the 6845 keyboard card (the ATmega queues their codes)"""
+        self.kbd.press(text); self._kbd_step(0)
+
+    def advance(self, seconds):
+        """time goes by with nothing on the bus moving (the bring-up's waits): the ATmega's start and read guard"""
+        n = int(seconds * 1e6 / TICK_US); self.ticks += n; self._kbd_step(n)
+
+    def _crtc_lines(self):
+        """(VSYNC, DE) of the 6845 as its registers and the character clock (9 MHz / 6) make them at this moment, the
+        moment counted in the bus driver's expander transactions. Without the 6845, its clock (IC8 and the oscillator
+        IC6) or the ÷6's clear (IC5), both stay 0. VSYNC is 16 lines (R3's top bits 0), from row R7"""
+        if not all(self.kcard.has(r) for r in ("IC3", "IC5", "IC6", "IC8")): return 0, 0
+        r = self.screen.reg; htot, ras = r[0] + 1, (r[9] & 31) + 1; lines = (r[4] + 1) * ras + r[5]
+        if htot < 2 or lines < 2: return 0, 0
+        line, h = divmod(int(self.ticks * TICK_US * 1.5), htot); line %= lines
+        de = int(h < r[1] and line // ras < r[6]); vs0 = r[7] * ras
+        return int(vs0 <= line < vs0 + ((r[3] >> 4) or 16)), de
+
+    def _reset_low(self): return (self.pins or {}).get("RESET") == 0
+
+    def _kbd_step(self, n):
+        if self.kcard is None: return
+        self.kcard.mcu(n, self._reset_low())
+        if self.kcard.flag() != self._flag: self._refresh()
+
+    def _refresh(self):
+        """the card's flag line moved with nothing else: the lines again"""
+        if self.walk is None and self.pins is not None: self.set_pins(self.drv_pins, self.d_driver, force=True)
+
     # ------------------------------------------------------------------ the bus
-    def set_pins(self, pins, d_driver):
+    def set_pins(self, pins, d_driver, force=False):
         """pins: {signal: 0|1|None, 'A': byte|None, 'N': 0-7}; d_driver: the byte the bus driver puts on D0-D7, or None"""
         self._walk_end()
-        if pins == self.pins and d_driver == self.d_driver: return     # a port write that changed no bus pin
-        self.pins, self.d_driver = dict(pins), d_driver
+        if not force and pins == self.drv_pins and d_driver == self.d_driver: return     # a port write that changed no bus pin
+        self.drv_pins, self.d_driver = dict(pins), d_driver
+        self.pins = dict(pins); self._flag = self.kcard.flag() if self.kcard else None
+        if self._flag == "EF": self.pins["EF"] = 0                       # the 30-pin bus has -EF only
         self._resolve()
 
     # ------------------------------------------------------------------ one line at a time (the firmware's WALK)
@@ -219,6 +320,7 @@ class Backplane:
             states = []
             for bc in self.cards:
                 val = self._drive_card(bc.c, dbus); now = {}
+                if bc is self.kcard: drivers += self.kcard.drivers(val, self.log)
                 for d in bc.devices():
                     r = d.access(val)
                     if isinstance(r, str):
@@ -272,6 +374,7 @@ class Backplane:
 
     def tick(self):                                         # one expander transaction of the bus driver has gone by
         if self.walk_fight: self.overload += 1              # ... with one of its pins held against a supply or an output
+        self.ticks += 1; self._kbd_step(1)
 
     def data_in(self):
         """what the bus driver reads on D0-D7 (lines nobody drives float high: no pull-ups assumed)"""
@@ -410,10 +513,15 @@ class Backplane36(Backplane):
             bc.store[ref] = (rd, counted)
 
     # ------------------------------------------------------------------ what the bus driver does
-    def set_pins(self, pins, d_driver):
+    def set_pins(self, pins, d_driver, force=False):
         self._walk_end()
         self.drv, self.d_driver = dict(pins), d_driver
         self._resolve36()
+
+    def _refresh(self):
+        if self.walk is None: self._resolve36()
+
+    def _reset_low(self): return (self.pins or {}).get("RESET") == 0
 
     # ------------------------------------------------------------------ one line at a time (the firmware's WALK)
     def _pulls(self, line):
@@ -491,8 +599,10 @@ class Backplane36(Backplane):
             pulled = d.get("RESET") == 0 or "RESET" in own      # -RESET held from outside the DS1813
             if self._reset_pulled and not pulled and self.cpu: self._stretch = self.reset_stretch
             self._reset_pulled = pulled
+            flag = self._flag = self.kcard.flag() if self.kcard else None
             oc = {n: self._line(n, [("bus driver", d.get(n)), ("cpu U11 (SW1)", 0 if n in own else None),
-                                    ("cpu U10 (DS1813)", 0 if (n == "RESET" and self._stretch) else None)])
+                                    ("cpu U10 (DS1813)", 0 if (n == "RESET" and self._stretch) else None),
+                                    ("video IC22 (KEY-READY)", 0 if n == flag else None)])
                   for n in OPEN_COLLECTOR}
             for a, b in self.shorts:                            # a short between two open-collector lines: low together
                 if a in oc and b in oc and 0 in (oc[a], oc[b]): oc[a] = oc[b] = 0

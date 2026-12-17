@@ -55,6 +55,7 @@ FULL = QUICK + [
     ("s5emu: VIDEO-G keyboard hardware", S5, "python3 -m unittest tests.test_hw_videokbd"),
     ("s5emu: power-up states 0 and 1", S5, "python3 -m unittest tests.test_power_up"),
     ("busdrv: the bus Rev D's own netlist", "software/busdrv", "python3 -m unittest test_busboard"),
+    ("busdrv: the 6845 keyboard card's staged bring-up", "software/busdrv", "python3 -m unittest test_videokbd_stages"),
     ("s5emu: the new card set", S5, "python3 -m unittest tests.test_newset"),
     ("GBASIC", "software/gbasic/tests", "python3 test_gbasic.py"),
     ("HBIOS v1.0.5 disassembly", ".", "python3 firmware/hbios/v1.0.5/check_disasm.py"),
