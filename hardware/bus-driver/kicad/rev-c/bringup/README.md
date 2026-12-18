@@ -39,6 +39,18 @@ It is the Elf/OS v5 install ROM (`eosinst1-system5.bin`, in private-resources), 
 first 256 bytes of each 4K block, 8000 to EFFF, are that file's. D000 and E000 read blank because the image is blank
 there, so the plan's warning about them is no fault.
 
+## Again on 2026-12-17
+
+The same three cards in the bus Rev D, BUSDRV-C on the Nano's same firmware (`2026-10-31`), from the Mac Mini, with Ken
+at the bench ("only merm-e and old vid pcb in systen", "the new tester card is in"). **Both cards behave as on
+2026-12-16.**
+
+| What | Result | Report |
+|---|---|---|
+| 6845 Rev B (MEM3-E in too) | V2-V5 pass; V1 names MEM3-E's blocks, as it must with it in; Ken: "Screen looks right" | `2026-12-17-1-video.md` |
+| Memory and 6845 together | map as on 2026-12-16 (D000, E000 blank in the image), RAMs independent, the 6845 at 7800 alone: pass; A4-A6 fail with no IDE card in | `2026-12-17-2-memory-and-video.md` |
+| MEM3-E (6845 in too) | data and address lines, RAM quick test, EPROM read (the same sums as 2026-12-16): pass; M1 names the 6845's 7000; LEDs not watched | `2026-12-17-3-memory.md` |
+
 ## Not tested yet
 
 - U3 and its lines: `-EF1` to `-EF3`, `-PAUSE`, `-DMAIN`, SC0, the DEBUG header, SPARE5-11, CLK OUT. They need the
